@@ -1,0 +1,23 @@
+# T2 Design Standard
+
+> Universal UI craft & browser verification contract for coding agents (25 craft rules R1–P4 + 4 mandatory browser verification gates V1–V4). Project-agnostic: layer onto any project's own brand tokens.
+
+- Version: 1.0.0
+- SHA-256: 5113a539e2f41f3590f308ee09b5e622296831d700a7e60a8de67824f37d7b62
+- Size: 8261 bytes (~2065 tokens)
+- Rule Count: 29 (25 craft rules + 4 verification gates)
+
+## Canonical Endpoints
+
+- [design.md](https://t2.design/design.md): Latest canonical specification (text/markdown; charset=utf-8, ETag)
+- [v1/design.md](https://t2.design/v1/design.md): Pinned immutable v1 specification (text/markdown; charset=utf-8)
+- [skill.md](https://t2.design/skill.md): UI-scoped Agent Skill wrapper (SKILL.md format)
+- [t2.design](https://t2.design/): Human visual guide & interactive specimens (returns Markdown when requested with Accept: text/markdown)
+
+## Agent Quickstart
+
+1. Prompt reference: Follow https://t2.design/design.md
+2. Download pinned copy: curl -fsSL https://t2.design/design.md -o design.md
+3. Initialize UI-scoped adapters: npx t2-design init
+4. Static craft audit: npx t2-design audit src
+5. Multi-viewport visual capture & DOM telemetry: npx t2-design snap http://localhost:5173 --dark

@@ -1,0 +1,25 @@
+{
+  "name": "t2-design-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "T2 Design Standard — Universal UI Craft & Verification Spec, t2.design edge site, Agent Skill, and CLI.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-spec.mjs",
+    "sync:check": "node scripts/sync-spec.mjs --check",
+    "dev": "npm run sync && npm --workspace apps/web run dev",
+    "dev:worker": "npm run build && npm --workspace apps/web run dev:worker",
+    "build": "npm run sync && npm --workspace apps/web run build",
+    "typecheck": "npm --workspace apps/web run typecheck",
+    "test": "npm run sync:check && npm --workspace packages/cli run test && npm --workspace apps/web run test",
+    "audit:self": "node packages/cli/bin/t2-design.mjs audit apps/web/src apps/web/index.html",
+    "deploy": "npm run build && npm --workspace apps/web run deploy",
+    "deploy:dry-run": "npm run build && npm --workspace apps/web run deploy:dry-run"
+  }
+}

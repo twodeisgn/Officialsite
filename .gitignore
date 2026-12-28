@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.wrangler/
+.t2-snap/
+.dev.vars
+.DS_Store
+*.log
+coverage/

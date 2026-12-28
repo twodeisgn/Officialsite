@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "t2-design",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-17",
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/design.md",
+      "/v1/design.md",
+      "/llms.txt",
+      "/skill.md",
+      "/SKILL.md"
+    ]
+  },
+  "routes": [
+    { "pattern": "t2.design", "custom_domain": true },
+    { "pattern": "www.t2.design", "custom_domain": true }
+  ]
+}
