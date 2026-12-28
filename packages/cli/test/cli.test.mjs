@@ -1,11 +1,23 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { promisify } from 'node:util';
 import { auditFileContent } from '../src/commands/audit.mjs';
-import { SPEC_VERSION } from '../src/embedded.mjs';
+import {
+  ANTIGRAVITY_PLUGIN_JSON,
+  AUDIT_SCRIPT_MJS,
+  DESIGN_MD,
+  LOGO_SVG,
+  SKILL_MD,
+  SPEC_VERSION,
+} from '../src/embedded.mjs';
 import { runCli } from '../src/index.mjs';
+import { pathExists } from '../src/lib/fs-utils.mjs';
+
+const execFileAsync = promisify(execFile);
 
 function createBufferIo() {
   const out = [];
@@ -18,18 +30,21 @@ function createBufferIo() {
   };
 }
 
-test('CLI --version and --help exit cleanly', async () => {
+test('CLI --version and --help exit cleanly and document --plugin and skills add', async () => {
   const io1 = createBufferIo();
   assert.equal(await runCli(['--version'], io1), 0);
   assert.equal(io1.out[0], `t2-design v${SPEC_VERSION}`);
 
   const io2 = createBufferIo();
   assert.equal(await runCli(['--help'], io2), 0);
-  assert.match(io2.out.join('\n'), /t2-design audit/);
-  assert.match(io2.out.join('\n'), /t2-design snap/);
+  const help = io2.out.join('\n');
+  assert.match(help, /t2-design audit/);
+  assert.match(help, /t2-design snap/);
+  assert.match(help, /--plugin/);
+  assert.match(help, /npx skills add https:\/\/t2\.design/);
 });
 
-test('init creates UI-scoped adapters and local spec snapshot, and update --offline reports up-to-date', async () => {
+test('init --tool all creates self-contained skill bundles and UI-scoped rules, and update --offline refreshes them', async () => {
   const dir = await mkdtemp(join(tmpdir(), 't2-cli-init-'));
   try {
     const ioInit = createBufferIo();
@@ -38,22 +53,163 @@ test('init creates UI-scoped adapters and local spec snapshot, and update --offl
 
     const parsed = JSON.parse(ioInit.out.join('\n'));
     assert.equal(parsed.version, SPEC_VERSION);
+    assert.equal(parsed.plugin, false);
     const paths = parsed.files.map((f) => f.path);
-    assert.ok(paths.includes('.t2-design/design.md'));
-    assert.ok(paths.includes('.cursor/rules/t2-design.mdc'));
-    assert.ok(paths.includes('.claude/skills/t2-design/SKILL.md'));
-    assert.ok(paths.includes('.agents/skills/t2-design/SKILL.md'));
-    assert.ok(paths.includes('.windsurf/rules/t2-design.md'));
+
+    const expectedPaths = [
+      '.t2-design/design.md',
+      '.cursor/rules/t2-design.mdc',
+      '.claude/skills/t2-design/SKILL.md',
+      '.claude/skills/t2-design/references/design.md',
+      '.claude/skills/t2-design/scripts/audit.mjs',
+      '.agents/skills/t2-design/SKILL.md',
+      '.agents/skills/t2-design/references/design.md',
+      '.agents/skills/t2-design/scripts/audit.mjs',
+      '.windsurf/rules/t2-design.md',
+    ];
+    for (const expected of expectedPaths) {
+      assert.ok(paths.includes(expected), `expected init to write ${expected}`);
+    }
+    assert.equal(paths.length, expectedPaths.length);
 
     const mdc = await readFile(join(dir, '.cursor/rules/t2-design.mdc'), 'utf8');
     assert.match(mdc, /alwaysApply: false/);
     assert.match(mdc, /globs:/);
+
+    assert.equal(await readFile(join(dir, '.claude/skills/t2-design/SKILL.md'), 'utf8'), SKILL_MD);
+    assert.equal(
+      await readFile(join(dir, '.claude/skills/t2-design/references/design.md'), 'utf8'),
+      DESIGN_MD
+    );
+    assert.equal(
+      await readFile(join(dir, '.claude/skills/t2-design/scripts/audit.mjs'), 'utf8'),
+      AUDIT_SCRIPT_MJS
+    );
+    assert.equal(
+      await readFile(join(dir, '.agents/skills/t2-design/references/design.md'), 'utf8'),
+      DESIGN_MD
+    );
+    assert.equal(
+      await readFile(join(dir, '.agents/skills/t2-design/scripts/audit.mjs'), 'utf8'),
+      AUDIT_SCRIPT_MJS
+    );
+
+    // Verify installed standalone skill audit.mjs actually runs cleanly on a sample CSS file
+    const sampleCss = join(dir, 'sample.css');
+    await writeFile(sampleCss, '.btn { border-radius: 8px; padding: 8px 16px; }\n', 'utf8');
+    const { stdout } = await execFileAsync(process.execPath, [
+      join(dir, '.agents/skills/t2-design/scripts/audit.mjs'),
+      sampleCss,
+      '--strict',
+    ]);
+    assert.match(stdout, /PASS/i);
 
     const ioUpdate = createBufferIo();
     const uCode = await runCli(['update', '--offline', '--dir', dir, '--json'], ioUpdate);
     assert.equal(uCode, 0);
     const uParsed = JSON.parse(ioUpdate.out.join('\n'));
     assert.equal(uParsed.upToDate, true);
+
+    // Simulate stale reference & missing script, then verify update --offline restores both
+    await writeFile(join(dir, '.agents/skills/t2-design/references/design.md'), 'stale\n', 'utf8');
+    await rm(join(dir, '.claude/skills/t2-design/scripts/audit.mjs'));
+
+    const ioRepair = createBufferIo();
+    const rCode = await runCli(['update', '--offline', '--dir', dir, '--json'], ioRepair);
+    assert.equal(rCode, 0);
+    const rParsed = JSON.parse(ioRepair.out.join('\n'));
+    assert.equal(rParsed.upToDate, false);
+    const statusByPath = Object.fromEntries(rParsed.files.map((f) => [f.path, f.status]));
+    assert.equal(statusByPath['.agents/skills/t2-design/references/design.md'], 'updated');
+    assert.equal(statusByPath['.claude/skills/t2-design/scripts/audit.mjs'], 'created');
+    assert.equal(await pathExists(join(dir, '.agents/plugins/t2-design/plugin.json')), false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('init --tool antigravity --plugin installs full Antigravity plugin bundle and update --offline maintains it', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 't2-cli-plugin-'));
+  try {
+    const ioInit = createBufferIo();
+    const code = await runCli(
+      ['init', '--tool', 'antigravity', '--plugin', '--dir', dir, '--json'],
+      ioInit
+    );
+    assert.equal(code, 0);
+
+    const parsed = JSON.parse(ioInit.out.join('\n'));
+    assert.equal(parsed.version, SPEC_VERSION);
+    assert.equal(parsed.plugin, true);
+
+    const paths = parsed.files.map((f) => f.path);
+    const expectedPaths = [
+      '.t2-design/design.md',
+      '.agents/plugins/t2-design/plugin.json',
+      '.agents/plugins/t2-design/assets/logo.svg',
+      '.agents/plugins/t2-design/skills/t2-design/SKILL.md',
+      '.agents/plugins/t2-design/skills/t2-design/references/design.md',
+      '.agents/plugins/t2-design/skills/t2-design/scripts/audit.mjs',
+    ];
+    for (const expected of expectedPaths) {
+      assert.ok(paths.includes(expected), `expected plugin init to write ${expected}`);
+    }
+    assert.equal(paths.length, expectedPaths.length);
+    assert.equal(await pathExists(join(dir, '.agents/skills/t2-design/SKILL.md')), false);
+
+    const pluginJsonRaw = await readFile(join(dir, '.agents/plugins/t2-design/plugin.json'), 'utf8');
+    assert.equal(pluginJsonRaw, ANTIGRAVITY_PLUGIN_JSON);
+    const pluginManifest = JSON.parse(pluginJsonRaw);
+    assert.equal(pluginManifest.name, 't2-design');
+    assert.equal(pluginManifest.logo, 'assets/logo.svg');
+
+    const logoSvg = await readFile(join(dir, '.agents/plugins/t2-design/assets/logo.svg'), 'utf8');
+    assert.equal(logoSvg, LOGO_SVG);
+    assert.match(logoSvg, /<svg/i);
+
+    assert.equal(
+      await readFile(join(dir, '.agents/plugins/t2-design/skills/t2-design/SKILL.md'), 'utf8'),
+      SKILL_MD
+    );
+    assert.equal(
+      await readFile(
+        join(dir, '.agents/plugins/t2-design/skills/t2-design/references/design.md'),
+        'utf8'
+      ),
+      DESIGN_MD
+    );
+    assert.equal(
+      await readFile(
+        join(dir, '.agents/plugins/t2-design/skills/t2-design/scripts/audit.mjs'),
+        'utf8'
+      ),
+      AUDIT_SCRIPT_MJS
+    );
+
+    const ioUpToDate = createBufferIo();
+    assert.equal(await runCli(['update', '--offline', '--dir', dir, '--json'], ioUpToDate), 0);
+    assert.equal(JSON.parse(ioUpToDate.out.join('\n')).upToDate, true);
+
+    // Mutate plugin manifest and delete plugin audit script, then verify update --offline restores them
+    await writeFile(join(dir, '.agents/plugins/t2-design/plugin.json'), '{}\n', 'utf8');
+    await rm(join(dir, '.agents/plugins/t2-design/skills/t2-design/scripts/audit.mjs'));
+
+    const ioRefresh = createBufferIo();
+    assert.equal(await runCli(['update', '--offline', '--dir', dir, '--json'], ioRefresh), 0);
+    const refreshParsed = JSON.parse(ioRefresh.out.join('\n'));
+    assert.equal(refreshParsed.upToDate, false);
+    const statusByPath = Object.fromEntries(refreshParsed.files.map((f) => [f.path, f.status]));
+    assert.equal(statusByPath['.agents/plugins/t2-design/plugin.json'], 'updated');
+    assert.equal(
+      statusByPath['.agents/plugins/t2-design/skills/t2-design/scripts/audit.mjs'],
+      'created'
+    );
+    assert.equal(await pathExists(join(dir, '.agents/skills/t2-design/SKILL.md')), false);
+
+    // Reject --plugin with incompatible explicit tool
+    const ioBad = createBufferIo();
+    assert.equal(await runCli(['init', '--tool', 'cursor', '--plugin', '--dir', dir], ioBad), 2);
+    assert.match(ioBad.err.join('\n'), /--plugin/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

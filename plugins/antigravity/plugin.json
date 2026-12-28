@@ -1,0 +1,17 @@
+{
+  "name": "t2-design",
+  "version": "1.0.0",
+  "description": "T2 Design Standard — universal UI craft rules (R1-P4), zero-dependency static craft auditor, and mandatory 3-viewport browser visual verification (V1-V4) for coding agents.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "T2 Design",
+    "url": "https://t2.design"
+  },
+  "homepage": "https://t2.design",
+  "repository": "https://github.com/twodeisgn/Officialsite",
+  "suggestedPrompts": [
+    "Audit our frontend UI files against T2 Design Standard rules R1-P4 and fix every violation.",
+    "Polish this page using T2 craft rules while preserving our brand tokens, then verify Desktop, Tablet, and Mobile screenshots (V1-V4).",
+    "Run a 3-viewport Light and Dark visual review on our local dev server and report findings with exact T2 rule IDs."
+  ]
+}

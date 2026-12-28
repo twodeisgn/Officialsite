@@ -16,7 +16,8 @@
       "/v1/design.md",
       "/llms.txt",
       "/skill.md",
-      "/SKILL.md"
+      "/SKILL.md",
+      "/.well-known/*"
     ]
   },
   "routes": [

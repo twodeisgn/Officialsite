@@ -11,6 +11,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="text/markdown" title="T2 Design Standard (Markdown)" href="/design.md" />
     <link rel="alternate" type="text/plain" title="LLMs Index" href="/llms.txt" />
+    <link
+      rel="alternate"
+      type="application/json"
+      title="Agent Skills Discovery Index"
+      href="/.well-known/skills/index.json"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -134,18 +140,21 @@
 
             <div class="quick-connect" aria-label="Quick integration command">
               <div class="quick-modes" role="tablist" aria-label="Integration format">
-                <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-quick-mode="prompt">
+                <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-quick-mode="skill">
+                  Skill
+                </button>
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="cli">
+                  CLI
+                </button>
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="prompt">
                   Prompt
                 </button>
                 <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="curl">
                   curl
                 </button>
-                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="cli">
-                  CLI
-                </button>
               </div>
               <div class="command-bar">
-                <code class="command-text" id="quick-command-text">Follow https://t2.design/design.md</code>
+                <code class="command-text" id="quick-command-text">npx skills add https://t2.design</code>
                 <button type="button" class="btn btn-primary btn-copy" id="quick-copy-btn">
                   <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" />
@@ -576,7 +585,10 @@
             <div class="dock-left">
               <div class="dock-head">
                 <div class="agent-tabs" role="tablist" aria-label="Agent target">
-                  <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-agent-id="cursor">
+                  <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-agent-id="skills">
+                    Skills
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="cursor">
                     Cursor
                   </button>
                   <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="claude">
@@ -599,6 +611,10 @@
             <div class="dock-right">
               <div class="dock-routes-label">Machine Endpoints</div>
               <div class="route-pill-grid">
+                <a class="route-chip route-chip-wide" href="/.well-known/skills/index.json">
+                  <span class="route-path">/.well-known/skills/index.json</span>
+                  <span class="route-meta">discovery</span>
+                </a>
                 <a class="route-chip" href="/design.md">
                   <span class="route-path">/design.md</span>
                   <span class="route-meta">latest</span>
@@ -633,6 +649,7 @@
           <a href="/v1/design.md">/v1/design.md</a>
           <a href="/skill.md">/skill.md</a>
           <a href="/llms.txt">/llms.txt</a>
+          <a href="/.well-known/skills/index.json">/.well-known/skills/index.json</a>
           <a href="https://github.com/twodeisgn/Officialsite" rel="noopener noreferrer" target="_blank">GitHub</a>
         </div>
       </div>

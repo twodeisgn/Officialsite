@@ -504,6 +504,7 @@ input {
 .quick-modes {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--sp-1);
 }
 
@@ -1350,11 +1351,21 @@ input {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 .dock-left .agent-tabs {
   margin-bottom: var(--sp-4);
+}
+
+.dock-command-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.dock-command-item {
+  min-width: 0;
 }
 
 .dock-command-wrap .command-bar {
@@ -1400,12 +1411,18 @@ input {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--sp-2);
+  min-width: 0;
   padding: var(--sp-3);
   border-radius: var(--r-control);
   border: 1px solid var(--line-hairline);
   background-color: var(--bg-code);
   transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.route-chip-wide {
+  grid-column: 1 / -1;
 }
 
 .route-chip:hover {
@@ -1417,11 +1434,14 @@ input {
   font-size: 12px;
   font-weight: 500;
   color: var(--accent);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .route-meta {
   font-size: 11px;
   color: var(--ink-tertiary);
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -1784,7 +1804,8 @@ input {
 }
 
 @media (max-width: 520px) {
-  .command-bar {
+  .command-bar,
+  .dock-command-wrap .command-bar {
     flex-direction: column;
     align-items: stretch;
     padding: var(--sp-3);
