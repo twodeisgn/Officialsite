@@ -1,0 +1,19 @@
+{
+  "name": "t2-design",
+  "version": "1.0.0",
+  "description": "T2 Design Standard — universal UI craft rules (R1-P4), zero-dependency static craft auditor, and mandatory 3-viewport browser visual verification (V1-V4) for coding agents.",
+  "author": {
+    "name": "T2 Design",
+    "url": "https://t2.design"
+  },
+  "homepage": "https://t2.design",
+  "repository": "https://github.com/twodeisgn/Officialsite",
+  "license": "MIT",
+  "keywords": [
+    "design-system",
+    "ui-craft",
+    "frontend-qa",
+    "visual-verification",
+    "t2-design"
+  ]
+}

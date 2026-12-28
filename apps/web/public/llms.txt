@@ -12,12 +12,15 @@
 - [design.md](https://t2.design/design.md): Latest canonical specification (text/markdown; charset=utf-8, ETag)
 - [v1/design.md](https://t2.design/v1/design.md): Pinned immutable v1 specification (text/markdown; charset=utf-8)
 - [skill.md](https://t2.design/skill.md): UI-scoped Agent Skill wrapper (SKILL.md format)
+- [.well-known/skills/index.json](https://t2.design/.well-known/skills/index.json): Well-known multi-file Agent Skill discovery index (v0.1.0)
+- [.well-known/agent-skills/index.json](https://t2.design/.well-known/agent-skills/index.json): Agent Skills Discovery index (RFC 0.2.0 with SHA-256 digest)
 - [t2.design](https://t2.design/): Human visual guide & interactive specimens (returns Markdown when requested with Accept: text/markdown)
 
 ## Agent Quickstart
 
-1. Prompt reference: Follow https://t2.design/design.md
-2. Download pinned copy: curl -fsSL https://t2.design/design.md -o design.md
-3. Initialize UI-scoped adapters: npx t2-design init
-4. Static craft audit: npx t2-design audit src
-5. Multi-viewport visual capture & DOM telemetry: npx t2-design snap http://localhost:5173 --dark
+1. Install self-contained skill (30+ agents): npx skills add https://t2.design
+2. Initialize UI-scoped adapters & plugins: npx t2-design init
+3. Prompt reference: Follow https://t2.design/design.md
+4. Download pinned copy: curl -fsSL https://t2.design/design.md -o design.md
+5. Static craft audit: npx t2-design audit src
+6. Multi-viewport visual capture & DOM telemetry: npx t2-design snap http://localhost:5173 --dark

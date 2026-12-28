@@ -1,0 +1,15 @@
+{
+  "name": "t2-design",
+  "description": "Official T2 Design Standard plugin marketplace — universal UI craft rules (R1-P4), zero-dependency static craft auditor, and mandatory 3-viewport browser visual verification (V1-V4).",
+  "owner": {
+    "name": "T2 Design"
+  },
+  "plugins": [
+    {
+      "name": "t2-design",
+      "description": "T2 Design Standard — universal UI craft rules (R1-P4), zero-dependency static craft auditor, and mandatory 3-viewport browser visual verification (V1-V4).",
+      "source": "./",
+      "version": "1.0.0"
+    }
+  ]
+}

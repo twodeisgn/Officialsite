@@ -161,6 +161,53 @@ export async function handleRequest(request: Request, assets: AssetsFetcher): Pr
       return serveArtifact(request, ARTIFACTS.llmsTxt);
     }
 
+    if (path === '/.well-known/skills/index.json') {
+      return serveArtifact(request, ARTIFACTS.wellKnownSkillsIndex);
+    }
+
+    if (path === '/.well-known/agent-skills/index.json') {
+      return serveArtifact(request, ARTIFACTS.wellKnownAgentSkillsIndex);
+    }
+
+    if (path === '/.well-known/skills/t2-design/SKILL.md') {
+      return serveArtifact(request, ARTIFACTS.wellKnownSkillMd);
+    }
+
+    if (path === '/.well-known/skills/t2-design/references/design.md') {
+      return serveArtifact(request, ARTIFACTS.wellKnownDesignMd, { includeSpecSha: true });
+    }
+
+    if (path === '/.well-known/skills/t2-design/scripts/audit.mjs') {
+      return serveArtifact(request, ARTIFACTS.wellKnownAuditMjs);
+    }
+
+    if (path === '/.well-known/agent-skills/t2-design.zip') {
+      const method = request.method.toUpperCase();
+      if (method !== 'GET' && method !== 'HEAD') {
+        return new Response('Method Not Allowed', {
+          status: 405,
+          headers: {
+            Allow: 'GET, HEAD',
+            'Content-Type': 'text/plain; charset=utf-8',
+          },
+        });
+      }
+      const assetResponse = await assets.fetch(request);
+      const headers = new Headers(assetResponse.headers);
+      headers.set('Access-Control-Allow-Origin', '*');
+      headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+      headers.set('X-T2-Design-Version', SPEC_VERSION);
+      headers.set('X-Content-Type-Options', 'nosniff');
+      return new Response(
+        assetResponse.status === 304 || method === 'HEAD' ? null : assetResponse.body,
+        {
+          status: assetResponse.status,
+          statusText: assetResponse.statusText,
+          headers,
+        }
+      );
+    }
+
     if (path === '/' || path === '/index.html') {
       if (prefersMarkdown(request)) {
         return serveArtifact(request, ARTIFACTS.agentHomeMd, {
@@ -176,7 +223,7 @@ export async function handleRequest(request: Request, assets: AssetsFetcher): Pr
       headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
       headers.append(
         'Link',
-        '</design.md>; rel="describedby"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"'
+        '</design.md>; rel="describedby"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain", </.well-known/skills/index.json>; rel="alternate"; type="application/json"'
       );
       return new Response(assetResponse.body, {
         status: assetResponse.status,

@@ -8,44 +8,79 @@ import {
 } from './data/rules.ts';
 import { RAW_DESIGN_MD, SPEC_META } from './data/spec-meta.ts';
 
-type QuickMode = 'prompt' | 'curl' | 'cli';
+type QuickMode = 'skill' | 'cli' | 'prompt' | 'curl';
 type SpecimenId = 'radius' | 'numbers' | 'ornament' | 'spacing';
 type SpecimenView = 'compare' | 'before' | 'after';
-type AgentId = 'cursor' | 'claude' | 'antigravity' | 'cli';
+type AgentId = 'skills' | 'cursor' | 'claude' | 'antigravity' | 'cli';
 type DialogTab = 'rules' | 'raw';
 
 const QUICK_COMMANDS: Record<QuickMode, string> = {
+  skill: 'npx skills add https://t2.design',
+  cli: 'npx t2-design init && npx t2-design audit src',
   prompt: 'Follow https://t2.design/design.md',
   curl: 'curl -fsSL https://t2.design/design.md -o design.md',
-  cli: 'npx t2-design init && npx t2-design audit src',
 };
 
-interface AgentDockConfig {
+interface AgentDockCommand {
   readonly path: string;
   readonly scope: string;
   readonly command: string;
 }
 
+interface AgentDockConfig {
+  readonly items: readonly AgentDockCommand[];
+}
+
 const AGENT_DOCK: Record<AgentId, AgentDockConfig> = {
+  skills: {
+    items: [
+      {
+        path: '30+ agents · .well-known',
+        scope: 'Skill bundle',
+        command: 'npx skills add https://t2.design',
+      },
+    ],
+  },
   cursor: {
-    path: '.cursor/rules/t2-design.mdc',
-    scope: 'UI globs only',
-    command: 'npx t2-design init --tool cursor',
+    items: [
+      {
+        path: '.cursor/rules/t2-design.mdc',
+        scope: 'UI globs only',
+        command: 'npx t2-design init --tool cursor',
+      },
+    ],
   },
   claude: {
-    path: '.claude/skills/t2-design/SKILL.md',
-    scope: 'UI-scoped Skill',
-    command: 'npx t2-design init --tool claude',
+    items: [
+      {
+        path: '.claude/skills/t2-design/',
+        scope: 'Skill',
+        command: 'npx t2-design init --tool claude',
+      },
+      {
+        path: 'Claude Plugin Marketplace',
+        scope: 'Plugin',
+        command: '/plugin marketplace add twodeisgn/Officialsite',
+      },
+    ],
   },
   antigravity: {
-    path: '.agents/skills/t2-design/SKILL.md',
-    scope: '.agents Skill',
-    command: 'npx t2-design init --tool antigravity',
+    items: [
+      {
+        path: '.agents/skills/t2-design/',
+        scope: '.agents Skill',
+        command: 'npx t2-design init --tool antigravity',
+      },
+    ],
   },
   cli: {
-    path: 'Static audit + 3-viewport snap',
-    scope: 'V1–V4 CLI',
-    command: 'npx t2-design audit src && npx t2-design snap <url> --dark',
+    items: [
+      {
+        path: 'Static audit + 3-viewport snap',
+        scope: 'V1–V4 CLI',
+        command: 'npx t2-design audit src && npx t2-design snap <url> --dark',
+      },
+    ],
   },
 };
 
@@ -375,11 +410,11 @@ function initQuickConnect(): void {
   const tabs = document.querySelectorAll<HTMLButtonElement>('[data-quick-mode]');
   const cmdEl = document.getElementById('quick-command-text');
   const copyBtn = document.getElementById('quick-copy-btn') as HTMLButtonElement | null;
-  let activeMode: QuickMode = 'prompt';
+  let activeMode: QuickMode = 'skill';
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      activeMode = (tab.dataset.quickMode as QuickMode | undefined) ?? 'prompt';
+      activeMode = (tab.dataset.quickMode as QuickMode | undefined) ?? 'skill';
       tabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('is-active', active);
@@ -499,31 +534,46 @@ function initAgentDock(): void {
   const detailHost = document.getElementById('agent-detail');
   if (!detailHost) return;
 
-  let activeAgent: AgentId = 'cursor';
+  let activeAgent: AgentId = 'skills';
 
   const render = (): void => {
     const cfg = AGENT_DOCK[activeAgent];
     detailHost.innerHTML = `
-      <div class="dock-cmd-meta">
-        <span class="dock-path">${escapeHtml(cfg.path)}</span>
-        <span class="status-badge status-neutral">${escapeHtml(cfg.scope)}</span>
-      </div>
-      <div class="command-bar">
-        <code class="command-text">${escapeHtml(cfg.command)}</code>
-        <button type="button" class="btn btn-primary btn-copy" id="dock-copy-btn">
-          <span data-copy-label>Copy</span>
-        </button>
+      <div class="dock-command-stack">
+        ${cfg.items
+          .map(
+            (item, idx) => `
+          <div class="dock-command-item">
+            <div class="dock-cmd-meta">
+              <span class="dock-path">${escapeHtml(item.path)}</span>
+              <span class="status-badge status-neutral">${escapeHtml(item.scope)}</span>
+            </div>
+            <div class="command-bar">
+              <code class="command-text">${escapeHtml(item.command)}</code>
+              <button type="button" class="btn btn-primary btn-copy" data-dock-copy-index="${idx}">
+                <span data-copy-label>Copy</span>
+              </button>
+            </div>
+          </div>
+        `
+          )
+          .join('')}
       </div>
     `;
-    const copyBtn = document.getElementById('dock-copy-btn') as HTMLButtonElement | null;
-    copyBtn?.addEventListener('click', () => {
-      void copyText(cfg.command, copyBtn);
+    detailHost.querySelectorAll<HTMLButtonElement>('[data-dock-copy-index]').forEach((copyBtn) => {
+      copyBtn.addEventListener('click', () => {
+        const idx = Number.parseInt(copyBtn.dataset.dockCopyIndex ?? '0', 10);
+        const target = cfg.items[idx];
+        if (target) {
+          void copyText(target.command, copyBtn);
+        }
+      });
     });
   };
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      activeAgent = (tab.dataset.agentId as AgentId | undefined) ?? 'cursor';
+      activeAgent = (tab.dataset.agentId as AgentId | undefined) ?? 'skills';
       tabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('is-active', active);

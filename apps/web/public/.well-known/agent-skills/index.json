@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "t2-design",
+      "type": "archive",
+      "description": "Apply the T2 Design Standard (25 universal UI craft rules R1-P4 and 4 mandatory 3-viewport browser verification gates V1-V4) when creating, editing, restyling, or reviewing web UI, dashboards, marketing sites, components, or stylesheets. Do NOT activate for backend-only, database/SQL, CLI-only, or pure logic tasks.",
+      "url": "/.well-known/agent-skills/t2-design.zip",
+      "digest": "sha256:bd3a2c2b5f6b2e4377903133fd6513e5b1fcb317fb8c4c8af14941df3d94b412"
+    }
+  ]
+}
