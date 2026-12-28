@@ -11,7 +11,8 @@ import { RAW_DESIGN_MD, SPEC_META } from './data/spec-meta.ts';
 type QuickMode = 'prompt' | 'curl' | 'cli';
 type SpecimenId = 'radius' | 'numbers' | 'ornament' | 'spacing';
 type SpecimenView = 'compare' | 'before' | 'after';
-type AgentId = 'cursor' | 'claude' | 'antigravity' | 'windsurf' | 'raw';
+type AgentId = 'cursor' | 'claude' | 'antigravity' | 'cli';
+type DialogTab = 'rules' | 'raw';
 
 const QUICK_COMMANDS: Record<QuickMode, string> = {
   prompt: 'Follow https://t2.design/design.md',
@@ -19,73 +20,32 @@ const QUICK_COMMANDS: Record<QuickMode, string> = {
   cli: 'npx t2-design init && npx t2-design audit src',
 };
 
-interface AgentSetup {
-  readonly filePath: string;
-  readonly scopeLabel: string;
-  readonly note: string;
+interface AgentDockConfig {
+  readonly path: string;
+  readonly scope: string;
   readonly command: string;
-  readonly snippet: string;
 }
 
-const AGENT_SETUPS: Record<AgentId, AgentSetup> = {
+const AGENT_DOCK: Record<AgentId, AgentDockConfig> = {
   cursor: {
-    filePath: '.cursor/rules/t2-design.mdc',
-    scopeLabel: 'Glob-scoped UI rule',
-    note: 'Activates automatically only when editing frontend UI files; zero context overhead on backend code.',
+    path: '.cursor/rules/t2-design.mdc',
+    scope: 'UI globs only',
     command: 'npx t2-design init --tool cursor',
-    snippet: `---
-description: Apply T2 Design Standard (R1-P4, V1-V4) on UI changes
-globs: ["**/*.{tsx,jsx,vue,svelte,css,scss,html,astro}"]
-alwaysApply: false
----
-Read .t2-design/design.md (or https://t2.design/design.md).
-Inspect Desktop (1440x900), Tablet (834x1194), and
-Mobile (390x844) screenshots before completion.`,
   },
   claude: {
-    filePath: '.claude/skills/t2-design/SKILL.md',
-    scopeLabel: 'On-demand Agent Skill',
-    note: 'Loaded by Claude Code only when creating, modifying, or auditing frontend interfaces.',
+    path: '.claude/skills/t2-design/SKILL.md',
+    scope: 'UI-scoped Skill',
     command: 'npx t2-design init --tool claude',
-    snippet: `# Install UI-scoped Claude Code skill + local pinned spec
-npx t2-design init --tool claude
-
-# Run static craft audit and 3-viewport capture before reporting done
-npx t2-design audit src
-npx t2-design snap http://localhost:5173 --dark`,
   },
   antigravity: {
-    filePath: '.agents/skills/t2-design/SKILL.md',
-    scopeLabel: 'Standard .agents Skill',
-    note: 'Works with Antigravity and any tool adopting the open .agents/skills directory convention.',
+    path: '.agents/skills/t2-design/SKILL.md',
+    scope: '.agents Skill',
     command: 'npx t2-design init --tool antigravity',
-    snippet: `# Writes .agents/skills/t2-design/SKILL.md and .t2-design/design.md
-npx t2-design init --tool antigravity
-
-# Keep synced with upstream spec changes via SHA-256 verification
-npx t2-design update`,
   },
-  windsurf: {
-    filePath: '.windsurf/rules/t2-design.md',
-    scopeLabel: 'Glob-scoped workspace rule',
-    note: 'Scoped to frontend component and stylesheet paths so API or database tasks remain unaffected.',
-    command: 'npx t2-design init --tool windsurf',
-    snippet: `# Writes .windsurf/rules/t2-design.md + .t2-design/design.md
-npx t2-design init --tool windsurf
-
-# Verify UI hygiene before finishing
-npx t2-design audit src`,
-  },
-  raw: {
-    filePath: 'https://t2.design/design.md',
-    scopeLabel: 'Zero-install URL',
-    note: 'Works in any chat, IDE, or CI job without installing packages. Use /v1/design.md to pin immutable v1.',
-    command: 'curl -fsSL https://t2.design/design.md -o design.md',
-    snippet: `# Reference in any prompt:
-Follow https://t2.design/design.md
-
-# Or pin immutable v1 in CI / repo docs:
-curl -fsSL https://t2.design/v1/design.md -o .t2-design/design.md`,
+  cli: {
+    path: 'Static audit + 3-viewport snap',
+    scope: 'V1–V4 CLI',
+    command: 'npx t2-design audit src && npx t2-design snap <url> --dark',
   },
 };
 
@@ -94,19 +54,19 @@ interface SpecimenDefinition {
   readonly afterLabel: string;
   readonly beforeHtml: string;
   readonly afterHtml: string;
-  readonly beforeNotes: readonly { id: string; text: string }[];
-  readonly afterNotes: readonly { id: string; text: string }[];
+  readonly beforeChips: readonly { id: string; label: string }[];
+  readonly afterChips: readonly { id: string; label: string }[];
 }
 
 const SPECIMENS: Record<SpecimenId, SpecimenDefinition> = {
   radius: {
-    beforeLabel: 'Violations: R1, R2, R3',
-    afterLabel: 'Compliant: R1, R2, R3',
+    beforeLabel: 'R1, R2, R3',
+    afterLabel: 'Concentric',
     beforeHtml: `
       <div class="demo-before-card">
         <div class="demo-before-inner">
           <div class="demo-after-title">Deploy Preview</div>
-          <p class="demo-after-sub">Sharp 0px inner frame trapped inside a 20px outer radius.</p>
+          <p class="demo-after-sub">0px inner frame inside 20px card.</p>
         </div>
         <div class="demo-before-actions">
           <button type="button" class="demo-before-pill demo-before-pill-primary">Promote</button>
@@ -120,7 +80,7 @@ const SPECIMENS: Record<SpecimenId, SpecimenDefinition> = {
         <div class="demo-after-card">
           <div class="demo-after-inner">
             <div class="demo-after-title">Deploy Preview</div>
-            <p class="demo-after-sub">Outer tray 16px, 4px inset, panel 12px, inner controls 8px.</p>
+            <p class="demo-after-sub">16px tray · 4px pad · 12px card · 8px controls.</p>
           </div>
           <div class="demo-after-actions">
             <button type="button" class="btn btn-primary btn-compact">Promote</button>
@@ -130,23 +90,23 @@ const SPECIMENS: Record<SpecimenId, SpecimenDefinition> = {
         </div>
       </div>
     `,
-    beforeNotes: [
-      { id: 'R2', text: 'Inner box uses 0px corners inside a 20px card instead of R_outer - padding.' },
-      { id: 'R3', text: 'Every action button defaults to a 9999px pill shape.' },
+    beforeChips: [
+      { id: 'R2', label: '0px inner mismatch' },
+      { id: 'R3', label: 'Universal 9999px pills' },
     ],
-    afterNotes: [
-      { id: 'R2', text: 'Exact concentric nesting: 16px tray − 4px padding = 12px inner panel.' },
-      { id: 'R1', text: 'Clear radius ladder: 4px tags, 8px buttons, 12px cards, 16px outer tray.' },
+    afterChips: [
+      { id: 'R2', label: '16 − 4 = 12px' },
+      { id: 'R1', label: '4 / 8 / 12 / 16px ladder' },
     ],
   },
   numbers: {
-    beforeLabel: 'Violations: T2, T4',
-    afterLabel: 'Compliant: T2, T4',
+    beforeLabel: 'T2, T4',
+    afterLabel: 'Tabular',
     beforeHtml: `
       <div class="demo-after-card">
         <div class="demo-before-kpi-row">
           <div class="demo-before-kpi">P95: 14.8ms</div>
-          <div class="demo-before-kpi">Requests: 1,182,410</div>
+          <div class="demo-before-kpi">Hits: 1,182,410</div>
         </div>
         <table class="demo-before-table">
           <thead>
@@ -164,11 +124,11 @@ const SPECIMENS: Record<SpecimenId, SpecimenDefinition> = {
       <div class="demo-after-card">
         <div class="demo-after-kpi-strip">
           <div>
-            <div class="demo-after-kpi-label">Edge P95 Latency</div>
+            <div class="demo-after-kpi-label">Edge P95</div>
             <div class="demo-after-kpi-val">14.8 ms</div>
           </div>
           <div>
-            <div class="demo-after-kpi-label">Daily Spec Fetches</div>
+            <div class="demo-after-kpi-label">Daily Fetches</div>
             <div class="demo-after-kpi-val">1,182,410</div>
           </div>
         </div>
@@ -184,18 +144,18 @@ const SPECIMENS: Record<SpecimenId, SpecimenDefinition> = {
         </table>
       </div>
     `,
-    beforeNotes: [
-      { id: 'T2', text: 'Every header and table cell uses 700 weight, flattening visual hierarchy.' },
-      { id: 'T4', text: 'Proportional left-aligned numbers jitter vertically and fail decimal alignment.' },
+    beforeChips: [
+      { id: 'T2', label: 'Bold everywhere (700)' },
+      { id: 'T4', label: 'Left proportional digits' },
     ],
-    afterNotes: [
-      { id: 'T2', text: 'Weights restrained: 600 reserved for headline KPIs; table cells stay 400.' },
-      { id: 'T4', text: 'tabular-nums + right-aligned numeric columns keep decimals locked vertically.' },
+    afterChips: [
+      { id: 'T2', label: '600 focal / 400 rows' },
+      { id: 'T4', label: 'Right tabular-nums' },
     ],
   },
   ornament: {
-    beforeLabel: 'Violations: C1, C2, C3, C5',
-    afterLabel: 'Compliant: C1, C2, C3, C5',
+    beforeLabel: 'C1–C5',
+    afterLabel: 'Quiet Hairlines',
     beforeHtml: `
       <div class="demo-before-slop-outer">
         <div class="demo-before-slop-inner">
@@ -222,7 +182,7 @@ const SPECIMENS: Record<SpecimenId, SpecimenDefinition> = {
               <span class="demo-rainbow-tile demo-rainbow-3" aria-hidden="true">
                 <svg class="icon-14" viewBox="0 0 16 16" fill="none"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.75"/></svg>
               </span>
-              <span>Spec Sync Check</span>
+              <span>Spec Sync</span>
             </div>
             <span class="demo-color-only-dot" style="background:#ef4444" title="Failed"></span>
           </div>
@@ -249,74 +209,82 @@ const SPECIMENS: Record<SpecimenId, SpecimenDefinition> = {
             </div>
             <span class="status-badge status-warn">
               <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4.5v4M8 11.25h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
-              <span>Revalidating</span>
+              <span>Syncing</span>
             </span>
           </div>
           <div class="demo-after-service-row">
             <div class="demo-after-service-left">
               <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
-              <span>Spec Sync Check</span>
+              <span>Spec Sync</span>
             </div>
             <span class="status-badge status-fail">
               <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
-              <span>Drift detected</span>
+              <span>Drift</span>
             </span>
           </div>
         </div>
       </div>
     `,
-    beforeNotes: [
-      { id: 'C1', text: 'Default purple-blue gradient + heavy colored glow adds visual noise.' },
-      { id: 'C2', text: 'Rainbow circular tiles distract from actual row content.' },
-      { id: 'C5', text: 'Bare colored dots fail color-blind and rapid-scan clarity.' },
+    beforeChips: [
+      { id: 'C1', label: 'Purple glow' },
+      { id: 'C2', label: 'Rainbow tiles' },
+      { id: 'C5', label: 'Color-only dots' },
     ],
-    afterNotes: [
-      { id: 'C3', text: 'Single surface separated by 1px hairlines — no nested border cages.' },
-      { id: 'C5', text: 'Every state pairs color with a distinct icon shape and explicit text label.' },
+    afterChips: [
+      { id: 'C3', label: '1px hairlines' },
+      { id: 'C5', label: 'Icon + text labels' },
     ],
   },
   spacing: {
-    beforeLabel: 'Violations: S1, S3, L1',
-    afterLabel: 'Compliant: S1, S3, L1',
+    beforeLabel: 'S1, S3, L1',
+    afterLabel: '4px Grid',
     beforeHtml: `
       <div class="demo-before-cramped">
-        <div class="demo-before-cramped-title">Viewport Gate Summary</div>
+        <div class="demo-before-cramped-title">Viewport Gate</div>
         <div class="demo-before-cramped-row">
           <span>Desktop</span>
-          <span class="demo-before-cramped-meta">1440×900 · 0px overflow</span>
+          <span class="demo-before-cramped-meta">1440×900 · 0px</span>
         </div>
         <div class="demo-before-cramped-row">
           <span style="margin-left:5px">Mobile</span>
-          <span class="demo-before-cramped-meta">390×844 · 0px overflow</span>
+          <span class="demo-before-cramped-meta">390×844 · 0px</span>
         </div>
       </div>
     `,
     afterHtml: `
       <div class="demo-after-card">
         <div class="demo-after-aligned-grid">
-          <div class="demo-after-title">Viewport Gate Summary</div>
+          <div class="demo-after-title">Viewport Gate</div>
           <div class="demo-after-aligned-row">
             <span>Desktop</span>
-            <span class="meta-mono tabular-num">1440×900 · 0px overflow</span>
+            <span class="meta-mono tabular-num">1440×900 · 0px</span>
           </div>
           <div class="demo-after-aligned-row">
             <span>Mobile</span>
-            <span class="meta-mono tabular-num">390×844 · 0px overflow</span>
+            <span class="meta-mono tabular-num">390×844 · 0px</span>
           </div>
         </div>
       </div>
     `,
-    beforeNotes: [
-      { id: 'S3', text: '6px container padding makes text hug card edges.' },
-      { id: 'S1', text: 'Arbitrary off-scale 13px / 18px gaps break vertical rhythm.' },
-      { id: 'L1', text: 'Ragged 3px / 5px / 7px left offsets break the shared left axis.' },
+    beforeChips: [
+      { id: 'S3', label: '6px edge hug' },
+      { id: 'S1', label: '13px / 18px gaps' },
+      { id: 'L1', label: 'Ragged left axis' },
     ],
-    afterNotes: [
-      { id: 'S3', text: '20px inner padding gives content comfortable breathing room.' },
-      { id: 'L1', text: 'Title, labels, and tabular values lock to shared left/right axes and baselines.' },
+    afterChips: [
+      { id: 'S3', label: '20px inner pad' },
+      { id: 'L1', label: 'Locked baselines' },
     ],
   },
 };
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
 
 function enforcementBadgeHtml(kind: EnforcementKind): string {
   if (kind === 'static-cli') {
@@ -345,14 +313,6 @@ function enforcementBadgeHtml(kind: EnforcementKind): string {
   </span>`;
 }
 
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
-
 async function copyText(text: string, button: HTMLButtonElement): Promise<void> {
   const labelEl = button.querySelector<HTMLElement>('[data-copy-label]') ?? button;
   const original = labelEl.textContent ?? 'Copy';
@@ -377,11 +337,10 @@ function initSpecMetadata(): void {
   set('stat-craft-count', String(SPEC_META.craftRuleCount));
   set('stat-gate-count', String(SPEC_META.gateCount));
   set('stat-bytes', `${kb} KB`);
-  set('stat-etag', `ETag ${SPEC_META.etag}`);
-  set('stat-tokens', `~${SPEC_META.approxTokens.toLocaleString('en-US')} tokens`);
+  set('footer-meta', `v${SPEC_META.version} · ETag ${SPEC_META.etag}`);
   set(
     'dialog-meta-line',
-    `v${SPEC_META.version} · ${SPEC_META.lines} lines · ${SPEC_META.bytes.toLocaleString('en-US')} bytes · ETag ${SPEC_META.etag}`
+    `v${SPEC_META.version} · ${SPEC_META.lines} lines · ${SPEC_META.bytes.toLocaleString('en-US')} bytes · ~${SPEC_META.approxTokens.toLocaleString('en-US')} tokens`
   );
   const rawEl = document.getElementById('raw-spec-content');
   if (rawEl) rawEl.textContent = RAW_DESIGN_MD;
@@ -393,13 +352,11 @@ function initThemeSwitcher(): void {
   const sync = (theme: 'light' | 'dark'): void => {
     document.documentElement.dataset.theme = theme;
     buttons.forEach((btn) => {
-      const isSelected = btn.dataset.themeChoice === theme;
-      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.setAttribute('aria-pressed', String(btn.dataset.themeChoice === theme));
     });
   };
 
-  const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-  sync(current);
+  sync(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -422,8 +379,7 @@ function initQuickConnect(): void {
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      const mode = (tab.dataset.quickMode as QuickMode | undefined) ?? 'prompt';
-      activeMode = mode;
+      activeMode = (tab.dataset.quickMode as QuickMode | undefined) ?? 'prompt';
       tabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('is-active', active);
@@ -433,32 +389,26 @@ function initQuickConnect(): void {
     });
   });
 
-  if (copyBtn) {
-    copyBtn.addEventListener('click', () => {
-      void copyText(QUICK_COMMANDS[activeMode], copyBtn);
-    });
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const text = btn.dataset.copyText ?? '';
-      void copyText(text, btn);
-    });
+  copyBtn?.addEventListener('click', () => {
+    void copyText(QUICK_COMMANDS[activeMode], copyBtn);
   });
 }
 
-function initSpecimens(): void {
+function initSpecimens(openRuleInspector: (opts: { tab?: DialogTab; category?: RuleCategoryId; ruleId?: string }) => void): void {
   const stage = document.getElementById('specimen-stage');
   const tabs = document.querySelectorAll<HTMLButtonElement>('[data-specimen-id]');
   const viewBtns = document.querySelectorAll<HTMLButtonElement>('[data-specimen-view]');
+  const gridBtn = document.getElementById('grid-overlay-toggle');
   if (!stage) return;
 
   let activeSpecimen: SpecimenId = 'radius';
   let activeView: SpecimenView = 'compare';
+  let showGrid = false;
 
   const render = (): void => {
     const def = SPECIMENS[activeSpecimen];
     stage.dataset.view = activeView;
+    stage.dataset.grid = showGrid ? 'on' : 'off';
     stage.innerHTML = `
       <article class="specimen-pane specimen-pane-before">
         <div class="specimen-pane-head">
@@ -471,14 +421,14 @@ function initSpecimens(): void {
           </span>
         </div>
         <div class="specimen-canvas">${def.beforeHtml}</div>
-        <ul class="specimen-notes">
-          ${def.beforeNotes
+        <div class="specimen-callouts">
+          ${def.beforeChips
             .map(
-              (n) =>
-                `<li><span class="rule-chip">${escapeHtml(n.id)}</span><span>${escapeHtml(n.text)}</span></li>`
+              (c) =>
+                `<span class="callout-pill"><button type="button" class="rule-chip-btn" data-specimen-rule="${escapeHtml(c.id)}">${escapeHtml(c.id)}</button><span>${escapeHtml(c.label)}</span></span>`
             )
             .join('')}
-        </ul>
+        </div>
       </article>
 
       <article class="specimen-pane specimen-pane-after">
@@ -492,16 +442,23 @@ function initSpecimens(): void {
           </span>
         </div>
         <div class="specimen-canvas">${def.afterHtml}</div>
-        <ul class="specimen-notes">
-          ${def.afterNotes
+        <div class="specimen-callouts">
+          ${def.afterChips
             .map(
-              (n) =>
-                `<li><span class="rule-chip">${escapeHtml(n.id)}</span><span>${escapeHtml(n.text)}</span></li>`
+              (c) =>
+                `<span class="callout-pill"><button type="button" class="rule-chip-btn" data-specimen-rule="${escapeHtml(c.id)}">${escapeHtml(c.id)}</button><span>${escapeHtml(c.label)}</span></span>`
             )
             .join('')}
-        </ul>
+        </div>
       </article>
     `;
+
+    stage.querySelectorAll<HTMLButtonElement>('[data-specimen-rule]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ruleId = btn.dataset.specimenRule;
+        if (ruleId) openRuleInspector({ tab: 'rules', category: 'all', ruleId });
+      });
+    });
   };
 
   tabs.forEach((tab) => {
@@ -528,23 +485,91 @@ function initSpecimens(): void {
     });
   });
 
+  gridBtn?.addEventListener('click', () => {
+    showGrid = !showGrid;
+    gridBtn.setAttribute('aria-pressed', String(showGrid));
+    stage.dataset.grid = showGrid ? 'on' : 'off';
+  });
+
   render();
 }
 
-function initRulesLedger(): void {
+function initAgentDock(): void {
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-agent-id]');
+  const detailHost = document.getElementById('agent-detail');
+  if (!detailHost) return;
+
+  let activeAgent: AgentId = 'cursor';
+
+  const render = (): void => {
+    const cfg = AGENT_DOCK[activeAgent];
+    detailHost.innerHTML = `
+      <div class="dock-cmd-meta">
+        <span class="dock-path">${escapeHtml(cfg.path)}</span>
+        <span class="status-badge status-neutral">${escapeHtml(cfg.scope)}</span>
+      </div>
+      <div class="command-bar">
+        <code class="command-text">${escapeHtml(cfg.command)}</code>
+        <button type="button" class="btn btn-primary btn-copy" id="dock-copy-btn">
+          <span data-copy-label>Copy</span>
+        </button>
+      </div>
+    `;
+    const copyBtn = document.getElementById('dock-copy-btn') as HTMLButtonElement | null;
+    copyBtn?.addEventListener('click', () => {
+      void copyText(cfg.command, copyBtn);
+    });
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeAgent = (tab.dataset.agentId as AgentId | undefined) ?? 'cursor';
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      render();
+    });
+  });
+
+  render();
+}
+
+function initInspectorDialog(): (opts: {
+  tab?: DialogTab;
+  category?: RuleCategoryId;
+  ruleId?: string;
+}) => void {
+  const dialog = document.getElementById('spec-dialog') as HTMLDialogElement | null;
+  const closeBtn = document.getElementById('dialog-close-btn');
+  const copyBtn = document.getElementById('dialog-copy-btn') as HTMLButtonElement | null;
+  const dialogTabs = document.querySelectorAll<HTMLButtonElement>('[data-dialog-tab]');
+  const rulesPanel = document.getElementById('dialog-panel-rules');
+  const rawPanel = document.getElementById('dialog-panel-raw');
   const tabsHost = document.getElementById('rule-category-tabs');
   const bodyHost = document.getElementById('rules-ledger-body');
   const countEl = document.getElementById('rules-visible-count');
   const searchInput = document.getElementById('rule-search-input') as HTMLInputElement | null;
-  if (!tabsHost || !bodyHost) return;
 
+  let activeTab: DialogTab = 'rules';
   let activeCategory: RuleCategoryId = 'all';
   let query = '';
+  let highlightedRuleId: string | null = null;
 
-  const renderTabs = (): void => {
+  const syncDialogTabs = (): void => {
+    dialogTabs.forEach((btn) => {
+      const active = btn.dataset.dialogTab === activeTab;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    rulesPanel?.classList.toggle('is-hidden', activeTab !== 'rules');
+    rawPanel?.classList.toggle('is-hidden', activeTab !== 'raw');
+  };
+
+  const renderCategoryTabs = (): void => {
+    if (!tabsHost) return;
     tabsHost.innerHTML = RULE_CATEGORIES.map((cat) => {
-      const count =
-        cat.id === 'all' ? RULES.length : RULES.filter((r) => r.category === cat.id).length;
       const active = cat.id === activeCategory;
       return `<button
         type="button"
@@ -552,22 +577,21 @@ function initRulesLedger(): void {
         role="tab"
         aria-selected="${String(active)}"
         data-cat-id="${cat.id}"
-      >
-        <span>${cat.label}</span>
-        <span class="cat-tab-count tabular-num">${count}</span>
-      </button>`;
+      >${cat.label}</button>`;
     }).join('');
 
     tabsHost.querySelectorAll<HTMLButtonElement>('[data-cat-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeCategory = (btn.dataset.catId as RuleCategoryId | undefined) ?? 'all';
-        renderTabs();
+        highlightedRuleId = null;
+        renderCategoryTabs();
         renderRows();
       });
     });
   };
 
   const renderRows = (): void => {
+    if (!bodyHost) return;
     const q = query.trim().toLowerCase();
     const filtered = RULES.filter((rule) => {
       if (activeCategory !== 'all' && rule.category !== activeCategory) return false;
@@ -592,8 +616,9 @@ function initRulesLedger(): void {
       document.getElementById('reset-rules-btn')?.addEventListener('click', () => {
         activeCategory = 'all';
         query = '';
+        highlightedRuleId = null;
         if (searchInput) searchInput.value = '';
-        renderTabs();
+        renderCategoryTabs();
         renderRows();
       });
       return;
@@ -602,12 +627,13 @@ function initRulesLedger(): void {
     bodyHost.innerHTML = filtered
       .map((rule) => {
         const isGate = rule.category === 'verification';
+        const isHit = highlightedRuleId === rule.id;
         return `
-          <div class="ledger-row">
+          <div class="ledger-row${isHit ? ' is-highlighted' : ''}" data-rule-row="${escapeHtml(rule.id)}">
             <div>
               <span class="ledger-id${isGate ? ' is-gate' : ''}">${escapeHtml(rule.id)}</span>
             </div>
-            <div class="ledger-content">
+            <div>
               <h3 class="ledger-rule-title">${escapeHtml(rule.title)}</h3>
               <p class="ledger-rule-summary">${escapeHtml(rule.summary)}</p>
             </div>
@@ -618,76 +644,58 @@ function initRulesLedger(): void {
       .join('');
   };
 
+  const openInspector = (opts: {
+    tab?: DialogTab;
+    category?: RuleCategoryId;
+    ruleId?: string;
+  }): void => {
+    activeTab = opts.tab ?? 'rules';
+    if (opts.category !== undefined) activeCategory = opts.category;
+    if (opts.ruleId) {
+      const found = RULES.find((r) => r.id === opts.ruleId);
+      activeCategory = found ? found.category : 'all';
+      highlightedRuleId = opts.ruleId;
+      query = '';
+      if (searchInput) searchInput.value = '';
+    } else {
+      highlightedRuleId = null;
+    }
+    syncDialogTabs();
+    renderCategoryTabs();
+    renderRows();
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+    if (highlightedRuleId) {
+      const targetRow = bodyHost?.querySelector<HTMLElement>(
+        `[data-rule-row="${highlightedRuleId}"]`
+      );
+      targetRow?.scrollIntoView({ block: 'nearest' });
+    }
+  };
+
+  dialogTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTab = (btn.dataset.dialogTab as DialogTab | undefined) ?? 'rules';
+      syncDialogTabs();
+    });
+  });
+
   searchInput?.addEventListener('input', () => {
     query = searchInput.value;
+    highlightedRuleId = null;
+    if (query.trim().length > 0 && activeCategory !== 'all') {
+      activeCategory = 'all';
+      renderCategoryTabs();
+    }
     renderRows();
   });
 
-  renderTabs();
-  renderRows();
-}
-
-function initAgentTabs(): void {
-  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-agent-id]');
-  const detailHost = document.getElementById('agent-detail');
-  if (!detailHost) return;
-
-  let activeAgent: AgentId = 'cursor';
-
-  const render = (): void => {
-    const setup = AGENT_SETUPS[activeAgent];
-    detailHost.innerHTML = `
-      <div class="agent-meta-bar">
-        <span class="agent-path">${escapeHtml(setup.filePath)}</span>
-        <span class="status-badge status-neutral">${escapeHtml(setup.scopeLabel)}</span>
-      </div>
-      <p class="agent-note">${escapeHtml(setup.note)}</p>
-      <div class="curl-probe-head">
-        <span class="meta-mono">${escapeHtml(setup.command)}</span>
-        <button type="button" class="btn btn-subtle btn-xs" id="agent-copy-cmd">
-          <span data-copy-label>Copy command</span>
-        </button>
-      </div>
-      <pre class="code-block"><code>${escapeHtml(setup.snippet)}</code></pre>
-    `;
-
-    const copyBtn = document.getElementById('agent-copy-cmd') as HTMLButtonElement | null;
-    copyBtn?.addEventListener('click', () => {
-      void copyText(setup.command, copyBtn);
-    });
-  };
-
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      activeAgent = (tab.dataset.agentId as AgentId | undefined) ?? 'cursor';
-      tabs.forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      render();
-    });
-  });
-
-  render();
-}
-
-function initSpecDialog(): void {
-  const dialog = document.getElementById('spec-dialog') as HTMLDialogElement | null;
-  const openBtn = document.getElementById('open-spec-modal');
-  const closeBtn = document.getElementById('dialog-close-btn');
-  const copyBtn = document.getElementById('dialog-copy-btn') as HTMLButtonElement | null;
-  if (!dialog) return;
-
-  openBtn?.addEventListener('click', () => {
-    dialog.showModal();
-  });
-
   closeBtn?.addEventListener('click', () => {
-    dialog.close();
+    dialog?.close();
   });
 
-  dialog.addEventListener('click', (event) => {
+  dialog?.addEventListener('click', (event) => {
     if (event.target === dialog) {
       dialog.close();
     }
@@ -696,12 +704,40 @@ function initSpecDialog(): void {
   copyBtn?.addEventListener('click', () => {
     void copyText(RAW_DESIGN_MD, copyBtn);
   });
+
+  document.getElementById('open-rules-btn')?.addEventListener('click', () => {
+    openInspector({ tab: 'rules', category: 'all' });
+  });
+  document.getElementById('browse-all-rules-btn')?.addEventListener('click', () => {
+    openInspector({ tab: 'rules', category: 'all' });
+  });
+  document.getElementById('open-raw-spec-btn')?.addEventListener('click', () => {
+    openInspector({ tab: 'raw' });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-open-rule]').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const ruleId = btn.dataset.openRule;
+      if (ruleId) openInspector({ tab: 'rules', ruleId });
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-open-category]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const cat = card.dataset.openCategory as RuleCategoryId | undefined;
+      if (cat) openInspector({ tab: 'rules', category: cat });
+    });
+  });
+
+  renderCategoryTabs();
+  renderRows();
+  return openInspector;
 }
 
 initSpecMetadata();
 initThemeSwitcher();
 initQuickConnect();
-initSpecimens();
-initRulesLedger();
-initAgentTabs();
-initSpecDialog();
+const openInspector = initInspectorDialog();
+initSpecimens(openInspector);
+initAgentDock();

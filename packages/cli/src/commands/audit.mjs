@@ -105,7 +105,7 @@ export function auditFileContent(filePath, content) {
           const blockBody = blockLines.join('\n');
           if (
             NUMERIC_SELECTOR_RE.test(currentSelector) &&
-            !/(label|title|desc|head|row|grid|strip|wrap|box|container|cell\s+dt)\b/i.test(
+            !/(label|title|desc|head|row|grid|strip|wrap|box|container|\bdt)\b/i.test(
               currentSelector
             ) &&
             /font-size\s*:/i.test(blockBody) &&
