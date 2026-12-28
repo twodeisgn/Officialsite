@@ -1,0 +1,33 @@
+{
+  "name": "t2-design",
+  "version": "1.0.0",
+  "description": "T2 Design Standard CLI — initialize UI-scoped agent rules, statically audit UI craft (R1-P4), and capture multi-viewport screenshots + DOM telemetry (V1-V4).",
+  "type": "module",
+  "bin": {
+    "t2-design": "./bin/t2-design.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "design-system",
+    "ui-audit",
+    "coding-agent",
+    "playwright",
+    "t2-design",
+    "frontend-qa"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/twodeisgn/Officialsite.git",
+    "directory": "packages/cli"
+  },
+  "scripts": {
+    "test": "node --test test/cli.test.mjs"
+  }
+}
