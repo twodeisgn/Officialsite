@@ -94,10 +94,125 @@ test('POST /design.md returns 405 Method Not Allowed', async () => {
   assert.equal(res.headers.get('allow'), 'GET, HEAD');
 });
 
-test('www.t2.design redirects permanently to canonical t2.design', async () => {
-  const res = await handleRequest(new Request('https://www.t2.design/design.md'), mockAssets);
-  assert.equal(res.status, 301);
-  assert.equal(res.headers.get('location'), 'https://t2.design/design.md');
+test('www.t2.design redirects permanently to canonical https://t2.design', async () => {
+  const httpsWww = await handleRequest(new Request('https://www.t2.design/design.md'), mockAssets);
+  assert.equal(httpsWww.status, 301);
+  assert.equal(httpsWww.headers.get('location'), 'https://t2.design/design.md');
+  assert.equal(
+    httpsWww.headers.get('strict-transport-security'),
+    'max-age=31536000; includeSubDomains'
+  );
+
+  const httpWww = await handleRequest(new Request('http://www.t2.design/design.md'), mockAssets);
+  assert.equal(httpWww.status, 301);
+  assert.equal(httpWww.headers.get('location'), 'https://t2.design/design.md');
+  assert.equal(httpWww.headers.get('strict-transport-security'), null);
+});
+
+test('HTTP requests to production t2.design redirect permanently to HTTPS in a single hop', async () => {
+  const rootRes = await handleRequest(new Request('http://t2.design/'), mockAssets);
+  assert.equal(rootRes.status, 301);
+  assert.equal(rootRes.headers.get('location'), 'https://t2.design/');
+  assert.equal(rootRes.headers.get('strict-transport-security'), null);
+
+  const queryRes = await handleRequest(new Request('http://t2.design/design.md?x=1'), mockAssets);
+  assert.equal(queryRes.status, 301);
+  assert.equal(queryRes.headers.get('location'), 'https://t2.design/design.md?x=1');
+  assert.equal(queryRes.headers.get('strict-transport-security'), null);
+
+  const forwardedHttpRes = await handleRequest(
+    new Request('https://t2.design/design.md?x=1', {
+      headers: { 'X-Forwarded-Proto': 'http' },
+    }),
+    mockAssets
+  );
+  assert.equal(forwardedHttpRes.status, 301);
+  assert.equal(forwardedHttpRes.headers.get('location'), 'https://t2.design/design.md?x=1');
+  assert.equal(forwardedHttpRes.headers.get('strict-transport-security'), null);
+});
+
+test('Local development over HTTP (127.0.0.1 and localhost) is not redirected and omits HSTS', async () => {
+  for (const url of [
+    'http://127.0.0.1:8788/',
+    'http://localhost:8788/',
+    'http://127.0.0.1:8788/design.md',
+  ]) {
+    const res = await handleRequest(
+      new Request(url, {
+        headers: {
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        },
+      }),
+      mockAssets
+    );
+    assert.equal(res.status, 200, `${url} should stay 200 without redirect`);
+    assert.equal(res.headers.get('location'), null, `${url} should not set Location`);
+    assert.equal(
+      res.headers.get('strict-transport-security'),
+      null,
+      `${url} should not set HSTS over HTTP`
+    );
+  }
+});
+
+test('HTTPS responses include Strict-Transport-Security across HTML, Markdown, artifacts, and zip', async () => {
+  const expectedHsts = 'max-age=31536000; includeSubDomains';
+
+  const htmlRes = await handleRequest(
+    new Request('https://t2.design/', {
+      headers: {
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+      },
+    }),
+    mockAssets
+  );
+  assert.equal(htmlRes.status, 200);
+  assert.equal(htmlRes.headers.get('strict-transport-security'), expectedHsts);
+
+  const curlHomeRes = await handleRequest(
+    new Request('https://t2.design/', {
+      headers: { Accept: '*/*', 'User-Agent': 'curl/8.7.1' },
+    }),
+    mockAssets
+  );
+  assert.equal(curlHomeRes.status, 200);
+  assert.equal(curlHomeRes.headers.get('strict-transport-security'), expectedHsts);
+
+  const designRes = await handleRequest(new Request('https://t2.design/design.md'), mockAssets);
+  assert.equal(designRes.status, 200);
+  assert.equal(designRes.headers.get('strict-transport-security'), expectedHsts);
+
+  const notModifiedRes = await handleRequest(
+    new Request('https://t2.design/design.md', {
+      headers: { 'If-None-Match': ARTIFACTS.designMd.etag },
+    }),
+    mockAssets
+  );
+  assert.equal(notModifiedRes.status, 304);
+  assert.equal(notModifiedRes.headers.get('strict-transport-security'), expectedHsts);
+
+  const zipAssets: AssetsFetcher = {
+    async fetch(): Promise<Response> {
+      return new Response(new Uint8Array([0x50, 0x4b, 0x03, 0x04]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/zip', ETag: '"zip-etag"' },
+      });
+    },
+  };
+  const zipRes = await handleRequest(
+    new Request('https://t2.design/.well-known/agent-skills/t2design.zip'),
+    zipAssets
+  );
+  assert.equal(zipRes.status, 200);
+  assert.equal(zipRes.headers.get('strict-transport-security'), expectedHsts);
+
+  const fallbackRes = await handleRequest(
+    new Request('https://t2.design/assets/app.js'),
+    mockAssets
+  );
+  assert.equal(fallbackRes.status, 200);
+  assert.equal(fallbackRes.headers.get('strict-transport-security'), expectedHsts);
 });
 
 test('GET /.well-known/* skill discovery routes serve valid artifacts with headers and ETag/304', async () => {

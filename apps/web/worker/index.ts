@@ -3,6 +3,35 @@ import { ARTIFACTS, SPEC_SHA256, SPEC_VERSION, type StaticArtifact } from './gen
 const CLI_USER_AGENT_RE =
   /\b(curl|wget|httpie|python-requests|httpx|undici|node-fetch|got|axios|go-http-client|lynx|claude-user|anthropic|openai|codex|cursor)\b/i;
 
+const CANONICAL_HOST = 't2.design';
+const HSTS_HEADER_VALUE = 'max-age=31536000; includeSubDomains';
+const NULL_BODY_STATUSES = new Set([101, 204, 205, 304]);
+
+function getForwardedProto(request: Request): string | undefined {
+  const raw = request.headers.get('x-forwarded-proto');
+  if (!raw) return undefined;
+  return raw.split(',')[0]?.trim().toLowerCase();
+}
+
+function isPlaintextHttp(url: URL, request: Request): boolean {
+  return url.protocol === 'http:' || getForwardedProto(request) === 'http';
+}
+
+function isHttpsRequest(url: URL, request: Request): boolean {
+  return url.protocol === 'https:' && getForwardedProto(request) !== 'http';
+}
+
+function withHsts(response: Response, enableHsts: boolean): Response {
+  if (!enableHsts || response.status === 101) return response;
+  const headers = new Headers(response.headers);
+  headers.set('Strict-Transport-Security', HSTS_HEADER_VALUE);
+  return new Response(NULL_BODY_STATUSES.has(response.status) ? null : response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 interface AcceptEntry {
   type: string;
   q: number;
@@ -124,118 +153,139 @@ export interface AssetsFetcher {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
-export async function handleRequest(request: Request, assets: AssetsFetcher): Promise<Response> {
-  try {
-    const url = new URL(request.url);
-    if (url.hostname === 'www.t2.design') {
-      url.hostname = 't2.design';
-      return Response.redirect(url.toString(), 301);
-    }
-    const path = url.pathname;
+async function routeRequest(
+  request: Request,
+  url: URL,
+  assets: AssetsFetcher
+): Promise<Response> {
+  const path = url.pathname;
 
-    if (request.method === 'OPTIONS') {
-      return new Response(null, {
-        status: 204,
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': 'Accept, If-None-Match',
+        'Access-Control-Max-Age': '86400',
+      },
+    });
+  }
+
+  if (path === '/design.md') {
+    return serveArtifact(request, ARTIFACTS.designMd, { includeSpecSha: true });
+  }
+
+  if (path === '/v1/design.md') {
+    return serveArtifact(request, ARTIFACTS.v1DesignMd, { includeSpecSha: true });
+  }
+
+  if (path === '/skill.md' || path === '/SKILL.md') {
+    return serveArtifact(request, ARTIFACTS.skillMd);
+  }
+
+  if (path === '/llms.txt') {
+    return serveArtifact(request, ARTIFACTS.llmsTxt);
+  }
+
+  if (path === '/.well-known/skills/index.json') {
+    return serveArtifact(request, ARTIFACTS.wellKnownSkillsIndex);
+  }
+
+  if (path === '/.well-known/agent-skills/index.json') {
+    return serveArtifact(request, ARTIFACTS.wellKnownAgentSkillsIndex);
+  }
+
+  if (path === '/.well-known/skills/t2design/SKILL.md') {
+    return serveArtifact(request, ARTIFACTS.wellKnownSkillMd);
+  }
+
+  if (path === '/.well-known/skills/t2design/references/design.md') {
+    return serveArtifact(request, ARTIFACTS.wellKnownDesignMd, { includeSpecSha: true });
+  }
+
+  if (path === '/.well-known/skills/t2design/scripts/audit.mjs') {
+    return serveArtifact(request, ARTIFACTS.wellKnownAuditMjs);
+  }
+
+  if (path === '/.well-known/agent-skills/t2design.zip') {
+    const method = request.method.toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') {
+      return new Response('Method Not Allowed', {
+        status: 405,
         headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-          'Access-Control-Allow-Headers': 'Accept, If-None-Match',
-          'Access-Control-Max-Age': '86400',
+          Allow: 'GET, HEAD',
+          'Content-Type': 'text/plain; charset=utf-8',
         },
       });
     }
-
-    if (path === '/design.md') {
-      return serveArtifact(request, ARTIFACTS.designMd, { includeSpecSha: true });
+    const assetResponse = await assets.fetch(request);
+    const headers = new Headers(assetResponse.headers);
+    if (assetResponse.status === 200) {
+      headers.set('Content-Type', 'application/zip');
     }
-
-    if (path === '/v1/design.md') {
-      return serveArtifact(request, ARTIFACTS.v1DesignMd, { includeSpecSha: true });
-    }
-
-    if (path === '/skill.md' || path === '/SKILL.md') {
-      return serveArtifact(request, ARTIFACTS.skillMd);
-    }
-
-    if (path === '/llms.txt') {
-      return serveArtifact(request, ARTIFACTS.llmsTxt);
-    }
-
-    if (path === '/.well-known/skills/index.json') {
-      return serveArtifact(request, ARTIFACTS.wellKnownSkillsIndex);
-    }
-
-    if (path === '/.well-known/agent-skills/index.json') {
-      return serveArtifact(request, ARTIFACTS.wellKnownAgentSkillsIndex);
-    }
-
-    if (path === '/.well-known/skills/t2design/SKILL.md') {
-      return serveArtifact(request, ARTIFACTS.wellKnownSkillMd);
-    }
-
-    if (path === '/.well-known/skills/t2design/references/design.md') {
-      return serveArtifact(request, ARTIFACTS.wellKnownDesignMd, { includeSpecSha: true });
-    }
-
-    if (path === '/.well-known/skills/t2design/scripts/audit.mjs') {
-      return serveArtifact(request, ARTIFACTS.wellKnownAuditMjs);
-    }
-
-    if (path === '/.well-known/agent-skills/t2design.zip') {
-      const method = request.method.toUpperCase();
-      if (method !== 'GET' && method !== 'HEAD') {
-        return new Response('Method Not Allowed', {
-          status: 405,
-          headers: {
-            Allow: 'GET, HEAD',
-            'Content-Type': 'text/plain; charset=utf-8',
-          },
-        });
-      }
-      const assetResponse = await assets.fetch(request);
-      const headers = new Headers(assetResponse.headers);
-      if (assetResponse.status === 200) {
-        headers.set('Content-Type', 'application/zip');
-      }
-      headers.set('Access-Control-Allow-Origin', '*');
-      headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-      headers.set('X-T2-Design-Version', SPEC_VERSION);
-      headers.set('X-Content-Type-Options', 'nosniff');
-      return new Response(
-        assetResponse.status === 304 || method === 'HEAD' ? null : assetResponse.body,
-        {
-          status: assetResponse.status,
-          statusText: assetResponse.statusText,
-          headers,
-        }
-      );
-    }
-
-    if (path === '/' || path === '/index.html') {
-      if (prefersMarkdown(request)) {
-        return serveArtifact(request, ARTIFACTS.agentHomeMd, {
-          vary: 'Accept, User-Agent',
-        });
-      }
-
-      const assetResponse = await assets.fetch(request);
-      const headers = new Headers(assetResponse.headers);
-      headers.set('Vary', 'Accept, User-Agent');
-      headers.set('X-T2-Design-Version', SPEC_VERSION);
-      headers.set('X-Content-Type-Options', 'nosniff');
-      headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-      headers.append(
-        'Link',
-        '</design.md>; rel="describedby"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain", </.well-known/skills/index.json>; rel="alternate"; type="application/json"'
-      );
-      return new Response(assetResponse.body, {
+    headers.set('Access-Control-Allow-Origin', '*');
+    headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+    headers.set('X-T2-Design-Version', SPEC_VERSION);
+    headers.set('X-Content-Type-Options', 'nosniff');
+    return new Response(
+      assetResponse.status === 304 || method === 'HEAD' ? null : assetResponse.body,
+      {
         status: assetResponse.status,
         statusText: assetResponse.statusText,
         headers,
+      }
+    );
+  }
+
+  if (path === '/' || path === '/index.html') {
+    if (prefersMarkdown(request)) {
+      return serveArtifact(request, ARTIFACTS.agentHomeMd, {
+        vary: 'Accept, User-Agent',
       });
     }
 
-    return assets.fetch(request);
+    const assetResponse = await assets.fetch(request);
+    const headers = new Headers(assetResponse.headers);
+    headers.set('Vary', 'Accept, User-Agent');
+    headers.set('X-T2-Design-Version', SPEC_VERSION);
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    headers.append(
+      'Link',
+      '</design.md>; rel="describedby"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain", </.well-known/skills/index.json>; rel="alternate"; type="application/json"'
+    );
+    return new Response(assetResponse.body, {
+      status: assetResponse.status,
+      statusText: assetResponse.statusText,
+      headers,
+    });
+  }
+
+  return assets.fetch(request);
+}
+
+export async function handleRequest(request: Request, assets: AssetsFetcher): Promise<Response> {
+  let https = false;
+  try {
+    const url = new URL(request.url);
+    https = isHttpsRequest(url, request);
+
+    if (
+      url.hostname === 'www.t2.design' ||
+      (url.hostname === CANONICAL_HOST && isPlaintextHttp(url, request))
+    ) {
+      const headers = new Headers({
+        Location: `https://${CANONICAL_HOST}${url.pathname}${url.search}`,
+      });
+      if (https) {
+        headers.set('Strict-Transport-Security', HSTS_HEADER_VALUE);
+      }
+      return new Response(null, { status: 301, headers });
+    }
+
+    const response = await routeRequest(request, url, assets);
+    return withHsts(response, https);
   } catch (err) {
     console.error(
       JSON.stringify({
@@ -244,10 +294,13 @@ export async function handleRequest(request: Request, assets: AssetsFetcher): Pr
         message: err instanceof Error ? err.message : String(err),
       })
     );
-    return new Response('Internal Server Error', {
-      status: 500,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-    });
+    return withHsts(
+      new Response('Internal Server Error', {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      }),
+      https
+    );
   }
 }
 
