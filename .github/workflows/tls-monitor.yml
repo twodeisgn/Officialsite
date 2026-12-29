@@ -1,0 +1,115 @@
+name: TLS Certificate Monitor
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-tls:
+    name: Verify TLS certificates and HTTPS enforcement
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check TLS certificates for t2.design and www.t2.design
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          MIN_DAYS=14
+          HOSTS=("t2.design" "www.t2.design")
+
+          for host in "${HOSTS[@]}"; do
+            echo "=== Checking TLS certificate for ${host}:443 ==="
+            set +e
+            raw_output=$(printf '' | openssl s_client -verify_return_error -servername "${host}" -connect "${host}:443" 2>&1)
+            rc=$?
+            set -e
+
+            if [ "${rc}" -ne 0 ] || ! grep -Fq "Verify return code: 0 (ok)" <<< "${raw_output}"; then
+              echo "::error::TLS verification failed for ${host} (exit=${rc})"
+              echo "${raw_output}"
+              exit 1
+            fi
+
+            cert_info=$(openssl x509 -noout -subject -issuer -dates <<< "${raw_output}")
+            echo "${cert_info}"
+
+            not_after=$(awk -F= '/^notAfter=/{print $2}' <<< "${cert_info}")
+            if [ -z "${not_after}" ]; then
+              echo "::error::Could not parse notAfter date for ${host}"
+              exit 1
+            fi
+
+            days_remaining=$(node -e '
+              const raw = process.argv[1];
+              const expiryMs = Date.parse(raw);
+              if (Number.isNaN(expiryMs)) {
+                console.error(`Failed to parse notAfter: ${raw}`);
+                process.exit(1);
+              }
+              const days = Math.floor((expiryMs - Date.now()) / 86400000);
+              console.log(days);
+            ' "${not_after}")
+
+            echo "${host}: ${days_remaining} days remaining (threshold: >= ${MIN_DAYS} days)"
+            if [ "${days_remaining}" -lt "${MIN_DAYS}" ]; then
+              echo "::error::TLS certificate for ${host} expires in ${days_remaining} days (< ${MIN_DAYS} days); auto-renewal may have failed"
+              exit 1
+            fi
+          done
+
+      - name: Check HTTP->HTTPS redirect and HSTS header
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "=== Checking http://t2.design/ (expect 301 -> https://t2.design/) ==="
+          http_headers=$(curl -sSI --max-time 20 http://t2.design/ | tr -d '\r')
+          echo "${http_headers}"
+
+          http_status=$(awk 'NR==1 {print $2}' <<< "${http_headers}")
+          if [ "${http_status}" != "301" ]; then
+            echo "::error::Expected HTTP 301 from http://t2.design/, got '${http_status}'"
+            exit 1
+          fi
+
+          http_location=$(awk 'tolower($1)=="location:" {print $2; exit}' <<< "${http_headers}")
+          if [ "${http_location}" != "https://t2.design/" ]; then
+            echo "::error::Expected Location: https://t2.design/, got '${http_location}'"
+            exit 1
+          fi
+
+          echo "=== Checking https://t2.design/ (expect 200 + strict-transport-security) ==="
+          https_headers=$(curl -sSI --max-time 20 https://t2.design/ | tr -d '\r')
+          echo "${https_headers}"
+
+          https_status=$(awk 'NR==1 {print $2}' <<< "${https_headers}")
+          if [ "${https_status}" != "200" ]; then
+            echo "::error::Expected HTTP 200 from https://t2.design/, got '${https_status}'"
+            exit 1
+          fi
+
+          if ! grep -Eiq '^strict-transport-security:[[:space:]]*max-age=[1-9][0-9]*' <<< "${https_headers}"; then
+            echo "::error::Missing or invalid Strict-Transport-Security header on https://t2.design/"
+            exit 1
+          fi
+
+          echo "=== Checking https://www.t2.design/ (expect valid TLS + 301 -> https://t2.design/ + HSTS) ==="
+          www_headers=$(curl -sSI --max-time 20 https://www.t2.design/ | tr -d '\r')
+          echo "${www_headers}"
+
+          www_status=$(awk 'NR==1 {print $2}' <<< "${www_headers}")
+          www_location=$(awk 'tolower($1)=="location:" {print $2; exit}' <<< "${www_headers}")
+          if [ "${www_status}" != "301" ] || [ "${www_location}" != "https://t2.design/" ]; then
+            echo "::error::Expected 301 -> https://t2.design/ from https://www.t2.design/, got ${www_status} -> ${www_location}"
+            exit 1
+          fi
+
+          if ! grep -Eiq '^strict-transport-security:[[:space:]]*max-age=[1-9][0-9]*' <<< "${www_headers}"; then
+            echo "::error::Missing or invalid Strict-Transport-Security header on https://www.t2.design/"
+            exit 1
+          fi
