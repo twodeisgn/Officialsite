@@ -4,7 +4,7 @@
   "description": "T2 Design Standard CLI — initialize UI-scoped agent skills, plugins & rules, statically audit UI craft (R1-P4), and capture multi-viewport screenshots + DOM telemetry (V1-V4).",
   "type": "module",
   "bin": {
-    "t2-design": "./bin/t2-design.mjs"
+    "t2-design": "bin/t2-design.mjs"
   },
   "files": [
     "bin/",
@@ -34,7 +34,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/twodeisgn/Officialsite.git",
+    "url": "git+https://github.com/twodeisgn/Officialsite.git",
     "directory": "packages/cli"
   },
   "scripts": {
