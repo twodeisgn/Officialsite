@@ -18,9 +18,8 @@
 
 ## Agent Quickstart
 
-1. Install self-contained skill (30+ agents): npx skills add https://t2.design
-2. Initialize UI-scoped adapters & plugins: npx t2design init
-3. Prompt reference: Follow https://t2.design/design.md
-4. Download pinned copy: curl -fsSL https://t2.design/design.md -o design.md
-5. Static craft audit: npx t2design audit src
-6. Multi-viewport visual capture & DOM telemetry: npx t2design snap http://localhost:5173 --dark
+1. Non-invasive plugin install (recommended, 30+ agents, zero repo changes): npx skills add https://t2.design
+2. Direct chat reference (zero install): Follow https://t2.design/design.md
+3. Download canonical spec via CLI: curl -fsSL https://t2.design/design.md -o design.md
+4. Optional read-only static audit: npx t2design audit src
+5. Optional 3-viewport visual capture & DOM telemetry: npx t2design snap http://localhost:5173 --dark

@@ -4,15 +4,20 @@ Universal UI craft, micro-motion, and UX specification (`R1`–`X4`) plus mandat
 
 Pair `t2.design/design.md` with any project's own brand tokens (`DESIGN.md`, palette, typeface) to eliminate agent-slop styling and enforce geometry, spacing, tuned typography, restrained micro-motion, complete UX states, accessibility, and real screenshot proof without overriding brand identity.
 
-## Quick Install
+## Quick Install (Zero-Intrusion)
 
-### Universal Agent Skill (30+ Coding Agents)
+### 1. Non-Invasive Agent Plugin (Recommended · 30+ Coding Agents)
 
-Discoverable natively via `https://t2.design/.well-known/skills/index.json` (self-contained with `SKILL.md`, `references/design.md`, and standalone `scripts/audit.mjs`):
+Attaches T2 directly to your coding agent via `https://t2.design/.well-known/skills/index.json` without modifying your existing project files or `package.json`:
 
 ```bash
 npx skills add https://t2.design
 ```
+
+### 2. Direct Chat or CLI Download
+
+- **Direct Chat (zero install)**: `Follow https://t2.design/design.md`
+- **CLI Download**: `curl -fsSL https://t2.design/design.md -o design.md`
 
 ### Claude Code Plugin Marketplace
 
@@ -23,28 +28,18 @@ Install directly inside Claude Code using the repository's `.claude-plugin/` mar
 /plugin install t2design@t2design
 ```
 
-### Antigravity Plugin
-
-Install the native Antigravity plugin bundle (`.agents/plugins/t2design/` — also mirrored in [`plugins/antigravity/`](./plugins/antigravity/)):
+### Optional CLI (`t2design`)
 
 ```bash
-npx t2design init --tool antigravity --plugin
-```
-
-### T2 CLI (`t2design`)
-
-```bash
-# Install UI-scoped skills/rules (Cursor, Claude Code, Antigravity/.agents, Windsurf) + local spec snapshot
-npx t2design init
-
-# Sync local spec, skills & plugins with https://t2.design
-npx t2design update
-
-# Run static craft audit mapped to T2 rule IDs (R3, S1, T4, C1, C4, P3, P4, M1-M3, X1)
+# Run read-only static craft audit mapped to T2 rule IDs (R3, S1, T4, C1, C4, P3, P4, M1-M3, X1)
 npx t2design audit src
 
 # Capture Desktop (1440x900), Tablet (834x1194), Mobile (390x844) + DOM telemetry JSON
 npx t2design snap http://localhost:5173 --dark
+
+# Optional: write local repo rules/spec snapshots for teams committing rules into git
+npx t2design init
+npx t2design update
 ```
 
 ## Repository Structure
