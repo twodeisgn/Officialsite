@@ -8,7 +8,7 @@ Native Antigravity plugin bundle for the [T2 Design Standard](https://t2.design)
 plugins/antigravity/
 ├── plugin.json                            # Antigravity plugin manifest
 ├── assets/logo.svg                        # Plugin icon
-└── skills/t2-design/
+└── skills/t2design/
     ├── SKILL.md                           # UI-scoped skill trigger & workflow
     ├── references/design.md               # Offline canonical T2 specification
     └── scripts/audit.mjs                  # Zero-dependency static UI craft auditor
@@ -19,7 +19,7 @@ plugins/antigravity/
 Install into any workspace with the T2 Design CLI:
 
 ```bash
-npx t2-design init --tool antigravity --plugin
+npx t2design init --tool antigravity --plugin
 ```
 
 Or install the standalone skill across 30+ coding agents (including Antigravity):
@@ -28,10 +28,10 @@ Or install the standalone skill across 30+ coding agents (including Antigravity)
 npx skills add https://t2.design
 ```
 
-You can also copy this directory into `.agents/plugins/t2-design/` (workspace scope) or `~/.gemini/config/plugins/t2-design/` (global scope).
+You can also copy this directory into `.agents/plugins/t2design/` (workspace scope) or `~/.gemini/config/plugins/t2design/` (global scope).
 
 ## Offline Static Audit
 
 ```bash
-node .agents/plugins/t2-design/skills/t2-design/scripts/audit.mjs src --strict
+node .agents/plugins/t2design/skills/t2design/scripts/audit.mjs src --strict
 ```

@@ -16,7 +16,7 @@ type DialogTab = 'rules' | 'raw';
 
 const QUICK_COMMANDS: Record<QuickMode, string> = {
   skill: 'npx skills add https://t2.design',
-  cli: 'npx t2-design init && npx t2-design audit src',
+  cli: 'npx t2design init && npx t2design audit src',
   prompt: 'Follow https://t2.design/design.md',
   curl: 'curl -fsSL https://t2.design/design.md -o design.md',
 };
@@ -44,18 +44,18 @@ const AGENT_DOCK: Record<AgentId, AgentDockConfig> = {
   cursor: {
     items: [
       {
-        path: '.cursor/rules/t2-design.mdc',
+        path: '.cursor/rules/t2design.mdc',
         scope: 'UI globs only',
-        command: 'npx t2-design init --tool cursor',
+        command: 'npx t2design init --tool cursor',
       },
     ],
   },
   claude: {
     items: [
       {
-        path: '.claude/skills/t2-design/',
+        path: '.claude/skills/t2design/SKILL.md',
         scope: 'Skill',
-        command: 'npx t2-design init --tool claude',
+        command: 'npx t2design init --tool claude',
       },
       {
         path: 'Claude Plugin Marketplace',
@@ -67,9 +67,9 @@ const AGENT_DOCK: Record<AgentId, AgentDockConfig> = {
   antigravity: {
     items: [
       {
-        path: '.agents/skills/t2-design/',
+        path: '.agents/skills/t2design/SKILL.md',
         scope: '.agents Skill',
-        command: 'npx t2-design init --tool antigravity',
+        command: 'npx t2design init --tool antigravity',
       },
     ],
   },
@@ -78,7 +78,7 @@ const AGENT_DOCK: Record<AgentId, AgentDockConfig> = {
       {
         path: 'Static audit + 3-viewport snap',
         scope: 'V1–V4 CLI',
-        command: 'npx t2-design audit src && npx t2-design snap <url> --dark',
+        command: 'npx t2design audit src && npx t2design snap <url> --dark',
       },
     ],
   },

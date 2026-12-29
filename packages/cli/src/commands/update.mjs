@@ -68,7 +68,7 @@ export async function runUpdate(flags, io = console) {
     }
   }
 
-  const specPath = join(rootDir, '.t2-design/design.md');
+  const specPath = join(rootDir, '.t2design/design.md');
   let prevHash = null;
   let prevVersion = null;
   if (await pathExists(specPath)) {

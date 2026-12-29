@@ -169,19 +169,19 @@ export async function handleRequest(request: Request, assets: AssetsFetcher): Pr
       return serveArtifact(request, ARTIFACTS.wellKnownAgentSkillsIndex);
     }
 
-    if (path === '/.well-known/skills/t2-design/SKILL.md') {
+    if (path === '/.well-known/skills/t2design/SKILL.md') {
       return serveArtifact(request, ARTIFACTS.wellKnownSkillMd);
     }
 
-    if (path === '/.well-known/skills/t2-design/references/design.md') {
+    if (path === '/.well-known/skills/t2design/references/design.md') {
       return serveArtifact(request, ARTIFACTS.wellKnownDesignMd, { includeSpecSha: true });
     }
 
-    if (path === '/.well-known/skills/t2-design/scripts/audit.mjs') {
+    if (path === '/.well-known/skills/t2design/scripts/audit.mjs') {
       return serveArtifact(request, ARTIFACTS.wellKnownAuditMjs);
     }
 
-    if (path === '/.well-known/agent-skills/t2-design.zip') {
+    if (path === '/.well-known/agent-skills/t2design.zip') {
       const method = request.method.toUpperCase();
       if (method !== 'GET' && method !== 'HEAD') {
         return new Response('Method Not Allowed', {
@@ -194,6 +194,9 @@ export async function handleRequest(request: Request, assets: AssetsFetcher): Pr
       }
       const assetResponse = await assets.fetch(request);
       const headers = new Headers(assetResponse.headers);
+      if (assetResponse.status === 200) {
+        headers.set('Content-Type', 'application/zip');
+      }
       headers.set('Access-Control-Allow-Origin', '*');
       headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
       headers.set('X-T2-Design-Version', SPEC_VERSION);
