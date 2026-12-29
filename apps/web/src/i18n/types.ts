@@ -29,16 +29,9 @@ export function getLocaleOption(locale: Locale): LocaleOption {
 
 export interface ValueCardCopy {
   readonly tag: string;
-  readonly painLabel: string;
-  readonly pain: string;
   readonly title: string;
   readonly body: string;
   readonly rules: readonly string[];
-}
-
-export interface FaqEntry {
-  readonly q: string;
-  readonly a: string;
 }
 
 export interface RuleCopy {
@@ -67,10 +60,6 @@ export interface TranslationDict {
     readonly titleLine1: string;
     readonly titleLine2: string;
     readonly lead: string;
-    readonly proofBrand: string;
-    readonly proofMotion: string;
-    readonly proofVerify: string;
-    readonly quickHint: string;
     readonly modePlugin: string;
     readonly modePrompt: string;
     readonly modeDownload: string;
@@ -86,9 +75,7 @@ export interface TranslationDict {
   readonly value: {
     readonly kicker: string;
     readonly title: string;
-    readonly lead: string;
     readonly cards: readonly ValueCardCopy[];
-    readonly formulaLead: string;
     readonly formulaBrand: string;
     readonly formulaT2: string;
     readonly formulaResult: string;
@@ -97,9 +84,7 @@ export interface TranslationDict {
   readonly quickstart: {
     readonly kicker: string;
     readonly title: string;
-    readonly lead: string;
     readonly step1Title: string;
-    readonly step1Sub: string;
     readonly step1ScopeBadge: string;
     readonly installTabPlugin: string;
     readonly installTabChat: string;
@@ -109,14 +94,12 @@ export interface TranslationDict {
     readonly installBadgeDownload: string;
     readonly compatLabel: string;
     readonly step2Title: string;
-    readonly step2Sub: string;
     readonly promptUpgradeTab: string;
     readonly promptNewTab: string;
     readonly promptUpgradeText: string;
     readonly promptNewText: string;
     readonly promptCopyBtn: string;
     readonly step3Title: string;
-    readonly step3Sub: string;
     readonly stage1: string;
     readonly stage2: string;
     readonly stage3: string;
@@ -125,16 +108,10 @@ export interface TranslationDict {
     readonly reportTablet: string;
     readonly reportMobile: string;
     readonly reportFixed: string;
-    readonly installNotes: {
-      readonly plugin: string;
-      readonly chat: string;
-      readonly download: string;
-    };
   };
   readonly lab: {
     readonly kicker: string;
     readonly title: string;
-    readonly lead: string;
     readonly gridToggle: string;
     readonly viewCompare: string;
     readonly viewBefore: string;
@@ -167,8 +144,6 @@ export interface TranslationDict {
       readonly emptyTitle: string;
       readonly emptyBody: string;
       readonly emptyAction: string;
-      readonly beforeDeadHint: string;
-      readonly afterFeedbackIdle: string;
       readonly afterFeedbackDone: string;
       readonly rowApi: string;
       readonly rowWeb: string;
@@ -250,27 +225,6 @@ export interface TranslationDict {
       readonly ux: { readonly title: string; readonly caption: string };
       readonly identity: { readonly title: string; readonly caption: string };
       readonly verification: { readonly title: string; readonly caption: string };
-    };
-  };
-  readonly verify: {
-    readonly kicker: string;
-    readonly title: string;
-    readonly badge: string;
-    readonly vpDesktop: string;
-    readonly vpTablet: string;
-    readonly vpMobile: string;
-    readonly vpOverflow: string;
-    readonly faqKicker: string;
-    readonly faqTitle: string;
-    readonly faqs: readonly FaqEntry[];
-    readonly endpointsTitle: string;
-    readonly endpointsSub: string;
-    readonly routeMeta: {
-      readonly discovery: string;
-      readonly latest: string;
-      readonly immutable: string;
-      readonly skill: string;
-      readonly index: string;
     };
   };
   readonly dialog: {

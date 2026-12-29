@@ -6,7 +6,7 @@
     <title>t2.design — Make Agent-Built UI Look &amp; Feel Like a Real Product</title>
     <meta
       name="description"
-      content="Remove generic agent-slop styling from Cursor, Claude Code, and Antigravity projects. 32 UI craft, typography, micro-motion & UX rules plus 4 mandatory 3-viewport browser checks."
+      content="Remove generic agent-slop styling from Cursor, Claude Code, and Antigravity projects. 33 UI craft, typography, micro-motion, copy & UX rules plus 4 mandatory 3-viewport browser checks."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="text/markdown" title="T2 Design Standard (Markdown)" href="/design.md" />
@@ -62,7 +62,7 @@
             <path d="M11 12.5H21M16 12.5V20.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
           </svg>
           <span class="brand-name">t2.design</span>
-          <span class="version-tag" id="header-version">v1.1.0</span>
+          <span class="version-tag" id="header-version">v1.2.0</span>
         </a>
 
         <nav class="header-nav" aria-label="Primary sections">
@@ -74,7 +74,7 @@
 
         <div class="header-actions">
           <button type="button" class="btn btn-subtle btn-compact header-rules-btn" id="open-rules-btn">
-            <span data-i18n="nav.rulesButton">36 Rules</span>
+            <span data-i18n="nav.rulesButton">37 Rules</span>
           </button>
 
           <a class="btn btn-subtle btn-compact header-raw-link" href="/design.md">
@@ -185,33 +185,10 @@
               <span data-i18n="hero.titleLine2">like a real product.</span>
             </h1>
             <p class="hero-lead hero-anim" style="--hero-i: 2" data-i18n="hero.lead">
-              Stop fighting purple gradients, cramped spacing, and stiff buttons. T2 gives your coding agent tuned
-              typography, subtle micro-motion, complete UX states, and real 3-viewport browser checks — without
-              touching your brand colors.
+              Tuned typography, restrained micro-motion, complete UX states, and real 3-viewport checks — while keeping your brand colors intact.
             </p>
 
-            <ul class="hero-proof-list hero-anim" style="--hero-i: 3" aria-label="Core benefits">
-              <li>
-                <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span data-i18n="hero.proofBrand">Keeps your brand palette &amp; stack</span>
-              </li>
-              <li>
-                <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span data-i18n="hero.proofMotion">Tuned type, micro-motion &amp; UX states</span>
-              </li>
-              <li>
-                <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span data-i18n="hero.proofVerify">Verified on Desktop, Tablet &amp; Mobile</span>
-              </li>
-            </ul>
-
-            <div class="quick-connect hero-anim" style="--hero-i: 4" aria-label="Quick integration command">
+            <div class="quick-connect hero-anim" style="--hero-i: 3" aria-label="Quick integration command">
               <div class="quick-modes" role="tablist" aria-label="Integration format">
                 <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-quick-mode="plugin" data-i18n="hero.modePlugin">
                   npx Plugin (Recommended)
@@ -237,14 +214,11 @@
                   <span data-copy-label data-i18n="hero.copy">Copy</span>
                 </button>
               </div>
-              <p class="quick-hint" data-i18n="hero.quickHint">
-                Non-invasive plugin install — touches zero files in your repo. Works across 30+ coding agents.
-              </p>
             </div>
 
-            <dl class="hero-figures hero-anim" style="--hero-i: 5" aria-label="Specification metrics">
+            <dl class="hero-figures hero-anim" style="--hero-i: 4" aria-label="Specification metrics">
               <div class="figure-item">
-                <dd class="tabular-num" id="stat-craft-count">32</dd>
+                <dd class="tabular-num" id="stat-craft-count">33</dd>
                 <dt data-i18n="hero.statRules">Craft &amp; UX Rules</dt>
               </div>
               <div class="figure-item">
@@ -300,14 +274,10 @@
       <!-- BAND 2: PAIN -> PRODUCT VALUE -->
       <section class="section" id="value">
         <div class="container">
-          <div class="section-head section-head-stacked">
+          <div class="section-head">
             <div>
-              <p class="section-kicker" data-i18n="value.kicker">01 · What Changes In Your Project</p>
-              <h2 class="section-title" data-i18n="value.title">Less CSS babysitting. Higher product trust.</h2>
-              <p class="section-lead" data-i18n="value.lead">
-                Coding agents write working features fast, then lose user trust on visual craft and interaction polish.
-                T2 closes that last mile automatically.
-              </p>
+              <p class="section-kicker" data-i18n="value.kicker">01 · Product Value</p>
+              <h2 class="section-title" data-i18n="value.title">Less CSS rework. Higher product trust.</h2>
             </div>
           </div>
 
@@ -316,12 +286,9 @@
           </div>
 
           <div class="brand-preserve-banner" data-reveal>
-            <div class="brand-preserve-left">
-              <span class="preserve-kicker" data-i18n="value.formulaLead">Non-destructive by design</span>
-              <p class="preserve-note" data-i18n="value.formulaNote">
-                Works seamlessly with Tailwind, shadcn/ui, CSS Modules, React, Vue, Svelte, or plain HTML.
-              </p>
-            </div>
+            <p class="preserve-note" data-i18n="value.formulaNote">
+              Tailwind · shadcn/ui · CSS Modules · React · Vue · Svelte · HTML
+            </p>
             <div class="formula-specimen" aria-label="Brand composition">
               <span class="formula-block" data-i18n="value.formulaBrand">Your Brand &amp; Stack</span>
               <span class="formula-op">+</span>
@@ -338,33 +305,25 @@
       <!-- BAND 3: FOOLPROOF 3-STEP ONBOARDING -->
       <section class="section section-tinted" id="quickstart">
         <div class="container">
-          <div class="section-head section-head-stacked">
+          <div class="section-head">
             <div>
-              <p class="section-kicker" data-i18n="quickstart.kicker">02 · Foolproof 3-Step Guide</p>
-              <h2 class="section-title" data-i18n="quickstart.title">Zero-intrusion setup in 60 seconds.</h2>
-              <p class="section-lead" data-i18n="quickstart.lead">
-                Never touch your project architecture or scatter config files across your repo. Embed T2 as an agent
-                plugin and let it review your product from the outside.
-              </p>
+              <p class="section-kicker" data-i18n="quickstart.kicker">02 · 60s Setup</p>
+              <h2 class="section-title" data-i18n="quickstart.title">Zero-intrusion plugin setup.</h2>
             </div>
           </div>
 
           <div class="steps-stack">
-            <!-- Step 1: Zero-Intrusion Plugin Embed (No 6-tool CLI matrix) -->
+            <!-- Step 1: Zero-Intrusion Plugin Embed -->
             <article class="step-panel" data-reveal style="--reveal-i: 0">
               <div class="step-meta-col">
                 <span class="step-num tabular-num">01</span>
                 <div>
                   <h3 class="step-title" data-i18n="quickstart.step1Title">Embed T2 as a non-invasive plugin</h3>
-                  <p class="step-sub" data-i18n="quickstart.step1Sub">
-                    One npx plugin command attaches T2 directly to your coding agent — zero repo modifications, no
-                    tool-by-tool CLI setup.
-                  </p>
                   <span class="status-badge status-ok step-scope-badge">
                     <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
-                    <span data-i18n="quickstart.step1ScopeBadge">Zero project files altered · Activates on UI work only</span>
+                    <span data-i18n="quickstart.step1ScopeBadge">Zero repo changes · UI tasks only</span>
                   </span>
                 </div>
               </div>
@@ -407,15 +366,12 @@
               </div>
             </article>
 
-            <!-- Step 2: Copy-Ready Prompts (Upgrade Existing vs Build New) -->
+            <!-- Step 2: Copy-Ready Prompts -->
             <article class="step-panel" data-reveal style="--reveal-i: 1">
               <div class="step-meta-col">
                 <span class="step-num tabular-num">02</span>
                 <div>
-                  <h3 class="step-title" data-i18n="quickstart.step2Title">Ask your agent for a product-level design review</h3>
-                  <p class="step-sub" data-i18n="quickstart.step2Sub">
-                    Copy one ready-made prompt — whether reviewing an existing product end-to-end or building a new screen.
-                  </p>
+                  <h3 class="step-title" data-i18n="quickstart.step2Title">Run a product-level UI review</h3>
                 </div>
               </div>
               <div class="step-action-col">
@@ -447,10 +403,7 @@
               <div class="step-meta-col">
                 <span class="step-num tabular-num">03</span>
                 <div>
-                  <h3 class="step-title" data-i18n="quickstart.step3Title">Your agent audits, screenshots &amp; self-fixes</h3>
-                  <p class="step-sub" data-i18n="quickstart.step3Sub">
-                    Instead of stopping at code edits, T2 enforces a real browser check across all 3 viewports and reports every fix.
-                  </p>
+                  <h3 class="step-title" data-i18n="quickstart.step3Title">Agent audits, captures &amp; self-fixes</h3>
                 </div>
               </div>
               <div class="step-action-col">
@@ -520,12 +473,8 @@
         <div class="container">
           <div class="section-head">
             <div>
-              <p class="section-kicker" data-i18n="lab.kicker">03 · Interactive Before vs. After Lab</p>
-              <h2 class="section-title" data-i18n="lab.title">Click and feel the difference yourself.</h2>
-              <p class="section-lead" data-i18n="lab.lead">
-                Switch tabs or click buttons inside the live demos below to compare typical agent output against a
-                T2-governed interface.
-              </p>
+              <p class="section-kicker" data-i18n="lab.kicker">03 · Interactive Lab</p>
+              <h2 class="section-title" data-i18n="lab.title">Before vs. After.</h2>
             </div>
 
             <div class="lab-toolbar">
@@ -589,11 +538,11 @@
         <div class="container">
           <div class="section-head">
             <div>
-              <p class="section-kicker" data-i18n="grammar.kicker">04 · Complete Craft &amp; UX Specification</p>
-              <h2 class="section-title" data-i18n="grammar.title">Nine pillars. 36 enforceable rules.</h2>
+              <p class="section-kicker" data-i18n="grammar.kicker">04 · Specification</p>
+              <h2 class="section-title" data-i18n="grammar.title">Nine pillars. 37 enforceable rules.</h2>
             </div>
             <button type="button" class="btn btn-subtle" id="browse-all-rules-btn">
-              <span data-i18n="grammar.exploreAll">Explore all 36 rules</span>
+              <span data-i18n="grammar.exploreAll">Explore all 37 rules</span>
               <svg class="icon-16 dir-flip" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
@@ -829,6 +778,7 @@
                   <button type="button" class="rule-chip-btn" data-open-rule="P2">P2</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="P3">P3</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="P4">P4</button>
+                  <button type="button" class="rule-chip-btn" data-open-rule="P5">P5</button>
                 </div>
               </div>
             </article>
@@ -872,109 +822,13 @@
           </div>
         </div>
       </section>
-
-      <!-- BAND 6: THREE-VIEWPORT STUDIO + FAQ & MACHINE ENDPOINTS -->
-      <section class="section" id="verify">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <p class="section-kicker" data-i18n="verify.kicker">05 · Mandatory Browser Verification &amp; FAQ</p>
-              <h2 class="section-title" data-i18n="verify.title">Three viewports. Both themes. Zero overflow.</h2>
-            </div>
-            <span class="status-badge status-ok">
-              <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span data-i18n="verify.badge">V1–V4 Enforced</span>
-            </span>
-          </div>
-
-          <figure class="viewport-studio-tray" data-reveal>
-            <div class="viewport-studio-frame">
-              <img
-                class="art-img art-light"
-                src="/art/viewports-light.jpg"
-                width="1344"
-                height="756"
-                alt="Three physical proportion slabs representing Desktop, Tablet, and Mobile viewports aligned on a warm drafting baseline"
-                loading="lazy"
-              />
-              <img
-                class="art-img art-dark"
-                src="/art/viewports-dark.jpg"
-                width="1344"
-                height="756"
-                alt="Three dark anodized proportion slabs representing Desktop, Tablet, and Mobile viewports aligned on a graphite drafting baseline"
-                loading="lazy"
-              />
-              <figcaption class="viewport-telemetry-strip">
-                <div class="vp-spec">
-                  <span class="vp-name" data-i18n="verify.vpDesktop">Desktop</span>
-                  <span class="vp-dim tabular-num" dir="ltr">1440×900</span>
-                </div>
-                <div class="vp-spec">
-                  <span class="vp-name" data-i18n="verify.vpTablet">Tablet</span>
-                  <span class="vp-dim tabular-num" dir="ltr">834×1194</span>
-                </div>
-                <div class="vp-spec">
-                  <span class="vp-name" data-i18n="verify.vpMobile">Mobile</span>
-                  <span class="vp-dim tabular-num" dir="ltr">390×844</span>
-                </div>
-                <div class="vp-spec">
-                  <span class="vp-name" data-i18n="verify.vpOverflow">Overflow</span>
-                  <span class="vp-dim tabular-num" dir="ltr">0 px</span>
-                </div>
-              </figcaption>
-            </div>
-          </figure>
-
-          <div class="bottom-split" id="integrate">
-            <div class="faq-column">
-              <p class="section-kicker" data-i18n="verify.faqKicker">Common Questions</p>
-              <h3 class="subsection-title" data-i18n="verify.faqTitle">Everything you need to know before installing.</h3>
-              <div class="faq-list" id="faq-list-host">
-                <!-- Rendered by src/main.ts -->
-              </div>
-            </div>
-
-            <aside class="endpoints-panel">
-              <h3 class="endpoints-title" data-i18n="verify.endpointsTitle">Machine-First Endpoints</h3>
-              <p class="endpoints-sub" data-i18n="verify.endpointsSub">
-                Direct URLs for agents, CI pipelines, and automated discovery.
-              </p>
-              <div class="route-pill-grid">
-                <a class="route-chip route-chip-wide" href="/.well-known/skills/index.json">
-                  <span class="route-path" dir="ltr">/.well-known/skills/index.json</span>
-                  <span class="route-meta" data-i18n="verify.routeMeta.discovery">discovery</span>
-                </a>
-                <a class="route-chip" href="/design.md">
-                  <span class="route-path" dir="ltr">/design.md</span>
-                  <span class="route-meta" data-i18n="verify.routeMeta.latest">latest</span>
-                </a>
-                <a class="route-chip" href="/v1/design.md">
-                  <span class="route-path" dir="ltr">/v1/design.md</span>
-                  <span class="route-meta" data-i18n="verify.routeMeta.immutable">immutable</span>
-                </a>
-                <a class="route-chip" href="/skill.md">
-                  <span class="route-path" dir="ltr">/skill.md</span>
-                  <span class="route-meta" data-i18n="verify.routeMeta.skill">UI skill</span>
-                </a>
-                <a class="route-chip" href="/llms.txt">
-                  <span class="route-path" dir="ltr">/llms.txt</span>
-                  <span class="route-meta" data-i18n="verify.routeMeta.index">index</span>
-                </a>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-brand">
           <span class="brand-name">t2.design</span>
-          <span class="meta-mono" id="footer-meta" dir="ltr">v1.1.0</span>
+          <span class="meta-mono" id="footer-meta" dir="ltr">v1.2.0</span>
         </div>
         <div class="footer-links" dir="ltr">
           <a href="/design.md">/design.md</a>
@@ -987,7 +841,7 @@
       </div>
     </footer>
 
-    <!-- Unified On-Demand 36-Rule Inspector & Raw Spec Modal -->
+    <!-- Unified On-Demand 37-Rule Inspector & Raw Spec Modal -->
     <dialog class="spec-dialog" id="spec-dialog" aria-labelledby="spec-dialog-title">
       <div class="dialog-shell">
         <div class="dialog-head">
@@ -1002,7 +856,7 @@
                 data-dialog-tab="rules"
                 data-i18n="dialog.tabRules"
               >
-                36 Rules
+                37 Rules
               </button>
               <button
                 type="button"
@@ -1045,8 +899,8 @@
             </div>
           </div>
           <div class="dialog-count-row">
-            <span class="meta-mono" id="rules-visible-label">36 of 36 rules</span>
-            <span class="meta-mono" id="dialog-meta-line" dir="ltr">v1.1.0</span>
+            <span class="meta-mono" id="rules-visible-label">37 of 37 rules</span>
+            <span class="meta-mono" id="dialog-meta-line" dir="ltr">v1.2.0</span>
           </div>
           <div class="ledger-shell">
             <div class="ledger-body" id="rules-ledger-body"></div>

@@ -47,7 +47,7 @@ npx t2design update
 ```text
 .
 ├── spec/
-│   └── design.md               # Single Source of Truth (v1.1.0, English)
+│   └── design.md               # Single Source of Truth (v1.2.0, English)
 ├── skills/
 │   └── t2design/              # Self-contained Agent Skill (SKILL.md, references/design.md, scripts/audit.mjs)
 ├── .claude-plugin/             # Claude Code Plugin & Marketplace manifests (plugin.json, marketplace.json)
@@ -57,7 +57,7 @@ npx t2design update
 │   └── sync-spec.mjs           # Syncs spec/ & skills/ into apps/web, packages/cli, and plugins/antigravity
 ├── apps/web/                   # Cloudflare Workers + Vite site for https://t2.design
 │   ├── worker/index.ts         # Edge content negotiation (/), /.well-known/skills/*, /design.md, /v1/design.md, /skill.md, /llms.txt
-│   └── src/                    # Interactive craft & UX lab, 5-language UI (EN/DE/JA/AR/ZH), 36-rule ledger, quickstart guide
+│   └── src/                    # Interactive craft & UX lab, 5-language UI (EN/DE/JA/AR/ZH), 37-rule ledger, 60s plugin quickstart
 └── packages/cli/               # `t2design` npm CLI (init, update, audit, snap)
 ```
 

@@ -36,7 +36,7 @@ alwaysApply: false
 # T2 Design Standard (UI-Scoped)
 
 Before finishing any UI change, read \`.t2design/design.md\` (canonical URL: https://t2.design/design.md) and enforce:
-1. Craft, motion & UX rules \`R1\`–\`X4\` (radius ladder & concentricity, strict 4px spacing scale, uniform icons, tuned typography & \`tabular-nums\`, no agent-slop gradients/glows, non-color-only status labels, crisp GPU micro-motion with \`prefers-reduced-motion\`, complete interactive/loading/empty/error states, and real copy).
+1. Craft, motion & UX rules \`R1\`–\`X4\` (radius ladder & concentricity, strict 4px spacing scale, uniform icons, tuned typography & \`tabular-nums\`, no agent-slop gradients/glows, non-color-only status labels, crisp GPU micro-motion with \`prefers-reduced-motion\`, complete interactive/loading/empty/error states, and real concise copy with zero decorative filler \`P5\`).
 2. Keep the target project's own brand tokens (palette, typography, \`DESIGN.md\`) intact while applying T2 rules.
 3. Run static audit when available: \`npx t2design audit src\`.
 4. **Hard Gate (\`V1\`–\`V4\`)**: Capture and visually inspect real browser screenshots across Desktop (\`1440x900\`), Tablet (\`834x1194\`), and Mobile (\`390x844\`, \`0px\` horizontal overflow) in Light/Dark modes, check interactive flows (\`0\` console errors), and include the Delivery Summary Contract in your final response.
