@@ -210,17 +210,14 @@
 
             <div class="quick-connect" aria-label="Quick integration command">
               <div class="quick-modes" role="tablist" aria-label="Integration format">
-                <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-quick-mode="skill" data-i18n="hero.modeSkill">
-                  Skill (Recommended)
-                </button>
-                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="cli" data-i18n="hero.modeCli">
-                  CLI
+                <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-quick-mode="plugin" data-i18n="hero.modePlugin">
+                  npx Plugin (Recommended)
                 </button>
                 <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="prompt" data-i18n="hero.modePrompt">
-                  Prompt
+                  Direct Chat
                 </button>
-                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="curl" data-i18n="hero.modeCurl">
-                  curl
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="download" data-i18n="hero.modeDownload">
+                  CLI Download
                 </button>
               </div>
               <div class="command-bar">
@@ -238,7 +235,7 @@
                 </button>
               </div>
               <p class="quick-hint" data-i18n="hero.quickHint">
-                Install once per project. Works automatically on UI files across 30+ coding agents.
+                Non-invasive plugin install — touches zero files in your repo. Works across 30+ coding agents.
               </p>
             </div>
 
@@ -341,54 +338,67 @@
           <div class="section-head section-head-stacked">
             <div>
               <p class="section-kicker" data-i18n="quickstart.kicker">02 · Foolproof 3-Step Guide</p>
-              <h2 class="section-title" data-i18n="quickstart.title">Up and running in 60 seconds.</h2>
+              <h2 class="section-title" data-i18n="quickstart.title">Zero-intrusion setup in 60 seconds.</h2>
               <p class="section-lead" data-i18n="quickstart.lead">
-                No design theory to study and no theme rewrite required. Install once, paste a prompt, and let your
-                agent verify its own work.
+                Never touch your project architecture or scatter config files across your repo. Embed T2 as an agent
+                plugin and let it review your product from the outside.
               </p>
             </div>
           </div>
 
           <div class="steps-stack">
-            <!-- Step 1: Tool-Specific One-Line Install -->
+            <!-- Step 1: Zero-Intrusion Plugin Embed (No 6-tool CLI matrix) -->
             <article class="step-panel">
               <div class="step-meta-col">
                 <span class="step-num tabular-num">01</span>
                 <div>
-                  <h3 class="step-title" data-i18n="quickstart.step1Title">Install once for your coding agent</h3>
+                  <h3 class="step-title" data-i18n="quickstart.step1Title">Embed T2 as a non-invasive plugin</h3>
                   <p class="step-sub" data-i18n="quickstart.step1Sub">
-                    Pick your editor or agent below and run one command in your project root.
+                    One npx plugin command attaches T2 directly to your coding agent — zero repo modifications, no
+                    tool-by-tool CLI setup.
                   </p>
                   <span class="status-badge status-ok step-scope-badge">
                     <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
-                    <span data-i18n="quickstart.step1ScopeBadge">UI files only — skips backend &amp; SQL tasks</span>
+                    <span data-i18n="quickstart.step1ScopeBadge">Zero project files altered · Activates on UI work only</span>
                   </span>
                 </div>
               </div>
               <div class="step-action-col">
-                <div class="agent-tabs" role="tablist" aria-label="Agent target">
-                  <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-agent-id="skills">
-                    Skills (30+)
+                <div class="agent-tabs" role="tablist" aria-label="Install mode">
+                  <button
+                    type="button"
+                    class="tab-btn is-active"
+                    role="tab"
+                    aria-selected="true"
+                    data-install-mode="plugin"
+                    data-i18n="quickstart.installTabPlugin"
+                  >
+                    npx Plugin (Recommended)
                   </button>
-                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="cursor">
-                    Cursor
+                  <button
+                    type="button"
+                    class="tab-btn"
+                    role="tab"
+                    aria-selected="false"
+                    data-install-mode="chat"
+                    data-i18n="quickstart.installTabChat"
+                  >
+                    Direct Chat
                   </button>
-                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="claude">
-                    Claude Code
-                  </button>
-                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="antigravity">
-                    Antigravity
-                  </button>
-                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="windsurf">
-                    Windsurf
-                  </button>
-                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="cli">
-                    CLI
+                  <button
+                    type="button"
+                    class="tab-btn"
+                    role="tab"
+                    aria-selected="false"
+                    data-install-mode="download"
+                    data-i18n="quickstart.installTabDownload"
+                  >
+                    CLI Download
                   </button>
                 </div>
-                <div class="dock-command-wrap" id="agent-detail">
+                <div class="dock-command-wrap" id="install-mode-detail">
                   <!-- Populated by src/main.ts -->
                 </div>
               </div>
@@ -399,16 +409,16 @@
               <div class="step-meta-col">
                 <span class="step-num tabular-num">02</span>
                 <div>
-                  <h3 class="step-title" data-i18n="quickstart.step2Title">Tell your agent what to build or polish</h3>
+                  <h3 class="step-title" data-i18n="quickstart.step2Title">Ask your agent for a product-level design review</h3>
                   <p class="step-sub" data-i18n="quickstart.step2Sub">
-                    Copy one ready-made prompt — whether upgrading an existing agent-built project or starting a new screen.
+                    Copy one ready-made prompt — whether reviewing an existing product end-to-end or building a new screen.
                   </p>
                 </div>
               </div>
               <div class="step-action-col">
                 <div class="prompt-tabs" role="tablist" aria-label="Prompt scenario">
                   <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-prompt-kind="upgrade" data-i18n="quickstart.promptUpgradeTab">
-                    Fix an existing UI
+                    Review existing product UI
                   </button>
                   <button type="button" class="tab-btn" role="tab" aria-selected="false" data-prompt-kind="new" data-i18n="quickstart.promptNewTab">
                     Build a new screen

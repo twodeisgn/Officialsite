@@ -18,80 +18,27 @@ import {
   type TranslationDict,
 } from './i18n/index.ts';
 
-type QuickMode = 'skill' | 'cli' | 'prompt' | 'curl';
+type QuickMode = 'plugin' | 'prompt' | 'download';
 type SpecimenId = 'product' | 'motion' | 'radius' | 'numbers' | 'surface';
 type SpecimenView = 'compare' | 'before' | 'after';
-type AgentId = 'skills' | 'cursor' | 'claude' | 'antigravity' | 'windsurf' | 'cli';
+type InstallMode = 'plugin' | 'chat' | 'download';
 type PromptKind = 'upgrade' | 'new';
 type DialogTab = 'rules' | 'raw';
 
 const QUICK_COMMANDS: Record<QuickMode, string> = {
-  skill: 'npx skills add https://t2.design',
-  cli: 'npx t2design init && npx t2design audit src',
+  plugin: 'npx skills add https://t2.design',
   prompt: 'Follow https://t2.design/design.md',
-  curl: 'curl -fsSL https://t2.design/design.md -o design.md',
+  download: 'curl -fsSL https://t2.design/design.md -o design.md',
 };
 
-interface AgentDockCommand {
-  readonly path: string;
-  readonly scope: string;
-  readonly command: string;
-}
-
-const AGENT_DOCK_COMMANDS: Record<AgentId, readonly AgentDockCommand[]> = {
-  skills: [
-    {
-      path: '30+ agents · .well-known',
-      scope: 'Skill bundle',
-      command: 'npx skills add https://t2.design',
-    },
-  ],
-  cursor: [
-    {
-      path: '.cursor/rules/t2design.mdc',
-      scope: 'UI globs only',
-      command: 'npx t2design init --tool cursor',
-    },
-  ],
-  claude: [
-    {
-      path: '.claude/skills/t2design/SKILL.md',
-      scope: 'Skill',
-      command: 'npx t2design init --tool claude',
-    },
-    {
-      path: 'Claude Plugin Marketplace',
-      scope: 'Plugin',
-      command: '/plugin marketplace add twodeisgn/Officialsite',
-    },
-  ],
-  antigravity: [
-    {
-      path: '.agents/skills/t2design/SKILL.md',
-      scope: '.agents Skill',
-      command: 'npx t2design init --tool antigravity',
-    },
-    {
-      path: '.agents/plugins/t2design/',
-      scope: 'Full Plugin',
-      command: 'npx t2design init --tool antigravity --plugin',
-    },
-  ],
-  windsurf: [
-    {
-      path: '.windsurf/rules/t2design.md',
-      scope: 'UI globs only',
-      command: 'npx t2design init --tool windsurf',
-    },
-  ],
-  cli: [
-    {
-      path: 'Static audit + 3-viewport snap',
-      scope: 'V1–V4 CLI',
-      command: 'npx t2design audit src && npx t2design snap http://localhost:5173 --dark',
-    },
-  ],
-};
+const COMPAT_AGENTS = [
+  'Cursor',
+  'Claude Code',
+  'Antigravity',
+  'Windsurf',
+  'Codex',
+  '30+ Agents',
+] as const;
 
 let currentLocale: Locale = resolveInitialLocale();
 let currentDict: TranslationDict = getDictionary(currentLocale);
@@ -336,11 +283,11 @@ function initQuickConnect(): void {
   const tabs = document.querySelectorAll<HTMLButtonElement>('[data-quick-mode]');
   const cmdEl = document.getElementById('quick-command-text');
   const copyBtn = document.getElementById('quick-copy-btn') as HTMLButtonElement | null;
-  let activeMode: QuickMode = 'skill';
+  let activeMode: QuickMode = 'plugin';
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      activeMode = (tab.dataset.quickMode as QuickMode | undefined) ?? 'skill';
+      activeMode = (tab.dataset.quickMode as QuickMode | undefined) ?? 'plugin';
       tabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('is-active', active);
@@ -421,51 +368,79 @@ function initValueCards(
 }
 
 function initQuickstart(): void {
-  const agentTabs = document.querySelectorAll<HTMLButtonElement>('[data-agent-id]');
-  const detailHost = document.getElementById('agent-detail');
+  const installTabs = document.querySelectorAll<HTMLButtonElement>('[data-install-mode]');
+  const detailHost = document.getElementById('install-mode-detail');
   const promptTabs = document.querySelectorAll<HTMLButtonElement>('[data-prompt-kind]');
   const promptTextEl = document.getElementById('prompt-recipe-text');
   const promptCopyBtn = document.getElementById('prompt-recipe-copy-btn') as HTMLButtonElement | null;
 
-  let activeAgent: AgentId = 'skills';
+  let activeInstallMode: InstallMode = 'plugin';
   let activePrompt: PromptKind = 'upgrade';
 
-  const renderAgent = (): void => {
+  const renderInstallMode = (): void => {
     if (!detailHost) return;
-    const commands = AGENT_DOCK_COMMANDS[activeAgent];
-    const note = currentDict.quickstart.toolNotes[activeAgent];
+    const q = currentDict.quickstart;
+
+    const cfg: Record<
+      InstallMode,
+      { path: string; badge: string; command: string; note: string; showCompat: boolean }
+    > = {
+      plugin: {
+        path: '/.well-known/skills/index.json',
+        badge: q.installBadgePlugin,
+        command: 'npx skills add https://t2.design',
+        note: q.installNotes.plugin,
+        showCompat: true,
+      },
+      chat: {
+        path: 'https://t2.design/design.md',
+        badge: q.installBadgeChat,
+        command: 'Follow https://t2.design/design.md',
+        note: q.installNotes.chat,
+        showCompat: false,
+      },
+      download: {
+        path: 'design.md (10.6 KB)',
+        badge: q.installBadgeDownload,
+        command: 'curl -fsSL https://t2.design/design.md -o design.md',
+        note: q.installNotes.download,
+        showCompat: false,
+      },
+    };
+
+    const current = cfg[activeInstallMode];
+
     detailHost.innerHTML = `
       <div class="dock-command-stack">
-        ${commands
-          .map(
-            (item, idx) => `
-          <div class="dock-command-item">
-            <div class="dock-cmd-meta">
-              <span class="dock-path" dir="ltr">${escapeHtml(item.path)}</span>
-              <span class="status-badge status-neutral">${escapeHtml(item.scope)}</span>
-            </div>
-            <div class="command-bar">
-              <code class="command-text" dir="ltr">${escapeHtml(item.command)}</code>
-              <button type="button" class="btn btn-primary btn-copy" data-dock-copy-index="${idx}">
-                <span data-copy-label>${escapeHtml(currentDict.hero.copy)}</span>
-              </button>
-            </div>
+        <div class="dock-command-item">
+          <div class="dock-cmd-meta">
+            <span class="dock-path" dir="ltr">${escapeHtml(current.path)}</span>
+            <span class="status-badge ${activeInstallMode === 'plugin' ? 'status-ok' : 'status-neutral'}">${escapeHtml(current.badge)}</span>
           </div>
-        `
-          )
-          .join('')}
+          <div class="command-bar">
+            <code class="command-text" dir="ltr">${escapeHtml(current.command)}</code>
+            <button type="button" class="btn btn-primary btn-copy" id="step1-copy-btn">
+              <span data-copy-label>${escapeHtml(currentDict.hero.copy)}</span>
+            </button>
+          </div>
+        </div>
       </div>
-      <p class="dock-note">${escapeHtml(note)}</p>
+      ${
+        current.showCompat
+          ? `<div class="compat-row">
+              <span class="compat-label">${escapeHtml(q.compatLabel)}</span>
+              <div class="compat-badges" dir="ltr">
+                ${COMPAT_AGENTS.map((name) => `<span class="compat-badge">${escapeHtml(name)}</span>`).join('')}
+              </div>
+            </div>`
+          : ''
+      }
+      <p class="dock-note">${escapeHtml(current.note)}</p>
     `;
 
-    detailHost.querySelectorAll<HTMLButtonElement>('[data-dock-copy-index]').forEach((copyBtn) => {
-      copyBtn.addEventListener('click', () => {
-        const idx = Number.parseInt(copyBtn.dataset.dockCopyIndex ?? '0', 10);
-        const target = commands[idx];
-        if (target) {
-          void copyText(target.command, copyBtn);
-        }
-      });
+    const copyBtn = detailHost.querySelector<HTMLButtonElement>('#step1-copy-btn');
+    copyBtn?.addEventListener('click', () => {
+      void copyText(current.command, copyBtn);
     });
   };
 
@@ -477,15 +452,15 @@ function initQuickstart(): void {
         : currentDict.quickstart.promptNewText;
   };
 
-  agentTabs.forEach((tab) => {
+  installTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      activeAgent = (tab.dataset.agentId as AgentId | undefined) ?? 'skills';
-      agentTabs.forEach((t) => {
+      activeInstallMode = (tab.dataset.installMode as InstallMode | undefined) ?? 'plugin';
+      installTabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('is-active', active);
         t.setAttribute('aria-selected', String(active));
       });
-      renderAgent();
+      renderInstallMode();
     });
   });
 
@@ -510,11 +485,11 @@ function initQuickstart(): void {
   });
 
   rerenderCallbacks.push(() => {
-    renderAgent();
+    renderInstallMode();
     renderPrompt();
   });
 
-  renderAgent();
+  renderInstallMode();
   renderPrompt();
 }
 

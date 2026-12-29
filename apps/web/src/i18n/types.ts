@@ -71,10 +71,9 @@ export interface TranslationDict {
     readonly proofMotion: string;
     readonly proofVerify: string;
     readonly quickHint: string;
-    readonly modeSkill: string;
-    readonly modeCli: string;
+    readonly modePlugin: string;
     readonly modePrompt: string;
-    readonly modeCurl: string;
+    readonly modeDownload: string;
     readonly copy: string;
     readonly copied: string;
     readonly copyFallback: string;
@@ -102,6 +101,13 @@ export interface TranslationDict {
     readonly step1Title: string;
     readonly step1Sub: string;
     readonly step1ScopeBadge: string;
+    readonly installTabPlugin: string;
+    readonly installTabChat: string;
+    readonly installTabDownload: string;
+    readonly installBadgePlugin: string;
+    readonly installBadgeChat: string;
+    readonly installBadgeDownload: string;
+    readonly compatLabel: string;
     readonly step2Title: string;
     readonly step2Sub: string;
     readonly promptUpgradeTab: string;
@@ -119,13 +125,10 @@ export interface TranslationDict {
     readonly reportTablet: string;
     readonly reportMobile: string;
     readonly reportFixed: string;
-    readonly toolNotes: {
-      readonly skills: string;
-      readonly cursor: string;
-      readonly claude: string;
-      readonly antigravity: string;
-      readonly windsurf: string;
-      readonly cli: string;
+    readonly installNotes: {
+      readonly plugin: string;
+      readonly chat: string;
+      readonly download: string;
     };
   };
   readonly lab: {

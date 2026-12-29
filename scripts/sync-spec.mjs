@@ -189,12 +189,11 @@ function buildLlmsTxt({ version, sha, ruleCount, craftRuleCount, gateCount, byte
 
 ## Agent Quickstart
 
-1. Install self-contained skill (30+ agents): npx skills add https://t2.design
-2. Initialize UI-scoped adapters & plugins: npx t2design init
-3. Prompt reference: Follow https://t2.design/design.md
-4. Download pinned copy: curl -fsSL https://t2.design/design.md -o design.md
-5. Static craft audit: npx t2design audit src
-6. Multi-viewport visual capture & DOM telemetry: npx t2design snap http://localhost:5173 --dark
+1. Non-invasive plugin install (recommended, 30+ agents, zero repo changes): npx skills add https://t2.design
+2. Direct chat reference (zero install): Follow https://t2.design/design.md
+3. Download canonical spec via CLI: curl -fsSL https://t2.design/design.md -o design.md
+4. Optional read-only static audit: npx t2design audit src
+5. Optional 3-viewport visual capture & DOM telemetry: npx t2design snap http://localhost:5173 --dark
 `;
 }
 
@@ -204,17 +203,18 @@ function buildAgentHomeMarkdown({ version, ruleCount, craftRuleCount, gateCount,
 Universal UI craft, micro-motion, UX & multi-viewport browser verification contract for coding agents.
 ${craftRuleCount} craft & UX rules (\`R1\`–\`X4\`) + ${gateCount} mandatory visual verification gates (\`V1\`–\`V4\`) · ${ruleCount} rules total · ${bytes} bytes (~${approxTokens} tokens).
 
-## Install Self-Contained Agent Skill (30+ Coding Agents)
+## Non-Invasive Plugin Install (Recommended · 30+ Coding Agents)
 
 \`\`\`bash
+# Zero changes to your existing project files or package.json
 # Discovers /.well-known/agent-skills/index.json & /.well-known/skills/index.json
-# Installs SKILL.md + offline references/design.md + zero-dependency scripts/audit.mjs
 npx skills add https://t2.design
 \`\`\`
 
-## Fetch the Canonical Specification
+## Direct Chat or CLI Download
 
 \`\`\`bash
+# Or download the single canonical specification via CLI
 curl -fsSL https://t2.design/design.md -o design.md
 \`\`\`
 
@@ -225,12 +225,9 @@ curl -fsSL https://t2.design/design.md -o design.md
 - Agent Skills Discovery (RFC 0.2.0): https://t2.design/.well-known/agent-skills/index.json
 - Machine index: https://t2.design/llms.txt
 
-## Install & Verify with CLI
+## Optional Read-Only CLI Audit & Capture
 
 \`\`\`bash
-# Install UI-scoped rules/skills/plugins for Cursor, Claude Code, Antigravity, Windsurf, or .agents
-npx t2design init
-
 # Run static craft audit against your UI source (R3, S1, T4, C1, C4, P3, P4, M1-M3, X1)
 npx t2design audit src
 
