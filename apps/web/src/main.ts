@@ -241,7 +241,7 @@ function initSpecMetadata(): void {
   set('stat-craft-count', String(SPEC_META.craftRuleCount));
   set('stat-gate-count', String(SPEC_META.gateCount));
   set('stat-bytes', `${kb} KB`);
-  set('footer-meta', `v${SPEC_META.version} · ETag ${SPEC_META.etag}`);
+  set('footer-meta', `v${SPEC_META.version}`);
   set(
     'dialog-meta-line',
     `v${SPEC_META.version} · ${SPEC_META.lines} lines · ${SPEC_META.bytes.toLocaleString('en-US')} bytes · ~${SPEC_META.approxTokens.toLocaleString('en-US')} tokens`

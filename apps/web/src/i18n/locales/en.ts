@@ -271,4 +271,7 @@ export const EN: TranslationDict = {
       verification: 'Verification',
     },
   },
+  footer: {
+    spec: 'Design Spec',
+  },
 };

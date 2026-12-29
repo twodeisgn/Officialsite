@@ -271,6 +271,9 @@ export const DE: TranslationDict = {
       verification: 'Prüfung',
     },
   },
+  footer: {
+    spec: 'Design-Standard',
+  },
   rulesCopy: {
     R1: { title: 'Radius nach Komponentengröße skalieren', summary: 'Klare Radien-Leiter statt Einheitswert (Tags 4–6px, Buttons/Inputs 8–10px, Karten 12–16px, Modals 16–24px).' },
     R2: { title: 'Konzentrische verschachtelte Radien', summary: 'Innenradius nach R_inner = max(0, R_outer - padding) berechnen; keine eckigen Boxen in abgerundeten Rahmen.' },
