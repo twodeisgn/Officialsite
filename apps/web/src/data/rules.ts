@@ -182,7 +182,7 @@ export const RULES: readonly RuleEntry[] = [
     category: 'color',
     title: 'No default agent-slop gradients or glow',
     summary:
-      'Never default to purple-blue gradients, neon outer glows, pulsing aura backdrops, or gratuitous glassmorphism unless explicitly demanded by the brand.',
+      'Never default to loud purple-blue gradients or neon glows. Restraint is not flat grey wireframes — build refined polish with tonal depth, crisp single-hue focal accents, and subtle optical top-edge highlights.',
     enforcement: 'static-cli',
   },
   {
@@ -204,9 +204,9 @@ export const RULES: readonly RuleEntry[] = [
   {
     id: 'C4',
     category: 'color',
-    title: 'Soft, natural elevation',
+    title: 'Soft, layered optical elevation',
     summary:
-      'Keep shadows light, diffused, and low-opacity (preferring crisp 1px hairlines over heavy mud shadows, especially in dark mode).',
+      'Combine crisp 1px hairlines with delicate optical top-edge rim highlights and diffused low-opacity depth — avoiding both heavy mud shadows and lifeless flat boxes.',
     enforcement: 'static-cli',
   },
   {

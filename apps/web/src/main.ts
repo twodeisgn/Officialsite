@@ -614,6 +614,57 @@ function initSpecimens(
   let showGrid = false;
 
   // Interactive demo state (preserved cleanly across clicks)
+  type RegionId = 'eu' | 'us' | 'ap';
+  const REGION_TELEMETRY: Record<
+    RegionId,
+    {
+      label: string;
+      mrr: string;
+      delta: string;
+      latency: string;
+      uptime: string;
+      sparkPath: string;
+      areaPath: string;
+      endX: number;
+      endY: number;
+    }
+  > = {
+    eu: {
+      label: 'EU-Central',
+      mrr: '$48,920',
+      delta: '+18.4%',
+      latency: '14.8 ms',
+      uptime: '99.98%',
+      sparkPath: 'M 2 30 L 20 26 L 38 22 L 56 24 L 74 14 L 92 10 L 108 6',
+      areaPath: 'M 2 30 L 20 26 L 38 22 L 56 24 L 74 14 L 92 10 L 108 6 L 108 35 L 2 35 Z',
+      endX: 108,
+      endY: 6,
+    },
+    us: {
+      label: 'US-East',
+      mrr: '$64,280',
+      delta: '+24.1%',
+      latency: '11.2 ms',
+      uptime: '99.99%',
+      sparkPath: 'M 2 28 L 20 24 L 38 19 L 56 16 L 74 12 L 92 7 L 108 4',
+      areaPath: 'M 2 28 L 20 24 L 38 19 L 56 16 L 74 12 L 92 7 L 108 4 L 108 35 L 2 35 Z',
+      endX: 108,
+      endY: 4,
+    },
+    ap: {
+      label: 'AP-Tokyo',
+      mrr: '$31,640',
+      delta: '+14.9%',
+      latency: '16.4 ms',
+      uptime: '99.97%',
+      sparkPath: 'M 2 31 L 20 29 L 38 25 L 56 20 L 74 18 L 92 12 L 108 8',
+      areaPath: 'M 2 31 L 20 29 L 38 25 L 56 20 L 74 18 L 92 12 L 108 8 L 108 35 L 2 35 Z',
+      endX: 108,
+      endY: 8,
+    },
+  };
+
+  let afterRegion: RegionId = 'eu';
   let afterProductState: 'live' | 'empty' = 'live';
   let afterDeployStatus: 'idle' | 'loading' | 'done' = 'idle';
   let afterInviteStatus: 'idle' | 'loading' | 'done' = 'idle';
@@ -653,8 +704,8 @@ function initSpecimens(
                 <span>${escapeHtml(p.metricLatency)}</span>
               </div>
               <div class="demo-before-product-kpi">
-                <b>0.02%</b>
-                <span>${escapeHtml(p.metricErrorRate)}</span>
+                <b>99.98%</b>
+                <span>${escapeHtml(p.metricUptime)}</span>
               </div>
             </div>
             <div class="demo-before-service-row">
@@ -683,10 +734,18 @@ function initSpecimens(
             ? `<svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${escapeHtml(p.deployedBtn)}</span>`
             : `<span>${escapeHtml(p.deployBtn)}</span>`;
 
+      const reg = REGION_TELEMETRY[afterRegion];
+      const railClass =
+        afterDeployStatus === 'loading'
+          ? 'demo-pro-rail is-loading'
+          : afterDeployStatus === 'done'
+            ? 'demo-pro-rail is-done'
+            : 'demo-pro-rail';
+
       const afterBodyHtml =
         afterProductState === 'empty'
           ? `
-            <div class="demo-empty-state">
+            <div class="demo-empty-state stage-enter">
               <div class="demo-after-title">${escapeHtml(p.emptyTitle)}</div>
               <p>${escapeHtml(p.emptyBody)}</p>
               <button type="button" class="btn btn-subtle btn-compact" id="after-empty-restore-btn">
@@ -695,20 +754,44 @@ function initSpecimens(
             </div>
           `
           : `
-            <div class="demo-after-kpis-3">
+            <div class="demo-region-bar">
+              <div class="segmented-control demo-region-seg" role="group" aria-label="Cluster region" dir="ltr">
+                ${(['eu', 'us', 'ap'] as const)
+                  .map((rid) => {
+                    const active = rid === afterRegion;
+                    return `<button type="button" class="seg-btn${active ? ' is-active' : ''}" data-after-region="${rid}" aria-pressed="${String(active)}">${REGION_TELEMETRY[rid].label}</button>`;
+                  })
+                  .join('')}
+              </div>
+              <span class="version-tag" dir="ltr">v2.4.1</span>
+            </div>
+
+            <div class="demo-pro-hero-metric">
               <div>
                 <div class="demo-after-kpi-label">${escapeHtml(p.metricRevenue)}</div>
-                <div class="demo-after-kpi-val" dir="ltr">$48,920</div>
+                <div class="demo-pro-mrr-row" dir="ltr">
+                  <span class="demo-pro-mrr-val">${escapeHtml(reg.mrr)}</span>
+                  <span class="demo-pro-delta">${escapeHtml(reg.delta)}</span>
+                </div>
               </div>
-              <div>
-                <div class="demo-after-kpi-label">${escapeHtml(p.metricLatency)}</div>
-                <div class="demo-after-kpi-val" dir="ltr">14.8 ms</div>
+              <svg class="demo-sparkline" viewBox="0 0 112 36" fill="none" aria-hidden="true">
+                <path d="${reg.areaPath}" class="demo-spark-area" />
+                <path d="${reg.sparkPath}" pathLength="100" class="demo-spark-line" />
+                <circle cx="${reg.endX}" cy="${reg.endY}" r="3" class="demo-spark-dot" />
+              </svg>
+            </div>
+
+            <div class="demo-pro-submetrics">
+              <div class="demo-pro-submetric">
+                <span class="demo-after-kpi-label">${escapeHtml(p.metricLatency)}</span>
+                <span class="demo-pro-subval" dir="ltr">${escapeHtml(reg.latency)}</span>
               </div>
-              <div>
-                <div class="demo-after-kpi-label">${escapeHtml(p.metricErrorRate)}</div>
-                <div class="demo-after-kpi-val" dir="ltr">0.02%</div>
+              <div class="demo-pro-submetric">
+                <span class="demo-after-kpi-label">${escapeHtml(p.metricUptime)}</span>
+                <span class="demo-pro-subval" dir="ltr">${escapeHtml(afterDeployStatus === 'done' ? '99.99%' : reg.uptime)}</span>
               </div>
             </div>
+
             <div class="demo-after-list">
               <div class="demo-after-service-row">
                 <div class="demo-after-service-left">
@@ -740,7 +823,7 @@ function initSpecimens(
             <div class="demo-after-actions">
               <button
                 type="button"
-                class="btn btn-primary btn-compact"
+                class="btn btn-primary btn-compact${afterDeployStatus === 'done' ? ' is-copied' : ''}"
                 id="after-product-deploy-btn"
                 ${afterDeployStatus === 'loading' ? 'disabled' : ''}
               >
@@ -760,9 +843,16 @@ function initSpecimens(
       const afterHtml = `
         <div class="demo-after-tray">
           <div class="demo-after-card">
+            <div class="${railClass}" aria-hidden="true"></div>
             <div class="demo-after-product-head">
               <div>
-                <h4 class="demo-after-title">${escapeHtml(p.title)}</h4>
+                <div class="demo-pro-title-row">
+                  <h4 class="demo-after-title">${escapeHtml(p.title)}</h4>
+                  <span class="demo-live-pill">
+                    <span class="demo-pulse-dot" aria-hidden="true"></span>
+                    <span>${escapeHtml(p.liveTag)}</span>
+                  </span>
+                </div>
                 <p class="demo-after-sub">${escapeHtml(p.subtitleAfter)}</p>
               </div>
               <div class="segmented-control" role="group" aria-label="Demo state">
@@ -1123,6 +1213,17 @@ function initSpecimens(
       btn.addEventListener('click', () => {
         afterProductState = btn.dataset.afterMode === 'empty' ? 'empty' : 'live';
         render();
+      });
+    });
+
+    stage.querySelectorAll<HTMLButtonElement>('[data-after-region]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.afterRegion as RegionId | undefined;
+        if (next && next !== afterRegion) {
+          afterRegion = next;
+          afterDeployStatus = 'idle';
+          render();
+        }
       });
     });
 

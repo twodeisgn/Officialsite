@@ -134,7 +134,8 @@ export interface TranslationDict {
       readonly subtitleAfter: string;
       readonly metricRevenue: string;
       readonly metricLatency: string;
-      readonly metricErrorRate: string;
+      readonly metricUptime: string;
+      readonly liveTag: string;
       readonly deployBtn: string;
       readonly deployingBtn: string;
       readonly deployedBtn: string;
