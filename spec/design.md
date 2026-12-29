@@ -1,5 +1,5 @@
 ---
-name: t2-design-standard
+name: t2design
 version: 1.0.0
 url: https://t2.design/design.md
 scope: universal-ui-craft

@@ -2,20 +2,20 @@
 /**
  * Synchronizes the Single Source of Truth:
  *   - spec/design.md
- *   - skills/t2-design/SKILL.md
- *   - skills/t2-design/scripts/audit.mjs
+ *   - skills/t2design/SKILL.md
+ *   - skills/t2design/scripts/audit.mjs
  *   - apps/web/public/favicon.svg
  *   - plugins/antigravity/plugin.json
  *
  * Into:
- *   1. skills/t2-design/references/design.md
+ *   1. skills/t2design/references/design.md
  *   2. apps/web/public/{design.md,v1/design.md,skill.md,llms.txt}
- *   3. apps/web/public/.well-known/skills/index.json & t2-design/{SKILL.md,references/design.md,scripts/audit.mjs}
- *   4. apps/web/public/.well-known/agent-skills/index.json & t2-design.zip (RFC 0.2.0 archive + sha256 digest)
+ *   3. apps/web/public/.well-known/skills/index.json & t2design/{SKILL.md,references/design.md,scripts/audit.mjs}
+ *   4. apps/web/public/.well-known/agent-skills/index.json & t2design.zip (RFC 0.2.0 archive + sha256 digest)
  *   5. apps/web/worker/generated.ts   (Worker runtime content + SHA-256 ETags)
  *   6. apps/web/src/data/spec-meta.ts (Real byte/line/token/rule stats for the web UI)
  *   7. packages/cli/src/embedded.mjs  (Offline bundled spec, skill, audit script, logo, plugin manifest)
- *   8. plugins/antigravity/{assets/logo.svg,skills/t2-design/{SKILL.md,references/design.md,scripts/audit.mjs}}
+ *   8. plugins/antigravity/{assets/logo.svg,skills/t2design/{SKILL.md,references/design.md,scripts/audit.mjs}}
  *
  * Run with --check in CI/tests to verify zero drift across all generated artifacts.
  */
@@ -190,11 +190,11 @@ function buildLlmsTxt({ version, sha, ruleCount, craftRuleCount, gateCount, byte
 ## Agent Quickstart
 
 1. Install self-contained skill (30+ agents): npx skills add https://t2.design
-2. Initialize UI-scoped adapters & plugins: npx t2-design init
+2. Initialize UI-scoped adapters & plugins: npx t2design init
 3. Prompt reference: Follow https://t2.design/design.md
 4. Download pinned copy: curl -fsSL https://t2.design/design.md -o design.md
-5. Static craft audit: npx t2-design audit src
-6. Multi-viewport visual capture & DOM telemetry: npx t2-design snap http://localhost:5173 --dark
+5. Static craft audit: npx t2design audit src
+6. Multi-viewport visual capture & DOM telemetry: npx t2design snap http://localhost:5173 --dark
 `;
 }
 
@@ -229,13 +229,13 @@ curl -fsSL https://t2.design/design.md -o design.md
 
 \`\`\`bash
 # Install UI-scoped rules/skills/plugins for Cursor, Claude Code, Antigravity, Windsurf, or .agents
-npx t2-design init
+npx t2design init
 
 # Run static craft audit against your UI source (R3, S1, T4, C1, C4, P3, P4)
-npx t2-design audit src
+npx t2design audit src
 
 # Capture Desktop (1440x900), Tablet (834x1194), Mobile (390x844) + DOM telemetry
-npx t2-design snap http://localhost:5173 --dark
+npx t2design snap http://localhost:5173 --dark
 \`\`\`
 
 > Pair \`t2.design/design.md\` with each project's own brand tokens (\`DESIGN.md\`, palette, typography). Never claim a UI task complete until real rendered screenshots across Desktop, Tablet, and Mobile have been inspected (\`V1\`–\`V4\`).
@@ -271,8 +271,8 @@ async function writeOrCheck(relPath, content, options = {}) {
 
 async function main() {
   const specPath = resolve(ROOT, 'spec/design.md');
-  const skillPath = resolve(ROOT, 'skills/t2-design/SKILL.md');
-  const auditScriptPath = resolve(ROOT, 'skills/t2-design/scripts/audit.mjs');
+  const skillPath = resolve(ROOT, 'skills/t2design/SKILL.md');
+  const auditScriptPath = resolve(ROOT, 'skills/t2design/scripts/audit.mjs');
   const logoSvgPath = resolve(ROOT, 'apps/web/public/favicon.svg');
   const antigravityPluginJsonPath = resolve(ROOT, 'plugins/antigravity/plugin.json');
 
@@ -303,12 +303,12 @@ async function main() {
   const skillMeta = parseFrontmatter(skillMd);
   const skillName = skillMeta.name;
   const skillDescription = skillMeta.description;
-  if (skillName !== 't2-design') {
-    throw new Error(`Expected skills/t2-design/SKILL.md frontmatter name "t2-design", got "${skillName ?? ''}".`);
+  if (skillName !== 't2design') {
+    throw new Error(`Expected skills/t2design/SKILL.md frontmatter name "t2design", got "${skillName ?? ''}".`);
   }
   if (!skillDescription || skillDescription.length > 1024) {
     throw new Error(
-      `Expected non-empty skills/t2-design/SKILL.md frontmatter description (<= 1024 chars), got length ${skillDescription?.length ?? 0}.`
+      `Expected non-empty skills/t2design/SKILL.md frontmatter description (<= 1024 chars), got length ${skillDescription?.length ?? 0}.`
     );
   }
 
@@ -364,7 +364,7 @@ async function main() {
           name: skillName,
           type: 'archive',
           description: skillDescription,
-          url: '/.well-known/agent-skills/t2-design.zip',
+          url: '/.well-known/agent-skills/t2design.zip',
           digest: `sha256:${skillArchiveSha256}`,
         },
       ],
@@ -393,7 +393,7 @@ async function main() {
   });
 
   const workerGeneratedTs = `// AUTO-GENERATED by scripts/sync-spec.mjs — DO NOT EDIT DIRECTLY.
-// Source of truth: spec/design.md, skills/t2-design/SKILL.md, and skills/t2-design/scripts/audit.mjs
+// Source of truth: spec/design.md, skills/t2design/SKILL.md, and skills/t2design/scripts/audit.mjs
 
 export const SPEC_VERSION = ${JSON.stringify(version)} as const;
 export const SPEC_SHA256 = ${JSON.stringify(specSha)} as const;
@@ -478,7 +478,7 @@ export const RAW_DESIGN_MD = ${JSON.stringify(designMd)};
 `;
 
   const cliEmbeddedMjs = `// AUTO-GENERATED by scripts/sync-spec.mjs — DO NOT EDIT DIRECTLY.
-// Source of truth: spec/design.md, skills/t2-design/SKILL.md, skills/t2-design/scripts/audit.mjs,
+// Source of truth: spec/design.md, skills/t2design/SKILL.md, skills/t2design/scripts/audit.mjs,
 // apps/web/public/favicon.svg, and plugins/antigravity/plugin.json
 
 export const SPEC_VERSION = ${JSON.stringify(version)};
@@ -492,24 +492,24 @@ export const ANTIGRAVITY_PLUGIN_JSON = ${JSON.stringify(antigravityPluginJson)};
 `;
 
   const outputs = [
-    ['skills/t2-design/references/design.md', designMd],
+    ['skills/t2design/references/design.md', designMd],
     ['apps/web/public/design.md', designMd],
     [`apps/web/public/v${major}/design.md`, designMd],
     ['apps/web/public/skill.md', skillMd],
     ['apps/web/public/llms.txt', llmsTxt],
     ['apps/web/public/.well-known/skills/index.json', wellKnownSkillsIndex],
-    ['apps/web/public/.well-known/skills/t2-design/SKILL.md', skillMd],
-    ['apps/web/public/.well-known/skills/t2-design/references/design.md', designMd],
-    ['apps/web/public/.well-known/skills/t2-design/scripts/audit.mjs', auditScriptMjs],
+    ['apps/web/public/.well-known/skills/t2design/SKILL.md', skillMd],
+    ['apps/web/public/.well-known/skills/t2design/references/design.md', designMd],
+    ['apps/web/public/.well-known/skills/t2design/scripts/audit.mjs', auditScriptMjs],
     ['apps/web/public/.well-known/agent-skills/index.json', wellKnownAgentSkillsIndex],
-    ['apps/web/public/.well-known/agent-skills/t2-design.zip', skillArchiveZip],
+    ['apps/web/public/.well-known/agent-skills/t2design.zip', skillArchiveZip],
     ['apps/web/worker/generated.ts', workerGeneratedTs],
     ['apps/web/src/data/spec-meta.ts', webMetaTs],
     ['packages/cli/src/embedded.mjs', cliEmbeddedMjs],
     ['plugins/antigravity/assets/logo.svg', logoSvg],
-    ['plugins/antigravity/skills/t2-design/SKILL.md', skillMd],
-    ['plugins/antigravity/skills/t2-design/references/design.md', designMd],
-    ['plugins/antigravity/skills/t2-design/scripts/audit.mjs', auditScriptMjs, { mode: 0o755 }],
+    ['plugins/antigravity/skills/t2design/SKILL.md', skillMd],
+    ['plugins/antigravity/skills/t2design/references/design.md', designMd],
+    ['plugins/antigravity/skills/t2design/scripts/audit.mjs', auditScriptMjs, { mode: 0o755 }],
   ];
 
   const results = [];

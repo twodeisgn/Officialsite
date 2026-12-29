@@ -1,5 +1,5 @@
 {
-  "name": "t2-design",
+  "name": "t2design",
   "version": "1.0.0",
   "description": "T2 Design Standard — universal UI craft rules (R1-P4), zero-dependency static craft auditor, and mandatory 3-viewport browser visual verification (V1-V4) for coding agents.",
   "author": {
@@ -14,6 +14,6 @@
     "ui-craft",
     "frontend-qa",
     "visual-verification",
-    "t2-design"
+    "t2design"
   ]
 }

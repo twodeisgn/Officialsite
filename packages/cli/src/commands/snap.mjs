@@ -183,7 +183,7 @@ function collectDomTelemetryScript() {
 export async function runSnap(positionals, flags, io = console) {
   const targetUrl = positionals[0];
   if (!targetUrl) {
-    io.error('Usage: t2-design snap <url> [--out .t2-snap] [--dark] [--full-page] [--wait 300]');
+    io.error('Usage: t2design snap <url> [--out .t2-snap] [--dark] [--full-page] [--wait 300]');
     return 2;
   }
 
@@ -197,7 +197,7 @@ export async function runSnap(positionals, flags, io = console) {
 
   const playwright = await loadPlaywright();
   if (!playwright) {
-    io.error('Playwright is required for `t2-design snap`, but was not found in node_modules.');
+    io.error('Playwright is required for `t2design snap`, but was not found in node_modules.');
     io.error('Install it in your workspace:  npm i -D playwright && npx playwright install chromium');
     return 1;
   }

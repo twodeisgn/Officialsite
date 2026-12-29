@@ -13,7 +13,7 @@ import { pathExists, writeFileEnsured } from '../lib/fs-utils.mjs';
 export const DEFAULT_SPEC_URL = 'https://t2.design/design.md';
 export const DEFAULT_SKILL_URL = 'https://t2.design/skill.md';
 export const DEFAULT_AUDIT_SCRIPT_URL =
-  'https://t2.design/.well-known/skills/t2-design/scripts/audit.mjs';
+  'https://t2.design/.well-known/skills/t2design/scripts/audit.mjs';
 
 export const SUPPORTED_TOOLS = ['cursor', 'claude', 'antigravity', 'agents', 'windsurf'];
 
@@ -35,10 +35,10 @@ alwaysApply: false
 
 # T2 Design Standard (UI-Scoped)
 
-Before finishing any UI change, read \`.t2-design/design.md\` (canonical URL: https://t2.design/design.md) and enforce:
+Before finishing any UI change, read \`.t2design/design.md\` (canonical URL: https://t2.design/design.md) and enforce:
 1. Craft rules \`R1\`–\`P4\` (radius ladder & concentricity, strict 4px spacing scale, uniform icons, restrained weights, \`tabular-nums\`, no AI-slop gradients/glows, non-color-only status labels, real copy).
 2. Keep the target project's own brand tokens (palette, typography, \`DESIGN.md\`) intact while applying T2 craft rules.
-3. Run static audit when available: \`npx t2-design audit src\`.
+3. Run static audit when available: \`npx t2design audit src\`.
 4. **Hard Gate (\`V1\`–\`V4\`)**: Capture and visually inspect real browser screenshots across Desktop (\`1440x900\`), Tablet (\`834x1194\`), and Mobile (\`390x844\`, \`0px\` horizontal overflow) in Light/Dark modes, check interactive flows (\`0\` console errors), and include the Delivery Summary Contract in your final response.
 `;
 }
@@ -52,9 +52,9 @@ description: Apply T2 Design Standard (R1-P4 craft rules + V1-V4 browser verific
 
 # T2 Design Standard (UI-Scoped)
 
-Read \`.t2-design/design.md\` (canonical: https://t2.design/design.md) before authoring or reviewing frontend UI.
+Read \`.t2design/design.md\` (canonical: https://t2.design/design.md) before authoring or reviewing frontend UI.
 - Preserve this repository's brand palette and typography while enforcing T2 rules \`R1\`–\`P4\`.
-- Run \`npx t2-design audit src\` and \`npx t2-design snap <url> --dark\` (or real browser captures at 1440x900, 834x1194, 390x844).
+- Run \`npx t2design audit src\` and \`npx t2design snap <url> --dark\` (or real browser captures at 1440x900, 834x1194, 390x844).
 - Report verified viewports, fixed rule IDs, and any unverified constraints per the Delivery Summary Contract.
 `;
 }
@@ -77,8 +77,8 @@ export function antigravityPluginDescriptor(
     logoSvgContent = LOGO_SVG,
   } = {}
 ) {
-  const pluginDir = join(rootDir, '.agents/plugins/t2-design');
-  const skillDir = join(pluginDir, 'skills/t2-design');
+  const pluginDir = join(rootDir, '.agents/plugins/t2design');
+  const skillDir = join(pluginDir, 'skills/t2design');
   return {
     markerPaths: [join(pluginDir, 'plugin.json'), join(skillDir, 'SKILL.md')],
     files: [
@@ -108,13 +108,13 @@ export function adapterDescriptors(
           auditScriptContent,
         };
 
-  const claudeSkillDir = join(rootDir, '.claude/skills/t2-design');
-  const agentsSkillDir = join(rootDir, '.agents/skills/t2-design');
+  const claudeSkillDir = join(rootDir, '.claude/skills/t2design');
+  const agentsSkillDir = join(rootDir, '.agents/skills/t2design');
 
   return {
     cursor: {
-      markerPaths: [join(rootDir, '.cursor/rules/t2-design.mdc')],
-      files: [{ path: join(rootDir, '.cursor/rules/t2-design.mdc'), content: buildCursorMdc() }],
+      markerPaths: [join(rootDir, '.cursor/rules/t2design.mdc')],
+      files: [{ path: join(rootDir, '.cursor/rules/t2design.mdc'), content: buildCursorMdc() }],
     },
     claude: {
       markerPaths: [join(claudeSkillDir, 'SKILL.md')],
@@ -129,8 +129,8 @@ export function adapterDescriptors(
       files: buildSkillBundleFiles(agentsSkillDir, bundle),
     },
     windsurf: {
-      markerPaths: [join(rootDir, '.windsurf/rules/t2-design.md')],
-      files: [{ path: join(rootDir, '.windsurf/rules/t2-design.md'), content: buildWindsurfRule() }],
+      markerPaths: [join(rootDir, '.windsurf/rules/t2design.md')],
+      files: [{ path: join(rootDir, '.windsurf/rules/t2design.md'), content: buildWindsurfRule() }],
     },
   };
 }
@@ -184,7 +184,7 @@ export async function runInit(flags, io = console) {
     auditScriptContent: AUDIT_SCRIPT_MJS,
   });
   const pluginDesc = antigravityPluginDescriptor(rootDir);
-  const specPath = join(rootDir, '.t2-design/design.md');
+  const specPath = join(rootDir, '.t2design/design.md');
 
   const written = [];
   written.push(await writeFileEnsured(specPath, DESIGN_MD));
@@ -226,7 +226,7 @@ export async function runInit(flags, io = console) {
   }
   io.log('');
   io.log('Next steps:');
-  io.log('  1. Run static craft audit:  npx t2-design audit src');
-  io.log('  2. Capture 3 viewports:     npx t2-design snap http://localhost:5173 --dark');
+  io.log('  1. Run static craft audit:  npx t2design audit src');
+  io.log('  2. Capture 3 viewports:     npx t2design snap http://localhost:5173 --dark');
   return 0;
 }

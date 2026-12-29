@@ -1,7 +1,7 @@
 {
   "skills": [
     {
-      "name": "t2-design",
+      "name": "t2design",
       "description": "Apply the T2 Design Standard (25 universal UI craft rules R1-P4 and 4 mandatory 3-viewport browser verification gates V1-V4) when creating, editing, restyling, or reviewing web UI, dashboards, marketing sites, components, or stylesheets. Do NOT activate for backend-only, database/SQL, CLI-only, or pure logic tasks.",
       "files": [
         "SKILL.md",

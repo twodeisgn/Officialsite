@@ -17,8 +17,8 @@ test('GET /design.md serves pure markdown with ETag, version, and SHA-256 header
   const res = await handleRequest(new Request('https://t2.design/design.md'), mockAssets);
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('content-type'), 'text/markdown; charset=utf-8');
-  assert.equal(res.headers.get('x-t2-design-version'), SPEC_VERSION);
-  assert.equal(res.headers.get('x-t2-design-sha256'), SPEC_SHA256);
+  assert.equal(res.headers.get('X-T2-Design-Version'), SPEC_VERSION);
+  assert.equal(res.headers.get('X-T2-Design-SHA256'), SPEC_SHA256);
   assert.equal(res.headers.get('etag'), ARTIFACTS.designMd.etag);
   assert.equal(res.headers.get('access-control-allow-origin'), '*');
   const body = await res.text();
@@ -51,7 +51,7 @@ test('GET /llms.txt and /skill.md serve expected content types', async () => {
   const skill = await handleRequest(new Request('https://t2.design/SKILL.md'), mockAssets);
   assert.equal(skill.status, 200);
   assert.equal(skill.headers.get('content-type'), 'text/markdown; charset=utf-8');
-  assert.ok((await skill.text()).includes('name: t2-design'));
+  assert.ok((await skill.text()).includes('name: t2design'));
 });
 
 test('Content negotiation on / serves HTML to browsers and Markdown to agents/curl', async () => {
@@ -109,8 +109,8 @@ test('GET /.well-known/* skill discovery routes serve valid artifacts with heade
       checkBody: (body: string) => {
         const parsed = JSON.parse(body) as { skills?: Array<{ name?: string; files?: string[] }> };
         assert.ok(Array.isArray(parsed.skills), 'skills index must contain skills array');
-        const entry = parsed.skills.find((s) => s.name === 't2-design');
-        assert.ok(entry, 'skills index must contain t2-design entry');
+        const entry = parsed.skills.find((s) => s.name === 't2design');
+        assert.ok(entry, 'skills index must contain t2design entry');
         assert.ok(Array.isArray(entry.files) && entry.files.includes('SKILL.md'));
       },
     },
@@ -125,23 +125,23 @@ test('GET /.well-known/* skill discovery routes serve valid artifacts with heade
         };
         assert.ok(parsed.$schema?.includes('agentskills.io/discovery/0.2.0'));
         assert.ok(Array.isArray(parsed.skills), 'agent-skills index must contain skills array');
-        const entry = parsed.skills.find((s) => s.name === 't2-design');
-        assert.ok(entry, 'agent-skills index must contain t2-design entry');
+        const entry = parsed.skills.find((s) => s.name === 't2design');
+        assert.ok(entry, 'agent-skills index must contain t2design entry');
         assert.equal(entry.type, 'archive');
-        assert.equal(entry.url, '/.well-known/agent-skills/t2-design.zip');
+        assert.equal(entry.url, '/.well-known/agent-skills/t2design.zip');
         assert.match(entry.digest ?? '', /^sha256:[0-9a-f]{64}$/);
       },
     },
     {
-      path: '/.well-known/skills/t2-design/SKILL.md',
+      path: '/.well-known/skills/t2design/SKILL.md',
       artifact: ARTIFACTS.wellKnownSkillMd,
       contentType: 'text/markdown; charset=utf-8',
       checkBody: (body: string) => {
-        assert.ok(body.includes('name: t2-design'));
+        assert.ok(body.includes('name: t2design'));
       },
     },
     {
-      path: '/.well-known/skills/t2-design/references/design.md',
+      path: '/.well-known/skills/t2design/references/design.md',
       artifact: ARTIFACTS.wellKnownDesignMd,
       contentType: 'text/markdown; charset=utf-8',
       expectSha: true,
@@ -150,7 +150,7 @@ test('GET /.well-known/* skill discovery routes serve valid artifacts with heade
       },
     },
     {
-      path: '/.well-known/skills/t2-design/scripts/audit.mjs',
+      path: '/.well-known/skills/t2design/scripts/audit.mjs',
       artifact: ARTIFACTS.wellKnownAuditMjs,
       contentType: 'text/javascript; charset=utf-8',
       checkBody: (body: string) => {
@@ -167,10 +167,10 @@ test('GET /.well-known/* skill discovery routes serve valid artifacts with heade
     assert.equal(res.headers.get('content-type'), route.contentType, `${route.path} content-type`);
     assert.equal(res.headers.get('etag'), route.artifact.etag, `${route.path} etag`);
     assert.equal(res.headers.get('access-control-allow-origin'), '*', `${route.path} CORS`);
-    assert.equal(res.headers.get('x-t2-design-version'), SPEC_VERSION, `${route.path} version`);
+    assert.equal(res.headers.get('X-T2-Design-Version'), SPEC_VERSION, `${route.path} version`);
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff', `${route.path} nosniff`);
     if (route.expectSha) {
-      assert.equal(res.headers.get('x-t2-design-sha256'), SPEC_SHA256, `${route.path} sha256`);
+      assert.equal(res.headers.get('X-T2-Design-SHA256'), SPEC_SHA256, `${route.path} sha256`);
     }
 
     const body = await res.text();
@@ -190,7 +190,7 @@ test('GET /.well-known/* skill discovery routes serve valid artifacts with heade
   }
 });
 
-test('GET /.well-known/agent-skills/t2-design.zip forwards archive with CORS and version headers', async () => {
+test('GET /.well-known/agent-skills/t2design.zip forwards archive with CORS and version headers', async () => {
   const zipAssets: AssetsFetcher = {
     async fetch(): Promise<Response> {
       return new Response(new Uint8Array([0x50, 0x4b, 0x03, 0x04]), {
@@ -200,17 +200,17 @@ test('GET /.well-known/agent-skills/t2-design.zip forwards archive with CORS and
     },
   };
   const res = await handleRequest(
-    new Request('https://t2.design/.well-known/agent-skills/t2-design.zip'),
+    new Request('https://t2.design/.well-known/agent-skills/t2design.zip'),
     zipAssets
   );
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('content-type'), 'application/zip');
   assert.equal(res.headers.get('access-control-allow-origin'), '*');
-  assert.equal(res.headers.get('x-t2-design-version'), SPEC_VERSION);
+  assert.equal(res.headers.get('X-T2-Design-Version'), SPEC_VERSION);
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
 
   const postRes = await handleRequest(
-    new Request('https://t2.design/.well-known/agent-skills/t2-design.zip', { method: 'POST' }),
+    new Request('https://t2.design/.well-known/agent-skills/t2design.zip', { method: 'POST' }),
     zipAssets
   );
   assert.equal(postRes.status, 405);

@@ -5,13 +5,13 @@ import { runUpdate } from './commands/update.mjs';
 import { SPEC_VERSION } from './embedded.mjs';
 import { parseArgs } from './lib/args.mjs';
 
-const HELP_TEXT = `t2-design v${SPEC_VERSION} — T2 Design Standard CLI
+const HELP_TEXT = `t2design v${SPEC_VERSION} — T2 Design Standard CLI
 
 Usage:
-  t2-design init [options]              Install UI-scoped agent skills, plugins, rules & local spec snapshot
-  t2-design update [options]            Sync local spec, skills & plugins with https://t2.design
-  t2-design audit [paths...] [options]  Static craft audit mapped to T2 rule IDs (R3, S1, T4, C1, C4, P3, P4)
-  t2-design snap <url> [options]        Capture Desktop/Tablet/Mobile screenshots & DOM telemetry (V1-V4)
+  t2design init [options]              Install UI-scoped agent skills, plugins, rules & local spec snapshot
+  t2design update [options]            Sync local spec, skills & plugins with https://t2.design
+  t2design audit [paths...] [options]  Static craft audit mapped to T2 rule IDs (R3, S1, T4, C1, C4, P3, P4)
+  t2design snap <url> [options]        Capture Desktop/Tablet/Mobile screenshots & DOM telemetry (V1-V4)
 
 Quick Skill Install (30+ coding agents via .well-known):
   npx skills add https://t2.design
@@ -19,7 +19,7 @@ Quick Skill Install (30+ coding agents via .well-known):
 Options:
   init:
     --tool <auto|all|cursor|claude|antigravity|agents|windsurf>
-    --plugin                            Install full Antigravity plugin bundle (.agents/plugins/t2-design/)
+    --plugin                            Install full Antigravity plugin bundle (.agents/plugins/t2design/)
     --dir <path>                        Target project directory (default: cwd)
     --json                              Output machine-readable JSON
 
@@ -52,7 +52,7 @@ export async function runCli(argv, io = console) {
   const [command, ...rest] = positionals;
 
   if (flags.v || flags.version) {
-    io.log(`t2-design v${SPEC_VERSION}`);
+    io.log(`t2design v${SPEC_VERSION}`);
     return 0;
   }
 
@@ -71,7 +71,7 @@ export async function runCli(argv, io = console) {
     case 'snap':
       return runSnap(rest, flags, io);
     default:
-      io.error(`Unknown command: "${command}". Run \`t2-design --help\` for usage.`);
+      io.error(`Unknown command: "${command}". Run \`t2design --help\` for usage.`);
       return 2;
   }
 }
