@@ -497,8 +497,9 @@ input {
   color: var(--accent);
 }
 
-/* Concentric segmented control: 8px outer - 2px pad = 6px inner (R2) */
+/* Concentric segmented control: 8px outer - 2px pad = 6px inner (R2) + GPU clip-path slider (M1-M2) */
 .segmented-control {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding: 2px;
@@ -507,7 +508,19 @@ input {
   border: 1px solid var(--line-hairline);
 }
 
+.seg-slider {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--bg-surface);
+  z-index: 0;
+  transition: clip-path 200ms var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+  will-change: clip-path;
+}
+
 .seg-btn {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -524,11 +537,16 @@ input {
   white-space: nowrap;
   transition:
     background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .seg-btn:hover {
   color: var(--ink-primary);
+}
+
+.seg-btn:active {
+  transform: scale(0.97);
 }
 
 .seg-btn[aria-pressed='true'],
@@ -536,6 +554,12 @@ input {
   background-color: var(--bg-surface);
   color: var(--ink-primary);
   box-shadow: 0 1px 2px rgba(17, 19, 23, 0.06);
+}
+
+.segmented-control.has-slider .seg-btn[aria-pressed='true'],
+.segmented-control.has-slider .seg-btn.is-active {
+  background-color: transparent;
+  box-shadow: none;
 }
 
 .status-badge {
@@ -2561,6 +2585,389 @@ input {
   }
 }
 
+/* ==========================================================================
+   T2 Signature Micro-Motion System (M1-M3: GPU transform/opacity/clip-path only)
+   ========================================================================== */
+
+/* 1. Architectural Scroll Progress Hairline (GPU scaleX) */
+.scroll-progress-track {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  background-color: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+  will-change: transform;
+}
+
+:root[dir='rtl'] .scroll-progress-bar {
+  transform-origin: right center;
+}
+
+.scroll-progress-bar.is-active {
+  opacity: 0.85;
+}
+
+/* 2. Globe Icon & Popover Micro-Motion */
+.globe-icon {
+  transition: transform 200ms var(--ease-out);
+}
+
+.lang-btn[aria-expanded='true'] .globe-icon {
+  transform: rotate(24deg);
+}
+
+.lang-menu {
+  transform-origin: top right;
+}
+
+:root[dir='rtl'] .lang-menu {
+  transform-origin: top left;
+}
+
+/* 3. Tactile Copy Feedback Morph (X4 + M1) */
+.btn.is-copied {
+  background-color: var(--ok);
+  border-color: var(--ok);
+  color: #ffffff;
+  animation: t2-copy-pop 220ms var(--ease-out);
+}
+
+@keyframes t2-copy-pop {
+  0% {
+    transform: scale(0.96);
+  }
+  55% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 4. Choreographed Hero Entrance (fast, one-shot GPU rise) */
+.hero-anim {
+  animation: t2-hero-rise 280ms var(--ease-out) both;
+  animation-delay: calc(var(--hero-i, 0) * 45ms);
+}
+
+.hero-art-anim {
+  animation: t2-art-settle 340ms var(--ease-out) 90ms both;
+}
+
+@keyframes t2-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes t2-art-settle {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 5. Progressive-Enhancement Scroll Reveal */
+.has-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+  transition-delay: calc(var(--reveal-i, 0) * 45ms);
+}
+
+.has-motion [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 6. Interactive Card Elevation & Directional Arrow Nudges */
+.value-card,
+.step-panel {
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.value-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.pillar-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.art-action-btn svg,
+#browse-all-rules-btn svg {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.art-action-btn:hover svg,
+#browse-all-rules-btn:hover svg {
+  transform: translateX(3px);
+}
+
+:root[dir='rtl'] .art-action-btn:hover svg,
+:root[dir='rtl'] #browse-all-rules-btn:hover svg {
+  transform: scaleX(-1) translateX(3px);
+}
+
+.route-chip:hover {
+  transform: translateY(-1px);
+}
+
+/* 7. Live Craft Lab Stage Cross-Fade & Badge Pop */
+.stage-enter {
+  animation: t2-stage-in 200ms var(--ease-out);
+}
+
+@keyframes t2-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.badge-pop {
+  animation: t2-badge-pop 200ms var(--ease-out);
+}
+
+@keyframes t2-badge-pop {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 8. FAQ Accordion & Modal Dialog Entrances */
+.faq-item[open] .faq-answer {
+  animation: t2-faq-in 180ms var(--ease-out);
+}
+
+@keyframes t2-faq-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.spec-dialog[open] {
+  animation: t2-dialog-in 180ms var(--ease-out);
+}
+
+.spec-dialog[open]::backdrop {
+  animation: t2-backdrop-in 180ms var(--ease-out);
+}
+
+@keyframes t2-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes t2-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 9. Living Interactive 9-Pillar Craft Schematics (Hover / Focus Triggered) */
+/* Pillar 1: Concentric Radius nesting breath */
+.svg-ring-outer,
+.svg-ring-mid,
+.svg-ring-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 240ms var(--ease-out);
+}
+
+.pillar-radius:hover .svg-ring-outer,
+.pillar-radius:focus-visible .svg-ring-outer {
+  transform: scale(1.018);
+}
+
+.pillar-radius:hover .svg-ring-mid,
+.pillar-radius:focus-visible .svg-ring-mid {
+  transform: scale(0.992);
+}
+
+.pillar-radius:hover .svg-ring-inner,
+.pillar-radius:focus-visible .svg-ring-inner {
+  transform: scale(0.965);
+}
+
+/* Pillar 2: 4px Rhythm bar wave */
+.svg-rhythm-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  transition: transform 220ms var(--ease-out);
+  transition-delay: calc(var(--bar-i, 0) * 28ms);
+}
+
+.pillar-spacing:hover .svg-rhythm-bar,
+.pillar-spacing:focus-visible .svg-rhythm-bar {
+  transform: scaleY(1.09);
+}
+
+/* Pillar 3 & 4: Typography & Quiet Surface lift */
+.typo-glyph,
+.surface-plane-card {
+  transition: transform 200ms var(--ease-out);
+}
+
+.pillar-typo:hover .typo-glyph,
+.pillar-typo:focus-visible .typo-glyph {
+  transform: translateY(-2px);
+}
+
+.pillar-color:hover .surface-plane-card,
+.pillar-color:focus-visible .surface-plane-card {
+  transform: translateY(-2px);
+}
+
+/* Pillar 5: Axes & Grid snap */
+.svg-axis-bar {
+  transition: transform 220ms var(--ease-out);
+  transition-delay: calc(var(--bar-i, 0) * 30ms);
+}
+
+.pillar-layout:hover .svg-axis-bar,
+.pillar-layout:focus-visible .svg-axis-bar {
+  transform: translateX(4px);
+}
+
+/* Pillar 6: Micro-Motion live ease-out curve draw + badge lift */
+.svg-curve-track {
+  opacity: 0.28;
+}
+
+.svg-curve-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+
+.pillar-motion:hover .svg-curve-draw,
+.pillar-motion:focus-visible .svg-curve-draw {
+  animation: t2-curve-draw 420ms var(--ease-out);
+}
+
+@keyframes t2-curve-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-motion-badge {
+  transition: transform 200ms var(--ease-out);
+}
+
+.pillar-motion:hover .svg-motion-badge,
+.pillar-motion:focus-visible .svg-motion-badge {
+  transform: translateY(-3px);
+}
+
+/* Pillar 7: UX & States sequential state ripple */
+.ux-state-pill {
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+  transition-delay: calc(var(--pill-i, 0) * 40ms);
+}
+
+.pillar-ux:hover .ux-state-pill,
+.pillar-ux:focus-visible .ux-state-pill {
+  transform: translateY(-3px);
+}
+
+/* Pillar 8: Brand formula convergence */
+.formula-block {
+  transition: transform 200ms var(--ease-out);
+}
+
+.pillar-identity:hover .formula-block-accent,
+.pillar-identity:focus-visible .formula-block-accent {
+  transform: translateY(-2px);
+}
+
+.pillar-identity:hover .formula-block-solid,
+.pillar-identity:focus-visible .formula-block-solid {
+  transform: translateY(-3px);
+}
+
+/* Pillar 9 & Step 3: Gate pipeline forward pulse */
+.gate-node,
+.gate-arrow {
+  transition: transform 200ms var(--ease-out);
+}
+
+.pillar-verify:hover .gate-node-accent,
+.pillar-verify:focus-visible .gate-node-accent,
+.step-pipeline:hover .gate-node-accent {
+  transform: translateY(-2px);
+}
+
+.pillar-verify:hover .gate-arrow,
+.pillar-verify:focus-visible .gate-arrow,
+.step-pipeline:hover .gate-arrow {
+  transform: translateX(3px);
+}
+
+:root[dir='rtl'] .pillar-verify:hover .gate-arrow,
+:root[dir='rtl'] .pillar-verify:focus-visible .gate-arrow,
+:root[dir='rtl'] .step-pipeline:hover .gate-arrow {
+  transform: scaleX(-1) translateX(3px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -2571,5 +2978,11 @@ input {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+  .has-motion [data-reveal],
+  .hero-anim,
+  .hero-art-anim {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

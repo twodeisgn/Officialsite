@@ -139,7 +139,7 @@
               aria-controls="lang-menu"
               aria-label="Select language"
             >
-              <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <svg class="icon-16 globe-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <circle cx="8" cy="8" r="5.75" stroke="currentColor" stroke-width="1.5" />
                 <path
                   d="M2.5 8h11M8 2.25c1.65 1.65 2.5 3.55 2.5 5.75S9.65 12.1 8 13.75C6.35 12.1 5.5 10.2 5.5 8S6.35 3.9 8 2.25Z"
@@ -166,6 +166,9 @@
           <a href="/design.md">design.md</a>
         </div>
       </nav>
+      <div class="scroll-progress-track" aria-hidden="true">
+        <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+      </div>
     </header>
 
     <main id="main-content">
@@ -173,21 +176,21 @@
       <section class="hero" id="top">
         <div class="container hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow">
+            <p class="eyebrow hero-anim" style="--hero-i: 0">
               <span class="eyebrow-dot" aria-hidden="true"></span>
               <span data-i18n="hero.eyebrow">UI Craft Skill &amp; QA Gate for Coding Agents</span>
             </p>
-            <h1 class="hero-title">
+            <h1 class="hero-title hero-anim" style="--hero-i: 1">
               <span data-i18n="hero.titleLine1">Make agent-built UI feel</span><br />
               <span data-i18n="hero.titleLine2">like a real product.</span>
             </h1>
-            <p class="hero-lead" data-i18n="hero.lead">
+            <p class="hero-lead hero-anim" style="--hero-i: 2" data-i18n="hero.lead">
               Stop fighting purple gradients, cramped spacing, and stiff buttons. T2 gives your coding agent tuned
               typography, subtle micro-motion, complete UX states, and real 3-viewport browser checks — without
               touching your brand colors.
             </p>
 
-            <ul class="hero-proof-list" aria-label="Core benefits">
+            <ul class="hero-proof-list hero-anim" style="--hero-i: 3" aria-label="Core benefits">
               <li>
                 <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
@@ -208,7 +211,7 @@
               </li>
             </ul>
 
-            <div class="quick-connect" aria-label="Quick integration command">
+            <div class="quick-connect hero-anim" style="--hero-i: 4" aria-label="Quick integration command">
               <div class="quick-modes" role="tablist" aria-label="Integration format">
                 <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-quick-mode="plugin" data-i18n="hero.modePlugin">
                   npx Plugin (Recommended)
@@ -239,7 +242,7 @@
               </p>
             </div>
 
-            <dl class="hero-figures" aria-label="Specification metrics">
+            <dl class="hero-figures hero-anim" style="--hero-i: 5" aria-label="Specification metrics">
               <div class="figure-item">
                 <dd class="tabular-num" id="stat-craft-count">32</dd>
                 <dt data-i18n="hero.statRules">Craft &amp; UX Rules</dt>
@@ -259,7 +262,7 @@
             </dl>
           </div>
 
-          <figure class="hero-art-tray">
+          <figure class="hero-art-tray hero-art-anim">
             <div class="hero-art-frame">
               <img
                 class="art-img art-light"
@@ -312,7 +315,7 @@
             <!-- Rendered by src/main.ts -->
           </div>
 
-          <div class="brand-preserve-banner">
+          <div class="brand-preserve-banner" data-reveal>
             <div class="brand-preserve-left">
               <span class="preserve-kicker" data-i18n="value.formulaLead">Non-destructive by design</span>
               <p class="preserve-note" data-i18n="value.formulaNote">
@@ -348,7 +351,7 @@
 
           <div class="steps-stack">
             <!-- Step 1: Zero-Intrusion Plugin Embed (No 6-tool CLI matrix) -->
-            <article class="step-panel">
+            <article class="step-panel" data-reveal style="--reveal-i: 0">
               <div class="step-meta-col">
                 <span class="step-num tabular-num">01</span>
                 <div>
@@ -405,7 +408,7 @@
             </article>
 
             <!-- Step 2: Copy-Ready Prompts (Upgrade Existing vs Build New) -->
-            <article class="step-panel">
+            <article class="step-panel" data-reveal style="--reveal-i: 1">
               <div class="step-meta-col">
                 <span class="step-num tabular-num">02</span>
                 <div>
@@ -440,7 +443,7 @@
             </article>
 
             <!-- Step 3: Self-Verification Loop & Delivery Report Preview -->
-            <article class="step-panel">
+            <article class="step-panel" data-reveal style="--reveal-i: 2">
               <div class="step-meta-col">
                 <span class="step-num tabular-num">03</span>
                 <div>
@@ -599,12 +602,12 @@
 
           <div class="grammar-bento">
             <!-- Row 1: Radius (7) + Spacing (5) -->
-            <article class="pillar-card pillar-span-7" data-open-category="radius" tabindex="0">
+            <article class="pillar-card pillar-span-7 pillar-radius" data-open-category="radius" data-reveal style="--reveal-i: 0" tabindex="0">
               <div class="pillar-visual">
                 <svg class="schematic-svg" viewBox="0 0 360 176" fill="none" aria-hidden="true">
-                  <rect x="24" y="18" width="312" height="140" rx="24" class="svg-surface" />
-                  <rect x="40" y="34" width="280" height="108" rx="16" class="svg-tray" />
-                  <rect x="56" y="50" width="248" height="76" rx="8" class="svg-surface-strong" />
+                  <rect x="24" y="18" width="312" height="140" rx="24" class="svg-surface svg-ring-outer" />
+                  <rect x="40" y="34" width="280" height="108" rx="16" class="svg-tray svg-ring-mid" />
+                  <rect x="56" y="50" width="248" height="76" rx="8" class="svg-surface-strong svg-ring-inner" />
                   <path d="M24 42V18h24" class="svg-accent-stroke" stroke-width="1.75" />
                   <circle cx="48" cy="42" r="2.5" class="svg-accent-fill" />
                   <line x1="48" y1="42" x2="29" y2="23" class="svg-accent-stroke" stroke-dasharray="3 3" />
@@ -627,18 +630,18 @@
               </div>
             </article>
 
-            <article class="pillar-card pillar-span-5" data-open-category="spacing" tabindex="0">
+            <article class="pillar-card pillar-span-5 pillar-spacing" data-open-category="spacing" data-reveal style="--reveal-i: 1" tabindex="0">
               <div class="pillar-visual">
                 <svg class="schematic-svg" viewBox="0 0 260 176" fill="none" aria-hidden="true">
                   <g class="svg-grid-lines">
                     <line x1="28" y1="140" x2="232" y2="140" />
                   </g>
-                  <rect x="34" y="128" width="20" height="12" rx="3" class="svg-bar" />
-                  <rect x="64" y="116" width="20" height="24" rx="3" class="svg-bar" />
-                  <rect x="94" y="100" width="20" height="40" rx="3" class="svg-bar" />
-                  <rect x="124" y="80" width="20" height="60" rx="3" class="svg-bar-mid" />
-                  <rect x="154" y="54" width="20" height="86" rx="3" class="svg-bar-mid" />
-                  <rect x="184" y="26" width="24" height="114" rx="4" class="svg-accent-fill" />
+                  <rect x="34" y="128" width="20" height="12" rx="3" class="svg-bar svg-rhythm-bar" style="--bar-i: 0" />
+                  <rect x="64" y="116" width="20" height="24" rx="3" class="svg-bar svg-rhythm-bar" style="--bar-i: 1" />
+                  <rect x="94" y="100" width="20" height="40" rx="3" class="svg-bar svg-rhythm-bar" style="--bar-i: 2" />
+                  <rect x="124" y="80" width="20" height="60" rx="3" class="svg-bar-mid svg-rhythm-bar" style="--bar-i: 3" />
+                  <rect x="154" y="54" width="20" height="86" rx="3" class="svg-bar-mid svg-rhythm-bar" style="--bar-i: 4" />
+                  <rect x="184" y="26" width="24" height="114" rx="4" class="svg-accent-fill svg-rhythm-bar" style="--bar-i: 5" />
                   <text x="44" y="156" text-anchor="middle" class="svg-mono-micro">4</text>
                   <text x="74" y="156" text-anchor="middle" class="svg-mono-micro">8</text>
                   <text x="104" y="156" text-anchor="middle" class="svg-mono-micro">12</text>
@@ -662,7 +665,7 @@
             </article>
 
             <!-- Row 2: Typography (4) + Color (4) + Layout (4) -->
-            <article class="pillar-card pillar-span-4" data-open-category="typography" tabindex="0">
+            <article class="pillar-card pillar-span-4 pillar-typo" data-open-category="typography" data-reveal style="--reveal-i: 0" tabindex="0">
               <div class="pillar-visual">
                 <div class="typo-specimen" aria-hidden="true" dir="ltr">
                   <div class="typo-glyph">Aa</div>
@@ -692,7 +695,7 @@
               </div>
             </article>
 
-            <article class="pillar-card pillar-span-4" data-open-category="color" tabindex="0">
+            <article class="pillar-card pillar-span-4 pillar-color" data-open-category="color" data-reveal style="--reveal-i: 1" tabindex="0">
               <div class="pillar-visual">
                 <div class="surface-specimen" aria-hidden="true">
                   <div class="surface-plane-tray">
@@ -726,14 +729,14 @@
               </div>
             </article>
 
-            <article class="pillar-card pillar-span-4" data-open-category="layout" tabindex="0">
+            <article class="pillar-card pillar-span-4 pillar-layout" data-open-category="layout" data-reveal style="--reveal-i: 2" tabindex="0">
               <div class="pillar-visual">
                 <svg class="schematic-svg" viewBox="0 0 220 140" fill="none" aria-hidden="true">
                   <line x1="24" y1="22" x2="24" y2="118" class="svg-accent-stroke" stroke-dasharray="3 3" />
-                  <rect x="24" y="26" width="112" height="18" rx="4" class="svg-bar-mid" />
-                  <rect x="24" y="54" width="168" height="24" rx="6" class="svg-surface" />
-                  <rect x="40" y="88" width="152" height="12" rx="4" class="svg-bar" />
-                  <rect x="56" y="106" width="116" height="10" rx="3" class="svg-bar" />
+                  <rect x="24" y="26" width="112" height="18" rx="4" class="svg-bar-mid svg-axis-bar" style="--bar-i: 0" />
+                  <rect x="24" y="54" width="168" height="24" rx="6" class="svg-surface svg-axis-bar" style="--bar-i: 1" />
+                  <rect x="40" y="88" width="152" height="12" rx="4" class="svg-bar svg-axis-bar" style="--bar-i: 2" />
+                  <rect x="56" y="106" width="116" height="10" rx="3" class="svg-bar svg-axis-bar" style="--bar-i: 3" />
                   <line x1="40" y1="88" x2="40" y2="116" class="svg-hairline" />
                 </svg>
               </div>
@@ -751,16 +754,19 @@
             </article>
 
             <!-- Row 3: NEW Micro-Motion (6) + NEW UX & States (6) -->
-            <article class="pillar-card pillar-span-6" data-open-category="motion" tabindex="0">
+            <article class="pillar-card pillar-span-6 pillar-motion" data-open-category="motion" data-reveal style="--reveal-i: 0" tabindex="0">
               <div class="pillar-visual">
                 <svg class="schematic-svg" viewBox="0 0 320 144" fill="none" aria-hidden="true">
                   <line x1="36" y1="116" x2="284" y2="116" class="svg-hairline" />
                   <line x1="36" y1="28" x2="36" y2="116" class="svg-hairline" />
-                  <path d="M36 116 C 72 34, 152 30, 284 28" class="svg-accent-stroke" stroke-width="2.2" fill="none" />
+                  <path d="M36 116 C 72 34, 152 30, 284 28" class="svg-accent-stroke svg-curve-track" stroke-width="2.2" fill="none" />
+                  <path d="M36 116 C 72 34, 152 30, 284 28" pathLength="100" class="svg-accent-stroke svg-curve-draw" stroke-width="2.6" fill="none" />
                   <circle cx="36" cy="116" r="4" class="svg-accent-fill" />
-                  <circle cx="284" cy="28" r="4" class="svg-accent-fill" />
-                  <rect x="156" y="64" width="120" height="32" rx="8" class="svg-accent-soft" />
-                  <text x="216" y="84" text-anchor="middle" class="svg-mono-accent">160ms · GPU</text>
+                  <circle cx="284" cy="28" r="4" class="svg-accent-fill svg-curve-end" />
+                  <g class="svg-motion-badge">
+                    <rect x="156" y="64" width="120" height="32" rx="8" class="svg-accent-soft" />
+                    <text x="216" y="84" text-anchor="middle" class="svg-mono-accent">160ms · GPU</text>
+                  </g>
                   <text x="46" y="42" class="svg-mono-micro">ease-out</text>
                 </svg>
               </div>
@@ -777,13 +783,13 @@
               </div>
             </article>
 
-            <article class="pillar-card pillar-span-6" data-open-category="ux" tabindex="0">
+            <article class="pillar-card pillar-span-6 pillar-ux" data-open-category="ux" data-reveal style="--reveal-i: 1" tabindex="0">
               <div class="pillar-visual">
                 <div class="ux-states-specimen" aria-hidden="true" dir="ltr">
-                  <span class="ux-state-pill">Idle</span>
-                  <span class="ux-state-pill ux-state-focus">:focus</span>
-                  <span class="ux-state-pill ux-state-loading">Loading</span>
-                  <span class="ux-state-pill ux-state-ok">Saved</span>
+                  <span class="ux-state-pill" style="--pill-i: 0">Idle</span>
+                  <span class="ux-state-pill ux-state-focus" style="--pill-i: 1">:focus</span>
+                  <span class="ux-state-pill ux-state-loading" style="--pill-i: 2">Loading</span>
+                  <span class="ux-state-pill ux-state-ok" style="--pill-i: 3">Saved</span>
                 </div>
               </div>
               <div class="pillar-foot">
@@ -801,7 +807,7 @@
             </article>
 
             <!-- Row 4: Product Identity (5) + Hard Browser Gate (7) -->
-            <article class="pillar-card pillar-span-5" data-open-category="identity" tabindex="0">
+            <article class="pillar-card pillar-span-5 pillar-identity" data-open-category="identity" data-reveal style="--reveal-i: 0" tabindex="0">
               <div class="pillar-visual">
                 <div class="formula-specimen" aria-hidden="true">
                   <span class="formula-block">Brand</span>
@@ -827,7 +833,7 @@
               </div>
             </article>
 
-            <article class="pillar-card pillar-span-7" data-open-category="verification" tabindex="0">
+            <article class="pillar-card pillar-span-7 pillar-verify" data-open-category="verification" data-reveal style="--reveal-i: 1" tabindex="0">
               <div class="pillar-visual">
                 <div class="gate-flow" aria-hidden="true">
                   <div class="gate-node">
@@ -883,7 +889,7 @@
             </span>
           </div>
 
-          <figure class="viewport-studio-tray">
+          <figure class="viewport-studio-tray" data-reveal>
             <div class="viewport-studio-frame">
               <img
                 class="art-img art-light"
