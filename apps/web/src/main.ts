@@ -104,12 +104,124 @@ async function copyText(text: string, button: HTMLButtonElement): Promise<void> 
   try {
     await navigator.clipboard.writeText(text);
     labelEl.textContent = currentDict.hero.copied;
+    button.classList.remove('is-copied');
+    void button.offsetWidth;
+    button.classList.add('is-copied');
   } catch {
     labelEl.textContent = currentDict.hero.copyFallback;
   }
   window.setTimeout(() => {
     labelEl.textContent = original;
+    button.classList.remove('is-copied');
   }, 1600);
+}
+
+const syncSliderCallbacks: Array<() => void> = [];
+
+function syncSegmentedSlider(container: HTMLElement): void {
+  const active = container.querySelector<HTMLElement>(
+    '.seg-btn[aria-pressed="true"], .seg-btn.is-active'
+  );
+  if (!active) return;
+
+  let slider = container.querySelector<HTMLElement>(':scope > .seg-slider');
+  if (!slider) {
+    slider = document.createElement('span');
+    slider.className = 'seg-slider';
+    slider.setAttribute('aria-hidden', 'true');
+    container.insertBefore(slider, container.firstChild);
+  }
+
+  const cRect = container.getBoundingClientRect();
+  const aRect = active.getBoundingClientRect();
+  if (cRect.width <= 0 || aRect.width <= 0) return;
+
+  const left = Math.max(2, aRect.left - cRect.left);
+  const right = Math.max(2, cRect.right - aRect.right);
+  const top = Math.max(2, aRect.top - cRect.top);
+  const bottom = Math.max(2, cRect.bottom - aRect.bottom);
+  slider.style.clipPath = `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px round 6px)`;
+  container.classList.add('has-slider');
+}
+
+function syncAllSegmentedSliders(): void {
+  document.querySelectorAll<HTMLElement>('.segmented-control').forEach((ctrl) => {
+    syncSegmentedSlider(ctrl);
+  });
+  for (const fn of syncSliderCallbacks) fn();
+}
+
+function initScrollProgressBar(): void {
+  const bar = document.getElementById('scroll-progress-bar');
+  if (!bar) return;
+
+  let ticking = false;
+  const update = (): void => {
+    ticking = false;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    bar.classList.toggle('is-active', ratio > 0.005);
+  };
+
+  const onScroll = (): void => {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  update();
+}
+
+let revealObserver: IntersectionObserver | null = null;
+
+function observeRevealNodes(root: Document | HTMLElement = document): void {
+  const nodes = root.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-revealed)');
+  if (nodes.length === 0) return;
+
+  if (!revealObserver) {
+    nodes.forEach((n) => n.classList.add('is-revealed'));
+    return;
+  }
+
+  nodes.forEach((node) => {
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.96) {
+      node.classList.add('is-revealed');
+    } else {
+      revealObserver?.observe(node);
+    }
+  });
+}
+
+function initScrollReveals(): void {
+  const prefersReduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+    document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((n) => {
+      n.classList.add('is-revealed');
+    });
+    return;
+  }
+
+  document.documentElement.classList.add('has-motion');
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          revealObserver?.unobserve(entry.target);
+        }
+      }
+    },
+    { rootMargin: '0px 0px -4% 0px', threshold: 0.04 }
+  );
+
+  observeRevealNodes(document);
 }
 
 function applyStaticTranslations(dict: TranslationDict): void {
@@ -169,6 +281,7 @@ function initThemeSwitcher(): void {
         // Ignore storage restrictions
       }
       sync(next);
+      window.requestAnimationFrame(syncAllSegmentedSliders);
     });
   });
 }
@@ -188,6 +301,7 @@ function setLocale(next: Locale): void {
   for (const fn of rerenderCallbacks) {
     fn();
   }
+  window.requestAnimationFrame(syncAllSegmentedSliders);
 }
 
 function initLanguageSwitcher(): void {
@@ -320,11 +434,15 @@ function initValueCards(
     'V1–V4': 'verification',
   };
 
+  let hasRenderedOnce = false;
+
   const render = (): void => {
+    const keepVisible = hasRenderedOnce;
+    hasRenderedOnce = true;
     host.innerHTML = currentDict.value.cards
       .map(
-        (card) => `
-      <article class="value-card">
+        (card, idx) => `
+      <article class="value-card${keepVisible ? ' is-revealed' : ''}" data-reveal style="--reveal-i: ${idx}">
         <div class="value-card-top">
           <span class="value-tag">${escapeHtml(card.tag)}</span>
           <div class="chip-row" dir="ltr">
@@ -361,6 +479,8 @@ function initValueCards(
         openRuleInspector({ tab: 'rules', category: cat });
       });
     });
+
+    observeRevealNodes(host);
   };
 
   rerenderCallbacks.push(render);
@@ -619,7 +739,7 @@ function initSpecimens(
                   <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1.5"/></svg>
                   <span>${escapeHtml(p.rowWeb)}</span>
                 </div>
-                <span class="status-badge ${afterDeployStatus === 'done' ? 'status-ok' : 'status-warn'}">
+                <span class="status-badge ${afterDeployStatus === 'done' ? 'status-ok badge-pop' : 'status-warn'}">
                   <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     ${
                       afterDeployStatus === 'done'
@@ -948,12 +1068,13 @@ function initSpecimens(
     };
   };
 
-  const render = (): void => {
+  const render = (animateStage = false): void => {
     const def = buildSpecimenMarkup();
     stage.dataset.view = activeView;
     stage.dataset.grid = showGrid ? 'on' : 'off';
+    const enterClass = animateStage ? ' stage-enter' : '';
     stage.innerHTML = `
-      <article class="specimen-pane specimen-pane-before">
+      <article class="specimen-pane specimen-pane-before${enterClass}">
         <div class="specimen-pane-head">
           <strong>${escapeHtml(currentDict.lab.beforeHeading)}</strong>
           <span class="status-badge status-fail">
@@ -974,7 +1095,7 @@ function initSpecimens(
         </div>
       </article>
 
-      <article class="specimen-pane specimen-pane-after">
+      <article class="specimen-pane specimen-pane-after${enterClass}">
         <div class="specimen-pane-head">
           <strong>${escapeHtml(currentDict.lab.afterHeading)}</strong>
           <span class="status-badge status-ok">
@@ -1089,6 +1210,7 @@ function initSpecimens(
         render();
       }, 480);
     });
+    window.requestAnimationFrame(syncAllSegmentedSliders);
   };
 
   tabs.forEach((tab) => {
@@ -1099,7 +1221,7 @@ function initSpecimens(
         t.classList.toggle('is-active', active);
         t.setAttribute('aria-selected', String(active));
       });
-      render();
+      render(true);
     });
   });
 
@@ -1112,6 +1234,7 @@ function initSpecimens(
         b.setAttribute('aria-pressed', String(active));
       });
       stage.dataset.view = activeView;
+      window.requestAnimationFrame(syncAllSegmentedSliders);
     });
   });
 
@@ -1121,8 +1244,10 @@ function initSpecimens(
     stage.dataset.grid = showGrid ? 'on' : 'off';
   });
 
-  rerenderCallbacks.push(render);
-  render();
+  rerenderCallbacks.push(() => {
+    render(false);
+  });
+  render(false);
 }
 
 function initFaq(): void {
@@ -1293,6 +1418,7 @@ function initInspectorDialog(): (opts: {
     if (dialog && !dialog.open) {
       dialog.showModal();
     }
+    window.requestAnimationFrame(syncAllSegmentedSliders);
     if (highlightedRuleId) {
       const targetRow = bodyHost?.querySelector<HTMLElement>(
         `[data-rule-row="${highlightedRuleId}"]`
@@ -1305,6 +1431,7 @@ function initInspectorDialog(): (opts: {
     btn.addEventListener('click', () => {
       activeTab = (btn.dataset.dialogTab as DialogTab | undefined) ?? 'rules';
       syncDialogTabs();
+      window.requestAnimationFrame(syncAllSegmentedSliders);
     });
   });
 
@@ -1383,9 +1510,20 @@ if (initialCodeEl) initialCodeEl.textContent = initialOpt.short;
 applyStaticTranslations(currentDict);
 
 initLanguageSwitcher();
+initScrollReveals();
 initQuickConnect();
 const openInspector = initInspectorDialog();
 initValueCards(openInspector);
 initQuickstart();
 initSpecimens(openInspector);
 initFaq();
+initScrollProgressBar();
+window.requestAnimationFrame(syncAllSegmentedSliders);
+window.addEventListener('resize', () => {
+  window.requestAnimationFrame(syncAllSegmentedSliders);
+});
+if (document.fonts && document.fonts.ready) {
+  void document.fonts.ready.then(() => {
+    window.requestAnimationFrame(syncAllSegmentedSliders);
+  });
+}
