@@ -271,6 +271,9 @@ export const JA: TranslationDict = {
       verification: '実機検証',
     },
   },
+  footer: {
+    spec: '設計仕様',
+  },
   rulesCopy: {
     R1: { title: 'コンポーネントサイズに応じた角丸階層', summary: '一律の角丸ではなく明確なスケールを使用（タグ4–6px、ボタン/入力8–10px、カード12–16px、モーダル16–24px）。' },
     R2: { title: '入れ子コンテナの同心円角丸', summary: 'R_inner = max(0, R_outer - padding) で内側角丸を算出。角丸枠の中に直角や不自然な内枠を置かない。' },

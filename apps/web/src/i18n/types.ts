@@ -236,5 +236,8 @@ export interface TranslationDict {
     readonly enforceVisual: string;
     readonly categories: Record<RuleCategoryId, string>;
   };
+  readonly footer: {
+    readonly spec: string;
+  };
   readonly rulesCopy?: Partial<Record<string, RuleCopy>>;
 }

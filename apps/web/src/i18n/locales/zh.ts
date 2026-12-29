@@ -271,6 +271,9 @@ export const ZH: TranslationDict = {
       verification: '实机自检',
     },
   },
+  footer: {
+    spec: '设计规范',
+  },
   rulesCopy: {
     R1: { title: '按组件尺寸建立圆角阶梯', summary: '使用清晰的圆角阶梯而非全站单一值（微标签 4–6px、按钮/输入框 8–10px、卡片 12–16px、弹窗 16–24px）。' },
     R2: { title: '嵌套容器同心圆角', summary: '按公式 R_inner = max(0, R_outer - padding) 计算内层圆角，避免圆角容器内塞入直角或不协调内框。' },

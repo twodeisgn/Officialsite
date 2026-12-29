@@ -2453,8 +2453,7 @@ input {
   align-items: center;
   gap: var(--sp-5);
   flex-wrap: wrap;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-secondary);
 }
 
