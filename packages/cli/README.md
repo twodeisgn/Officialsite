@@ -1,8 +1,8 @@
 # t2design
 
-Zero-dependency CLI for the [T2 Design Standard](https://t2.design) — universal UI craft rules (`R1`–`P4`) and mandatory multi-viewport browser verification (`V1`–`V4`) for coding agents.
+Zero-dependency CLI for the [T2 Design Standard](https://t2.design) — universal UI craft, micro-motion & UX rules (`R1`–`X4`) and mandatory multi-viewport browser verification (`V1`–`V4`) for coding agents.
 
-Pair `t2.design` with any repository's own brand tokens (`DESIGN.md`, palette, typography) to enforce radius concentricity, strict spacing, restraint, accessibility, and real screenshot verification without overriding brand identity.
+Pair `t2.design` with any repository's own brand tokens (`DESIGN.md`, palette, typography) to remove agent-slop styling and enforce radius concentricity, strict spacing, tuned typography, restrained micro-motion, resilient UX states, accessibility, and real screenshot verification without overriding brand identity.
 
 ## Quick Skill Install (30+ Coding Agents)
 
@@ -60,7 +60,7 @@ npx t2design update --offline
 
 ### `t2design audit`
 
-Run a fast static UI craft audit mapped to T2 rule IDs (`R3`, `S1`, `T4`, `C1`, `C4`, `P3`, `P4`):
+Run a fast static UI craft, motion & UX audit mapped to T2 rule IDs (`R3`, `S1`, `T4`, `C1`, `C4`, `P3`, `P4`, `M1`, `M2`, `M3`, `X1`):
 
 ```bash
 npx t2design audit src

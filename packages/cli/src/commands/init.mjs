@@ -28,7 +28,7 @@ function isFlagTrue(value) {
 
 export function buildCursorMdc() {
   return `---
-description: Apply the T2 Design Standard (R1-P4 craft rules and V1-V4 multi-viewport browser verification) on frontend UI work.
+description: Apply the T2 Design Standard (R1-X4 UI craft, micro-motion, and UX rules plus V1-V4 multi-viewport browser verification) on frontend UI work.
 globs: ["**/*.{tsx,jsx,vue,svelte,css,scss,html,astro}"]
 alwaysApply: false
 ---
@@ -36,8 +36,8 @@ alwaysApply: false
 # T2 Design Standard (UI-Scoped)
 
 Before finishing any UI change, read \`.t2design/design.md\` (canonical URL: https://t2.design/design.md) and enforce:
-1. Craft rules \`R1\`–\`P4\` (radius ladder & concentricity, strict 4px spacing scale, uniform icons, restrained weights, \`tabular-nums\`, no AI-slop gradients/glows, non-color-only status labels, real copy).
-2. Keep the target project's own brand tokens (palette, typography, \`DESIGN.md\`) intact while applying T2 craft rules.
+1. Craft, motion & UX rules \`R1\`–\`X4\` (radius ladder & concentricity, strict 4px spacing scale, uniform icons, tuned typography & \`tabular-nums\`, no agent-slop gradients/glows, non-color-only status labels, crisp GPU micro-motion with \`prefers-reduced-motion\`, complete interactive/loading/empty/error states, and real copy).
+2. Keep the target project's own brand tokens (palette, typography, \`DESIGN.md\`) intact while applying T2 rules.
 3. Run static audit when available: \`npx t2design audit src\`.
 4. **Hard Gate (\`V1\`–\`V4\`)**: Capture and visually inspect real browser screenshots across Desktop (\`1440x900\`), Tablet (\`834x1194\`), and Mobile (\`390x844\`, \`0px\` horizontal overflow) in Light/Dark modes, check interactive flows (\`0\` console errors), and include the Delivery Summary Contract in your final response.
 `;
@@ -47,13 +47,13 @@ export function buildWindsurfRule() {
   return `---
 trigger: glob
 globs: "**/*.{tsx,jsx,vue,svelte,css,scss,html,astro}"
-description: Apply T2 Design Standard (R1-P4 craft rules + V1-V4 browser verification) to UI files only.
+description: Apply T2 Design Standard (R1-X4 craft, motion & UX rules + V1-V4 browser verification) to UI files only.
 ---
 
 # T2 Design Standard (UI-Scoped)
 
 Read \`.t2design/design.md\` (canonical: https://t2.design/design.md) before authoring or reviewing frontend UI.
-- Preserve this repository's brand palette and typography while enforcing T2 rules \`R1\`–\`P4\`.
+- Preserve this repository's brand palette and typography while enforcing T2 rules \`R1\`–\`X4\` (geometry, spacing, typography, micro-motion, and UX states).
 - Run \`npx t2design audit src\` and \`npx t2design snap <url> --dark\` (or real browser captures at 1440x900, 834x1194, 390x844).
 - Report verified viewports, fixed rule IDs, and any unverified constraints per the Delivery Summary Contract.
 `;

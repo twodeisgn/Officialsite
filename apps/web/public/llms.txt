@@ -1,11 +1,11 @@
 # T2 Design Standard
 
-> Universal UI craft & browser verification contract for coding agents (25 craft rules R1–P4 + 4 mandatory browser verification gates V1–V4). Project-agnostic: layer onto any project's own brand tokens.
+> Universal UI craft, micro-motion, UX & browser verification contract for coding agents (32 craft & UX rules R1–X4 + 4 mandatory browser verification gates V1–V4). Project-agnostic: layer onto any project's own brand tokens.
 
-- Version: 1.0.0
-- SHA-256: e4ed7acd40e9a072ff72ca53f4d93f51996bd5bdae5cbc8951b0276a09666465
-- Size: 8251 bytes (~2063 tokens)
-- Rule Count: 29 (25 craft rules + 4 verification gates)
+- Version: 1.1.0
+- SHA-256: 0725d6e221a80e13f57c8136325155eff076babc1e8d448db3ff26fce9a994ef
+- Size: 10904 bytes (~2726 tokens)
+- Rule Count: 36 (32 craft rules + 4 verification gates)
 
 ## Canonical Endpoints
 

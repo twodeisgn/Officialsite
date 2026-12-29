@@ -1,5 +1,149 @@
 /* t2-ignore-file: intentional anti-pattern styles used strictly inside "Before" specimen demos */
 
+/* Full Product UI (Before): purple-blue agent-slop gradient, glow, rainbow icons, universal pills, dead UX */
+.demo-before-product {
+  border-radius: 18px;
+  padding: 11px;
+  border: 1.5px solid #8b5cf6;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(59, 130, 246, 0.14));
+  box-shadow: 0 14px 36px rgba(124, 58, 237, 0.28);
+}
+
+.demo-before-product-inner {
+  border-radius: 0;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-surface);
+}
+
+.demo-before-ai-badge {
+  display: inline-block;
+  border-radius: 9999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(90deg, #7c3aed, #ec4899);
+  margin-bottom: 7px;
+  animation: demo-slop-bounce 1.4s ease-in-out infinite;
+}
+
+@keyframes demo-slop-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.demo-before-product-title {
+  margin: 0 0 3px;
+  font-size: 17px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #7c3aed, #2563eb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.demo-before-product-sub {
+  margin: 0 0 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+}
+
+.demo-before-product-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 11px;
+}
+
+.demo-before-product-kpi {
+  border: 1px solid #a78bfa;
+  border-radius: 14px;
+  padding: 7px;
+  background: rgba(139, 92, 246, 0.08);
+  font-variant-numeric: proportional-nums;
+}
+
+.demo-before-product-kpi b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.demo-before-product-kpi span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.demo-before-product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.demo-before-slop-cta {
+  border-radius: 9999px;
+  padding: 7px 15px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(90deg, #7c3aed, #3b82f6);
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+  cursor: pointer;
+}
+
+.demo-before-dead-note {
+  margin: 9px 0 0;
+  font-size: 11px;
+  color: var(--ink-tertiary);
+}
+
+/* Motion & UX (Before): distracting bounce, dead button, color-only red border error */
+.demo-before-motion-card {
+  border-radius: 14px;
+  padding: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-surface);
+}
+
+.demo-before-input-row {
+  display: flex;
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.demo-before-input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 9999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-canvas);
+  font-size: 13px;
+  outline: none;
+}
+
+.demo-before-input.is-bad {
+  border-color: #ef4444;
+}
+
+.demo-before-raw-err {
+  margin-top: 5px;
+  font-size: 11px;
+  color: #ef4444;
+  min-height: 15px;
+}
+
 /* Specimen 1 (Before): mismatched sharp inner box, flat radius, universal 9999px pills */
 .demo-before-card {
   border-radius: 20px;
@@ -30,6 +174,7 @@
   border: 1px solid var(--line-strong);
   background: var(--bg-surface);
   color: var(--ink-primary);
+  cursor: pointer;
 }
 
 .demo-before-pill-primary {
@@ -48,7 +193,7 @@
 
 .demo-before-table th,
 .demo-before-table td {
-  text-align: left;
+  text-align: start;
   font-weight: 700;
   padding: 8px 6px;
   border-bottom: 1px solid var(--line-hairline);
@@ -58,6 +203,7 @@
   display: flex;
   gap: 16px;
   margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
 .demo-before-kpi {
@@ -66,7 +212,7 @@
   font-variant-numeric: proportional-nums;
 }
 
-/* Specimen 3 (Before): purple-blue AI-slop gradient, glow, rainbow icon tiles, nested cages, color-only dots */
+/* Specimen 3 (Before): purple-blue agent-slop gradient, glow, rainbow icon tiles, nested cages, color-only dots */
 .demo-before-slop-outer {
   border-radius: 14px;
   padding: 12px;
@@ -100,11 +246,12 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  font-size: 13px;
 }
 
 .demo-rainbow-tile {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
@@ -132,30 +279,8 @@
   flex-shrink: 0;
 }
 
-/* Specimen 4 (Before): edge-hugging container, off-scale spacing (13px / 18px), ragged alignment */
-.demo-before-cramped {
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  padding: 6px;
-  background: var(--bg-surface);
-}
-
-.demo-before-cramped-title {
-  margin: 0 0 18px 3px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.demo-before-cramped-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 13px;
-  padding-bottom: 13px;
-}
-
-.demo-before-cramped-meta {
-  font-size: 12px;
-  color: var(--ink-tertiary);
-  margin-left: 7px;
+@media (prefers-reduced-motion: reduce) {
+  .demo-before-ai-badge {
+    animation: none;
+  }
 }

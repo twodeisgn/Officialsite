@@ -215,7 +215,7 @@ test('init --tool antigravity --plugin installs full Antigravity plugin bundle a
   }
 });
 
-test('auditFileContent flags R3, S1, T4, C1, C4, P3, and P4 accurately', () => {
+test('auditFileContent flags R3, S1, T4, C1, C4, P3, P4, M1, M2, M3, and X1 accurately', () => {
   const dirtyCss = `
 .btn-action {
   border-radius: 9999px;
@@ -223,6 +223,17 @@ test('auditFileContent flags R3, S1, T4, C1, C4, P3, and P4 accurately', () => {
   background: linear-gradient(135deg, #7c3aed, #3b82f6);
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
   transition: all 0.2s ease;
+  outline: none;
+}
+
+.card-hover {
+  transition: height 200ms ease;
+  animation: floaty 2s ease-in-out infinite;
+}
+
+@keyframes floaty {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-4px); }
 }
 
 .kpi-value {
@@ -240,12 +251,16 @@ test('auditFileContent flags R3, S1, T4, C1, C4, P3, and P4 accurately', () => {
   assert.ok(rules.has('S1'), 'expected S1');
   assert.ok(rules.has('C1'), 'expected C1');
   assert.ok(rules.has('C4'), 'expected C4');
-  assert.ok(rules.has('P4'), 'expected P4');
   assert.ok(rules.has('T4'), 'expected T4');
+  assert.ok(rules.has('M1'), 'expected M1');
+  assert.ok(rules.has('M2'), 'expected M2');
+  assert.ok(rules.has('M3'), 'expected M3');
+  assert.ok(rules.has('X1'), 'expected X1');
 
   const dirtyHtml = `
 <link href="https://fonts.googleapis.com/css2?family=Inter&family=Poppins&family=Fira+Code" rel="stylesheet" />
-<button class="rounded-full transition-all from-purple-500 to-blue-500">Lorem ipsum</button>
+<button class="rounded-full transition-all animate-bounce from-purple-500 to-blue-500">Lorem ipsum</button>
+<div onClick="save()">Save</div>
 `;
   const htmlFindings = auditFileContent('page.html', dirtyHtml);
   const htmlRules = new Set(htmlFindings.map((f) => f.rule));
@@ -253,6 +268,9 @@ test('auditFileContent flags R3, S1, T4, C1, C4, P3, and P4 accurately', () => {
   assert.ok(htmlRules.has('C1'));
   assert.ok(htmlRules.has('P3'));
   assert.ok(htmlRules.has('P4'));
+  assert.ok(htmlRules.has('M1'));
+  assert.ok(htmlRules.has('M2'));
+  assert.ok(htmlRules.has('X1'));
 });
 
 test('auditFileContent passes clean T2-compliant CSS and honors ignore directives', () => {
@@ -264,7 +282,7 @@ test('auditFileContent passes clean T2-compliant CSS and honors ignore directive
 .btn {
   border-radius: 8px;
   padding: 8px 16px;
-  transition: background-color 140ms ease;
+  transition: background-color 140ms ease, transform 140ms ease-out;
 }
 
 .metric-value {
@@ -281,6 +299,10 @@ test('auditFileContent passes clean T2-compliant CSS and honors ignore directive
 .status-badge {
   font-size: 12px;
   padding: 2px 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition-duration: 0.01ms; }
 }
 `;
   assert.deepEqual(auditFileContent('clean.css', cleanCss), []);

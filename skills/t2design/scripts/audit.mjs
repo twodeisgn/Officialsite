@@ -2,10 +2,13 @@
 /**
  * T2 Design Standard — Standalone Zero-Dependency Static Craft Auditor
  *
- * Checks UI source files against T2 static craft rules:
+ * Checks UI source files against T2 static craft, motion, and UX rules:
  *   R3 (universal pill abuse), S1 (off-scale spacing), T4 (tabular-nums),
- *   C1 (AI-slop gradients), C4 (heavy mud shadows), P3 (placeholder copy),
- *   P4 (transition-all, bare outline:none, >2 Google Font families).
+ *   C1 (agent-slop gradients), C4 (heavy mud shadows), P3 (placeholder copy),
+ *   P4 (>2 Google Font families), M1 (sluggish/gratuitous bounce motion),
+ *   M2 (transition: all & layout-thrashing transitions),
+ *   M3 (missing prefers-reduced-motion media query),
+ *   X1 (bare outline:none & clickable non-semantic div/span without keyboard attrs).
  *
  * Honors `t2-ignore-file` (within first 5 lines) and `t2-ignore-next-line [RULE_IDS]`.
  *
@@ -133,7 +136,7 @@ const ALLOWED_PILL_CONTEXT_RE =
 const FORBIDDEN_PILL_CONTEXT_RE =
   /(button|\.btn|input|select|textarea|\.card|\.panel|\.tag|\.chip|\.filter|\.tab|\.badge|\.pill)/i;
 
-const AI_SLOP_GRADIENT_RE =
+const SLOP_GRADIENT_RE =
   /(linear-gradient|radial-gradient)\([^)]*(#(?:7c3aed|8b5cf6|6366f1|a855f7|9333ea|6d28d9|ec4899|d946ef|4f46e5)|purple|violet|indigo|fuchsia|rgba\(\s*(?:124|139|99|168|147|236)\s*,)/i;
 const TW_SLOP_GRADIENT_RE =
   /\bfrom-(?:purple|violet|indigo|fuchsia)-\d{2,3}\b[\s\S]{0,80}\b(?:to|via)-(?:blue|cyan|pink|fuchsia|indigo|purple)-\d{2,3}\b/i;
@@ -146,6 +149,13 @@ const NUMERIC_SELECTOR_RE =
 
 const SPACING_PROP_RE =
   /\b(?:padding|margin|gap|row-gap|column-gap)(?:-(?:top|right|bottom|left|inline|block))?\s*:\s*([^;{}]+)/i;
+
+const LAYOUT_TRANSITION_RE =
+  /\btransition(?:-property)?\s*:[^;{}]*\b(?:width|height|top|left|right|bottom|margin|padding)\b/i;
+
+const ALLOWED_INFINITE_ANIM_RE = /(spinner|loader|loading|skeleton|shimmer|progress|pulse-dot)/i;
+
+const NON_SEMANTIC_CLICK_RE = /<(?:div|span)\b[^>]*\b(?:onClick|onclick|@click)\s*=/;
 
 export async function collectUiFiles(inputPaths, cwd = process.cwd()) {
   const results = [];
@@ -209,6 +219,9 @@ export function auditFileContent(filePath, content) {
   let blockLines = [];
   let inBlock = false;
   let inBlockComment = false;
+  let motionDeclCount = 0;
+  let hasKeyframes = false;
+  let firstMotionLine = 0;
 
   const push = (rule, severity, line, message, ignored) => {
     if (isSuppressed(ignored, rule)) return;
@@ -236,6 +249,15 @@ export function auditFileContent(filePath, content) {
 
     // Track CSS selector blocks for context-aware checks
     if (isStyle) {
+      if (/@keyframes\b/i.test(line)) {
+        hasKeyframes = true;
+        if (firstMotionLine === 0) firstMotionLine = lineNum;
+      }
+      if (/\b(?:transition|animation)\s*:/i.test(line) && !/prefers-reduced-motion/i.test(currentSelector)) {
+        motionDeclCount += 1;
+        if (firstMotionLine === 0) firstMotionLine = lineNum;
+      }
+
       if (!inBlock && line.includes('{') && !line.includes('}')) {
         currentSelector = line.slice(0, line.indexOf('{')).trim();
         blockStartLine = lineNum;
@@ -330,13 +352,13 @@ export function auditFileContent(filePath, content) {
       );
     }
 
-    // C1: Default AI-slop purple-blue gradients or neon outer glow
-    if (AI_SLOP_GRADIENT_RE.test(line) || (isMarkup && TW_SLOP_GRADIENT_RE.test(line))) {
+    // C1: Default agent-slop purple-blue gradients or neon outer glow
+    if (SLOP_GRADIENT_RE.test(line) || (isMarkup && TW_SLOP_GRADIENT_RE.test(line))) {
       push(
         'C1',
         'error',
         lineNum,
-        'Avoid default purple-blue/pink AI-slop gradients unless explicitly required by the brand.',
+        'Avoid default purple-blue/pink agent-slop gradients unless explicitly required by the brand.',
         prevIgnored
       );
     }
@@ -369,28 +391,6 @@ export function auditFileContent(filePath, content) {
       );
     }
 
-    // P4: transition: all / transition-all anti-pattern
-    if ((isStyle && /\btransition\s*:\s*all\b/i.test(line)) || (isMarkup && /\btransition-all\b/.test(line))) {
-      push(
-        'P4',
-        'error',
-        lineNum,
-        'Avoid `transition: all` / `transition-all`; explicitly transition only the properties that animate.',
-        prevIgnored
-      );
-    }
-
-    // P4: Bare outline: none / outline: 0 without focus-visible replacement
-    if (isStyle && /\boutline\s*:\s*(?:none|0)\b/i.test(line) && !/focus-visible/i.test(currentSelector)) {
-      push(
-        'P4',
-        'warn',
-        lineNum,
-        'Removing focus outline with `outline: none/0` harms keyboard accessibility; style `:focus-visible` cleanly instead.',
-        prevIgnored
-      );
-    }
-
     // P4: More than 2 font families imported from Google Fonts
     if (/fonts\.googleapis\.com\/css2\?/i.test(line)) {
       const families = line.match(/family=/gi) ?? [];
@@ -404,6 +404,92 @@ export function auditFileContent(filePath, content) {
         );
       }
     }
+
+    // M1: Gratuitous bounce or distracting idle infinite animation
+    if (isMarkup && /\banimate-bounce\b/.test(line)) {
+      push(
+        'M1',
+        'warn',
+        lineNum,
+        'Avoid gratuitous `animate-bounce` on UI elements; use crisp 120–240ms ease-out micro-motion (M1).',
+        prevIgnored
+      );
+    }
+
+    if (
+      isStyle &&
+      /\banimation(?:-iteration-count)?\s*:[^;{}]*\binfinite\b/i.test(line) &&
+      !ALLOWED_INFINITE_ANIM_RE.test(`${currentSelector} ${line}`)
+    ) {
+      push(
+        'M1',
+        'warn',
+        lineNum,
+        `Avoid continuous infinite animation on "${currentSelector || 'element'}"; reserve infinite loops for loaders, skeletons, or active progress indicators (M1).`,
+        prevIgnored
+      );
+    }
+
+    // M2: transition: all / transition-all and layout-thrashing transition properties
+    if ((isStyle && /\btransition\s*:\s*all\b/i.test(line)) || (isMarkup && /\btransition-all\b/.test(line))) {
+      push(
+        'M2',
+        'error',
+        lineNum,
+        'Avoid `transition: all` / `transition-all`; explicitly transition only GPU-composited or targeted visual properties (M2).',
+        prevIgnored
+      );
+    } else if (isStyle && LAYOUT_TRANSITION_RE.test(line)) {
+      push(
+        'M2',
+        'warn',
+        lineNum,
+        'Avoid transitioning layout properties (width/height/top/left/margin/padding); prefer `transform` and `opacity` (M2).',
+        prevIgnored
+      );
+    }
+
+    // X1: Bare outline: none / outline: 0 without focus-visible replacement
+    if (isStyle && /\boutline\s*:\s*(?:none|0)\b/i.test(line) && !/focus-visible/i.test(currentSelector)) {
+      push(
+        'X1',
+        'warn',
+        lineNum,
+        'Removing focus outline with `outline: none/0` harms keyboard accessibility; style `:focus-visible` cleanly instead (X1).',
+        prevIgnored
+      );
+    }
+
+    // X1: Clickable non-semantic div/span without keyboard role or tabIndex
+    if (
+      isMarkup &&
+      NON_SEMANTIC_CLICK_RE.test(line) &&
+      !/\brole\s*=/.test(line) &&
+      !/\btab[Ii]ndex\s*=/.test(line)
+    ) {
+      push(
+        'X1',
+        'warn',
+        lineNum,
+        'Avoid clickable non-semantic `<div>`/`<span>` without keyboard accessibility; use `<button>` or add `role` and `tabIndex` (X1).',
+        prevIgnored
+      );
+    }
+  }
+
+  // M3: Stylesheets with animations or multiple transitions must honor prefers-reduced-motion
+  if (
+    isStyle &&
+    (hasKeyframes || motionDeclCount >= 3) &&
+    !/prefers-reduced-motion\s*:\s*reduce/i.test(content)
+  ) {
+    push(
+      'M3',
+      'warn',
+      firstMotionLine || 1,
+      'Stylesheet defines animations/transitions without `@media (prefers-reduced-motion: reduce)` fallback (M3).',
+      null
+    );
   }
 
   return findings;

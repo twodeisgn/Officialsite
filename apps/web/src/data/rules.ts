@@ -6,6 +6,8 @@ export type RuleCategoryId =
   | 'typography'
   | 'color'
   | 'identity'
+  | 'motion'
+  | 'ux'
   | 'verification';
 
 export type EnforcementKind = 'static-cli' | 'browser-gate' | 'visual-review';
@@ -25,13 +27,15 @@ export interface CategoryMeta {
 }
 
 export const RULE_CATEGORIES: readonly CategoryMeta[] = [
-  { id: 'all', label: 'All', range: '29' },
+  { id: 'all', label: 'All', range: '36' },
   { id: 'radius', label: 'Radius', range: 'R1–R4' },
   { id: 'spacing', label: 'Spacing', range: 'S1–S4' },
   { id: 'layout', label: 'Layout', range: 'L1–L4' },
   { id: 'typography', label: 'Typography', range: 'T1–T4' },
   { id: 'color', label: 'Color', range: 'C1–C5' },
   { id: 'identity', label: 'Identity', range: 'P1–P4' },
+  { id: 'motion', label: 'Motion', range: 'M1–M3' },
+  { id: 'ux', label: 'UX', range: 'X1–X4' },
   { id: 'verification', label: 'Verification', range: 'V1–V4' },
 ] as const;
 
@@ -144,7 +148,7 @@ export const RULES: readonly RuleEntry[] = [
     category: 'typography',
     title: 'One clear focal point per region',
     summary:
-      'Every viewport and section must establish an unmistakable reading order (Primary → Secondary → Tertiary). If everything shouts, nothing stands out.',
+      'Establish an unmistakable reading order (Primary → Secondary → Tertiary) with tuned measure (60–75ch body) and comfortable line-height (1.45–1.65 body, 1.05–1.25 display).',
     enforcement: 'visual-review',
   },
   {
@@ -176,7 +180,7 @@ export const RULES: readonly RuleEntry[] = [
   {
     id: 'C1',
     category: 'color',
-    title: 'No default AI-slop gradients or glow',
+    title: 'No default agent-slop gradients or glow',
     summary:
       'Never default to purple-blue gradients, neon outer glows, pulsing aura backdrops, or gratuitous glassmorphism unless explicitly demanded by the brand.',
     enforcement: 'static-cli',
@@ -220,7 +224,7 @@ export const RULES: readonly RuleEntry[] = [
     category: 'identity',
     title: 'Reject generic homepage templates',
     summary:
-      'Avoid cookie-cutter AI landing pages (centered gradient headline + 2 pill CTAs + 3 identical feature cards + placeholder logo strip). Build around real workflow and proof.',
+      'Avoid cookie-cutter agent landing pages (centered gradient headline + 2 pill CTAs + 3 identical feature cards + placeholder logo strip). Build around real workflow and proof.',
     enforcement: 'visual-review',
   },
   {
@@ -248,7 +252,67 @@ export const RULES: readonly RuleEntry[] = [
     enforcement: 'static-cli',
   },
 
-  // 7. Mandatory Browser Visual Verification (V1-V4)
+  // 7. Micro-Interactions & Motion (M1-M3)
+  {
+    id: 'M1',
+    category: 'motion',
+    title: 'Purposeful, restrained micro-motion',
+    summary:
+      'Use crisp, natural transitions (120–240ms ease-out for responses, ease-in for exits) for hover, press, tab/state switches, and disclosures. Never add gratuitous bounce or idle bobbing loops.',
+    enforcement: 'static-cli',
+  },
+  {
+    id: 'M2',
+    category: 'motion',
+    title: 'GPU-composited properties only',
+    summary:
+      'Animate compositor-friendly properties (transform, opacity, plus lightweight color/border shifts). Never use transition: all or animate layout properties (width, height, margin, padding).',
+    enforcement: 'static-cli',
+  },
+  {
+    id: 'M3',
+    category: 'motion',
+    title: 'Respect reduced motion',
+    summary:
+      'Every stylesheet using animations or transitions must include @media (prefers-reduced-motion: reduce) to neutralize non-essential motion while keeping state changes instant and clear.',
+    enforcement: 'static-cli',
+  },
+
+  // 8. Interaction & UX Craft (X1-X4)
+  {
+    id: 'X1',
+    category: 'ux',
+    title: 'Complete interactive states',
+    summary:
+      'Provide distinct visual states across default, hover, active/pressed, :focus-visible, and disabled on every control — never strip focus rings or use non-semantic clickable divs.',
+    enforcement: 'static-cli',
+  },
+  {
+    id: 'X2',
+    category: 'ux',
+    title: 'Resilient async & edge states',
+    summary:
+      'Design explicit loading (skeletons or inline spinners without layout jump), empty (clear explanation + primary action), and error recovery states instead of blank boxes or duplicate submits.',
+    enforcement: 'visual-review',
+  },
+  {
+    id: 'X3',
+    category: 'ux',
+    title: 'Ergonomic touch & pointer targets',
+    summary:
+      'Keep interactive targets comfortable to hit (>= 44×44px effective target on touch or generous hit padding with >= 8px separation), and never hide essential actions behind hover-only opacity.',
+    enforcement: 'visual-review',
+  },
+  {
+    id: 'X4',
+    category: 'ux',
+    title: 'Clear feedback & safe forms',
+    summary:
+      'Acknowledge actions immediately (copied/saved badges, inline status updates), validate fields with clear inline copy beside the input, and protect destructive actions with confirmation or undo.',
+    enforcement: 'visual-review',
+  },
+
+  // 9. Mandatory Browser Visual Verification (V1-V4)
   {
     id: 'V1',
     category: 'verification',
@@ -260,9 +324,9 @@ export const RULES: readonly RuleEntry[] = [
   {
     id: 'V2',
     category: 'verification',
-    title: '9-point visual inspection rubric',
+    title: '10-point visual & UX inspection rubric',
     summary:
-      'Inspect every captured screenshot across radius, spacing, alignment, typography, ornament restraint, density, contrast/non-color states, viewport fit, and authenticity.',
+      'Inspect every captured screenshot across radius, spacing, alignment, typography, ornament restraint, density, contrast/non-color states, viewport fit, UX/motion states, and authenticity.',
     enforcement: 'browser-gate',
   },
   {
@@ -270,7 +334,7 @@ export const RULES: readonly RuleEntry[] = [
     category: 'verification',
     title: 'Interactive sanity check',
     summary:
-      'Verify core interactions separately from screenshots: navigation, tabs, forms/IME, modals/Escape, 0 console errors, and 0 failed network requests.',
+      'Verify core interactions separately from screenshots: navigation, tabs, hover/press/focus states, loading/empty transitions, forms/IME, modals/Escape, reduced-motion, 0 console errors, 0 failed requests.',
     enforcement: 'browser-gate',
   },
   {
@@ -278,7 +342,7 @@ export const RULES: readonly RuleEntry[] = [
     category: 'verification',
     title: 'Fix → Re-capture → Re-verify loop',
     summary:
-      'When any visual defect is spotted, fix the root cause, capture fresh screenshots of the affected viewports, and re-verify before declaring completion.',
+      'When any visual or UX defect is spotted, fix the root cause, capture fresh screenshots of the affected viewports, and re-verify before declaring completion.',
     enforcement: 'browser-gate',
   },
 ] as const;
