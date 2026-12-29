@@ -1,7 +1,7 @@
 {
   "name": "t2design",
-  "version": "1.0.0",
-  "description": "T2 Design Standard (t2design) — universal UI craft rules (R1-P4), zero-dependency static craft auditor, and mandatory 3-viewport browser visual verification (V1-V4) for coding agents.",
+  "version": "1.1.0",
+  "description": "T2 Design Standard (t2design) — universal UI craft, micro-motion, and UX rules (R1-X4), zero-dependency static auditor, and mandatory 3-viewport browser visual verification (V1-V4) for coding agents.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "T2 Design",

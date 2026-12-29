@@ -171,7 +171,7 @@ function estimateTokens(text) {
 function buildLlmsTxt({ version, sha, ruleCount, craftRuleCount, gateCount, bytes, approxTokens }) {
   return `# T2 Design Standard
 
-> Universal UI craft & browser verification contract for coding agents (${craftRuleCount} craft rules R1–P4 + ${gateCount} mandatory browser verification gates V1–V4). Project-agnostic: layer onto any project's own brand tokens.
+> Universal UI craft, micro-motion, UX & browser verification contract for coding agents (${craftRuleCount} craft & UX rules R1–X4 + ${gateCount} mandatory browser verification gates V1–V4). Project-agnostic: layer onto any project's own brand tokens.
 
 - Version: ${version}
 - SHA-256: ${sha}
@@ -201,8 +201,8 @@ function buildLlmsTxt({ version, sha, ruleCount, craftRuleCount, gateCount, byte
 function buildAgentHomeMarkdown({ version, ruleCount, craftRuleCount, gateCount, bytes, approxTokens }) {
   return `# T2 Design Standard (v${version})
 
-Universal UI craft & multi-viewport browser verification contract for coding agents.
-${craftRuleCount} craft rules (\`R1\`–\`P4\`) + ${gateCount} mandatory visual verification gates (\`V1\`–\`V4\`) · ${ruleCount} rules total · ${bytes} bytes (~${approxTokens} tokens).
+Universal UI craft, micro-motion, UX & multi-viewport browser verification contract for coding agents.
+${craftRuleCount} craft & UX rules (\`R1\`–\`X4\`) + ${gateCount} mandatory visual verification gates (\`V1\`–\`V4\`) · ${ruleCount} rules total · ${bytes} bytes (~${approxTokens} tokens).
 
 ## Install Self-Contained Agent Skill (30+ Coding Agents)
 
@@ -231,7 +231,7 @@ curl -fsSL https://t2.design/design.md -o design.md
 # Install UI-scoped rules/skills/plugins for Cursor, Claude Code, Antigravity, Windsurf, or .agents
 npx t2design init
 
-# Run static craft audit against your UI source (R3, S1, T4, C1, C4, P3, P4)
+# Run static craft audit against your UI source (R3, S1, T4, C1, C4, P3, P4, M1-M3, X1)
 npx t2design audit src
 
 # Capture Desktop (1440x900), Tablet (834x1194), Mobile (390x844) + DOM telemetry
@@ -294,9 +294,9 @@ async function main() {
   const gateIds = ruleIds.filter((id) => id.startsWith('V'));
   const craftIds = ruleIds.filter((id) => !id.startsWith('V'));
 
-  if (craftIds.length !== 25 || gateIds.length !== 4) {
+  if (craftIds.length !== 32 || gateIds.length !== 4) {
     throw new Error(
-      `Expected 25 craft rules and 4 verification gates in spec/design.md, found ${craftIds.length} craft rules and ${gateIds.length} gates.`
+      `Expected 32 craft/UX rules and 4 verification gates in spec/design.md, found ${craftIds.length} craft rules and ${gateIds.length} gates.`
     );
   }
 

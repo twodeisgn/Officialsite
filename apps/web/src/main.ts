@@ -5,13 +5,24 @@ import {
   RULES,
   type EnforcementKind,
   type RuleCategoryId,
+  type RuleEntry,
 } from './data/rules.ts';
 import { RAW_DESIGN_MD, SPEC_META } from './data/spec-meta.ts';
+import {
+  applyDocumentLocale,
+  getDictionary,
+  LANG_STORAGE_KEY,
+  LOCALE_OPTIONS,
+  resolveInitialLocale,
+  type Locale,
+  type TranslationDict,
+} from './i18n/index.ts';
 
 type QuickMode = 'skill' | 'cli' | 'prompt' | 'curl';
-type SpecimenId = 'radius' | 'numbers' | 'ornament' | 'spacing';
+type SpecimenId = 'product' | 'motion' | 'radius' | 'numbers' | 'surface';
 type SpecimenView = 'compare' | 'before' | 'after';
-type AgentId = 'skills' | 'cursor' | 'claude' | 'antigravity' | 'cli';
+type AgentId = 'skills' | 'cursor' | 'claude' | 'antigravity' | 'windsurf' | 'cli';
+type PromptKind = 'upgrade' | 'new';
 type DialogTab = 'rules' | 'raw';
 
 const QUICK_COMMANDS: Record<QuickMode, string> = {
@@ -27,291 +38,65 @@ interface AgentDockCommand {
   readonly command: string;
 }
 
-interface AgentDockConfig {
-  readonly items: readonly AgentDockCommand[];
-}
-
-const AGENT_DOCK: Record<AgentId, AgentDockConfig> = {
-  skills: {
-    items: [
-      {
-        path: '30+ agents · .well-known',
-        scope: 'Skill bundle',
-        command: 'npx skills add https://t2.design',
-      },
-    ],
-  },
-  cursor: {
-    items: [
-      {
-        path: '.cursor/rules/t2design.mdc',
-        scope: 'UI globs only',
-        command: 'npx t2design init --tool cursor',
-      },
-    ],
-  },
-  claude: {
-    items: [
-      {
-        path: '.claude/skills/t2design/SKILL.md',
-        scope: 'Skill',
-        command: 'npx t2design init --tool claude',
-      },
-      {
-        path: 'Claude Plugin Marketplace',
-        scope: 'Plugin',
-        command: '/plugin marketplace add twodeisgn/Officialsite',
-      },
-    ],
-  },
-  antigravity: {
-    items: [
-      {
-        path: '.agents/skills/t2design/SKILL.md',
-        scope: '.agents Skill',
-        command: 'npx t2design init --tool antigravity',
-      },
-    ],
-  },
-  cli: {
-    items: [
-      {
-        path: 'Static audit + 3-viewport snap',
-        scope: 'V1–V4 CLI',
-        command: 'npx t2design audit src && npx t2design snap <url> --dark',
-      },
-    ],
-  },
+const AGENT_DOCK_COMMANDS: Record<AgentId, readonly AgentDockCommand[]> = {
+  skills: [
+    {
+      path: '30+ agents · .well-known',
+      scope: 'Skill bundle',
+      command: 'npx skills add https://t2.design',
+    },
+  ],
+  cursor: [
+    {
+      path: '.cursor/rules/t2design.mdc',
+      scope: 'UI globs only',
+      command: 'npx t2design init --tool cursor',
+    },
+  ],
+  claude: [
+    {
+      path: '.claude/skills/t2design/SKILL.md',
+      scope: 'Skill',
+      command: 'npx t2design init --tool claude',
+    },
+    {
+      path: 'Claude Plugin Marketplace',
+      scope: 'Plugin',
+      command: '/plugin marketplace add twodeisgn/Officialsite',
+    },
+  ],
+  antigravity: [
+    {
+      path: '.agents/skills/t2design/SKILL.md',
+      scope: '.agents Skill',
+      command: 'npx t2design init --tool antigravity',
+    },
+    {
+      path: '.agents/plugins/t2design/',
+      scope: 'Full Plugin',
+      command: 'npx t2design init --tool antigravity --plugin',
+    },
+  ],
+  windsurf: [
+    {
+      path: '.windsurf/rules/t2design.md',
+      scope: 'UI globs only',
+      command: 'npx t2design init --tool windsurf',
+    },
+  ],
+  cli: [
+    {
+      path: 'Static audit + 3-viewport snap',
+      scope: 'V1–V4 CLI',
+      command: 'npx t2design audit src && npx t2design snap http://localhost:5173 --dark',
+    },
+  ],
 };
 
-interface SpecimenDefinition {
-  readonly beforeLabel: string;
-  readonly afterLabel: string;
-  readonly beforeHtml: string;
-  readonly afterHtml: string;
-  readonly beforeChips: readonly { id: string; label: string }[];
-  readonly afterChips: readonly { id: string; label: string }[];
-}
+let currentLocale: Locale = resolveInitialLocale();
+let currentDict: TranslationDict = getDictionary(currentLocale);
 
-const SPECIMENS: Record<SpecimenId, SpecimenDefinition> = {
-  radius: {
-    beforeLabel: 'R1, R2, R3',
-    afterLabel: 'Concentric',
-    beforeHtml: `
-      <div class="demo-before-card">
-        <div class="demo-before-inner">
-          <div class="demo-after-title">Deploy Preview</div>
-          <p class="demo-after-sub">0px inner frame inside 20px card.</p>
-        </div>
-        <div class="demo-before-actions">
-          <button type="button" class="demo-before-pill demo-before-pill-primary">Promote</button>
-          <button type="button" class="demo-before-pill">Rollback</button>
-          <button type="button" class="demo-before-pill">Logs</button>
-        </div>
-      </div>
-    `,
-    afterHtml: `
-      <div class="demo-after-tray">
-        <div class="demo-after-card">
-          <div class="demo-after-inner">
-            <div class="demo-after-title">Deploy Preview</div>
-            <p class="demo-after-sub">16px tray · 4px pad · 12px card · 8px controls.</p>
-          </div>
-          <div class="demo-after-actions">
-            <button type="button" class="btn btn-primary btn-compact">Promote</button>
-            <button type="button" class="btn btn-subtle btn-compact">Rollback</button>
-            <button type="button" class="btn btn-subtle btn-compact">Logs</button>
-          </div>
-        </div>
-      </div>
-    `,
-    beforeChips: [
-      { id: 'R2', label: '0px inner mismatch' },
-      { id: 'R3', label: 'Universal 9999px pills' },
-    ],
-    afterChips: [
-      { id: 'R2', label: '16 − 4 = 12px' },
-      { id: 'R1', label: '4 / 8 / 12 / 16px ladder' },
-    ],
-  },
-  numbers: {
-    beforeLabel: 'T2, T4',
-    afterLabel: 'Tabular',
-    beforeHtml: `
-      <div class="demo-after-card">
-        <div class="demo-before-kpi-row">
-          <div class="demo-before-kpi">P95: 14.8ms</div>
-          <div class="demo-before-kpi">Hits: 1,182,410</div>
-        </div>
-        <table class="demo-before-table">
-          <thead>
-            <tr><th>Route</th><th>Latency</th><th>Errors</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>/design.md</td><td>11.1 ms</td><td>0</td></tr>
-            <tr><td>/v1/design.md</td><td>8.8 ms</td><td>0</td></tr>
-            <tr><td>/llms.txt</td><td>14.8 ms</td><td>0</td></tr>
-          </tbody>
-        </table>
-      </div>
-    `,
-    afterHtml: `
-      <div class="demo-after-card">
-        <div class="demo-after-kpi-strip">
-          <div>
-            <div class="demo-after-kpi-label">Edge P95</div>
-            <div class="demo-after-kpi-val">14.8 ms</div>
-          </div>
-          <div>
-            <div class="demo-after-kpi-label">Daily Fetches</div>
-            <div class="demo-after-kpi-val">1,182,410</div>
-          </div>
-        </div>
-        <table class="demo-after-table">
-          <thead>
-            <tr><th>Route</th><th class="col-num">Latency</th><th class="col-num">Errors</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>/design.md</code></td><td class="col-num">11.1 ms</td><td class="col-num">0</td></tr>
-            <tr><td><code>/v1/design.md</code></td><td class="col-num">8.8 ms</td><td class="col-num">0</td></tr>
-            <tr><td><code>/llms.txt</code></td><td class="col-num">14.8 ms</td><td class="col-num">0</td></tr>
-          </tbody>
-        </table>
-      </div>
-    `,
-    beforeChips: [
-      { id: 'T2', label: 'Bold everywhere (700)' },
-      { id: 'T4', label: 'Left proportional digits' },
-    ],
-    afterChips: [
-      { id: 'T2', label: '600 focal / 400 rows' },
-      { id: 'T4', label: 'Right tabular-nums' },
-    ],
-  },
-  ornament: {
-    beforeLabel: 'C1–C5',
-    afterLabel: 'Quiet Hairlines',
-    beforeHtml: `
-      <div class="demo-before-slop-outer">
-        <div class="demo-before-slop-inner">
-          <div class="demo-before-service-row">
-            <div class="demo-before-service-left">
-              <span class="demo-rainbow-tile demo-rainbow-1" aria-hidden="true">
-                <svg class="icon-14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
-              </span>
-              <span>Edge Worker</span>
-            </div>
-            <span class="demo-color-only-dot" style="background:#22c55e" title="Healthy"></span>
-          </div>
-          <div class="demo-before-service-row">
-            <div class="demo-before-service-left">
-              <span class="demo-rainbow-tile demo-rainbow-2" aria-hidden="true">
-                <svg class="icon-14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="1.75"/></svg>
-              </span>
-              <span>Static Assets</span>
-            </div>
-            <span class="demo-color-only-dot" style="background:#f59e0b" title="Warning"></span>
-          </div>
-          <div class="demo-before-service-row">
-            <div class="demo-before-service-left">
-              <span class="demo-rainbow-tile demo-rainbow-3" aria-hidden="true">
-                <svg class="icon-14" viewBox="0 0 16 16" fill="none"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.75"/></svg>
-              </span>
-              <span>Spec Sync</span>
-            </div>
-            <span class="demo-color-only-dot" style="background:#ef4444" title="Failed"></span>
-          </div>
-        </div>
-      </div>
-    `,
-    afterHtml: `
-      <div class="demo-after-card">
-        <div class="demo-after-list">
-          <div class="demo-after-service-row">
-            <div class="demo-after-service-left">
-              <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              <span>Edge Worker</span>
-            </div>
-            <span class="status-badge status-ok">
-              <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>Healthy</span>
-            </span>
-          </div>
-          <div class="demo-after-service-row">
-            <div class="demo-after-service-left">
-              <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1.5"/></svg>
-              <span>Static Assets</span>
-            </div>
-            <span class="status-badge status-warn">
-              <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4.5v4M8 11.25h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
-              <span>Syncing</span>
-            </span>
-          </div>
-          <div class="demo-after-service-row">
-            <div class="demo-after-service-left">
-              <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
-              <span>Spec Sync</span>
-            </div>
-            <span class="status-badge status-fail">
-              <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
-              <span>Drift</span>
-            </span>
-          </div>
-        </div>
-      </div>
-    `,
-    beforeChips: [
-      { id: 'C1', label: 'Purple glow' },
-      { id: 'C2', label: 'Rainbow tiles' },
-      { id: 'C5', label: 'Color-only dots' },
-    ],
-    afterChips: [
-      { id: 'C3', label: '1px hairlines' },
-      { id: 'C5', label: 'Icon + text labels' },
-    ],
-  },
-  spacing: {
-    beforeLabel: 'S1, S3, L1',
-    afterLabel: '4px Grid',
-    beforeHtml: `
-      <div class="demo-before-cramped">
-        <div class="demo-before-cramped-title">Viewport Gate</div>
-        <div class="demo-before-cramped-row">
-          <span>Desktop</span>
-          <span class="demo-before-cramped-meta">1440×900 · 0px</span>
-        </div>
-        <div class="demo-before-cramped-row">
-          <span style="margin-left:5px">Mobile</span>
-          <span class="demo-before-cramped-meta">390×844 · 0px</span>
-        </div>
-      </div>
-    `,
-    afterHtml: `
-      <div class="demo-after-card">
-        <div class="demo-after-aligned-grid">
-          <div class="demo-after-title">Viewport Gate</div>
-          <div class="demo-after-aligned-row">
-            <span>Desktop</span>
-            <span class="meta-mono tabular-num">1440×900 · 0px</span>
-          </div>
-          <div class="demo-after-aligned-row">
-            <span>Mobile</span>
-            <span class="meta-mono tabular-num">390×844 · 0px</span>
-          </div>
-        </div>
-      </div>
-    `,
-    beforeChips: [
-      { id: 'S3', label: '6px edge hug' },
-      { id: 'S1', label: '13px / 18px gaps' },
-      { id: 'L1', label: 'Ragged left axis' },
-    ],
-    afterChips: [
-      { id: 'S3', label: '20px inner pad' },
-      { id: 'L1', label: 'Locked baselines' },
-    ],
-  },
-};
+const rerenderCallbacks: Array<() => void> = [];
 
 function escapeHtml(text: string): string {
   return text
@@ -321,13 +106,31 @@ function escapeHtml(text: string): string {
     .replaceAll('"', '&quot;');
 }
 
-function enforcementBadgeHtml(kind: EnforcementKind): string {
+function getNestedValue(obj: unknown, path: string): string | null {
+  let cursor: unknown = obj;
+  for (const part of path.split('.')) {
+    if (cursor && typeof cursor === 'object' && part in cursor) {
+      cursor = (cursor as Record<string, unknown>)[part];
+    } else {
+      return null;
+    }
+  }
+  return typeof cursor === 'string' ? cursor : null;
+}
+
+function getRuleDisplay(rule: RuleEntry, dict: TranslationDict): { title: string; summary: string } {
+  const override = dict.rulesCopy?.[rule.id];
+  if (override) return override;
+  return { title: rule.title, summary: rule.summary };
+}
+
+function enforcementBadgeHtml(kind: EnforcementKind, dict: TranslationDict): string {
   if (kind === 'static-cli') {
     return `<span class="status-badge status-ok">
       <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M4 5.5 7 8 4 10.5M8.5 10.5H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span>Static CLI</span>
+      <span>${escapeHtml(dict.dialog.enforceStatic)}</span>
     </span>`;
   }
   if (kind === 'browser-gate') {
@@ -336,7 +139,7 @@ function enforcementBadgeHtml(kind: EnforcementKind): string {
         <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
         <path d="M2.5 6.5h11" stroke="currentColor" stroke-width="1.5"/>
       </svg>
-      <span>Browser Gate</span>
+      <span>${escapeHtml(dict.dialog.enforceBrowser)}</span>
     </span>`;
   }
   return `<span class="status-badge status-neutral">
@@ -344,22 +147,39 @@ function enforcementBadgeHtml(kind: EnforcementKind): string {
       <path d="M2.25 8s2.25-3.75 5.75-3.75S13.75 8 13.75 8s-2.25 3.75-5.75 3.75S2.25 8 2.25 8Z" stroke="currentColor" stroke-width="1.5"/>
       <circle cx="8" cy="8" r="1.5" stroke="currentColor" stroke-width="1.5"/>
     </svg>
-    <span>Visual Review</span>
+    <span>${escapeHtml(dict.dialog.enforceVisual)}</span>
   </span>`;
 }
 
 async function copyText(text: string, button: HTMLButtonElement): Promise<void> {
   const labelEl = button.querySelector<HTMLElement>('[data-copy-label]') ?? button;
-  const original = labelEl.textContent ?? 'Copy';
+  const original = labelEl.textContent ?? currentDict.hero.copy;
   try {
     await navigator.clipboard.writeText(text);
-    labelEl.textContent = 'Copied';
+    labelEl.textContent = currentDict.hero.copied;
   } catch {
-    labelEl.textContent = 'Press Ctrl+C';
+    labelEl.textContent = currentDict.hero.copyFallback;
   }
   window.setTimeout(() => {
     labelEl.textContent = original;
   }, 1600);
+}
+
+function applyStaticTranslations(dict: TranslationDict): void {
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    if (!key) return;
+    const translated = getNestedValue(dict, key);
+    if (translated !== null) {
+      el.textContent = translated;
+    }
+  });
+
+  const searchInput = document.getElementById('rule-search-input') as HTMLInputElement | null;
+  if (searchInput) searchInput.placeholder = dict.dialog.searchPlaceholder;
+
+  const langBtn = document.getElementById('lang-trigger-btn');
+  if (langBtn) langBtn.setAttribute('aria-label', dict.nav.langAria);
 }
 
 function initSpecMetadata(): void {
@@ -406,6 +226,112 @@ function initThemeSwitcher(): void {
   });
 }
 
+function setLocale(next: Locale): void {
+  currentLocale = next;
+  currentDict = getDictionary(next);
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, next);
+  } catch {
+    // Ignore storage restrictions
+  }
+  const opt = applyDocumentLocale(next);
+  const codeEl = document.getElementById('lang-current-code');
+  if (codeEl) codeEl.textContent = opt.short;
+  applyStaticTranslations(currentDict);
+  for (const fn of rerenderCallbacks) {
+    fn();
+  }
+}
+
+function initLanguageSwitcher(): void {
+  const root = document.getElementById('lang-switcher');
+  const trigger = document.getElementById('lang-trigger-btn') as HTMLButtonElement | null;
+  const menu = document.getElementById('lang-menu');
+  if (!root || !trigger || !menu) return;
+
+  const closeMenu = (returnFocus = false): void => {
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (returnFocus) trigger.focus();
+  };
+
+  const renderMenu = (): void => {
+    menu.innerHTML = LOCALE_OPTIONS.map((opt) => {
+      const active = opt.code === currentLocale;
+      return `<button
+        type="button"
+        class="lang-option"
+        role="menuitemradio"
+        aria-checked="${String(active)}"
+        data-select-locale="${opt.code}"
+      >
+        <span>${escapeHtml(opt.nativeName)}</span>
+        <span class="lang-option-meta">
+          <span>${escapeHtml(opt.short)}</span>
+          ${
+            active
+              ? `<svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`
+              : ''
+          }
+        </span>
+      </button>`;
+    }).join('');
+
+    menu.querySelectorAll<HTMLButtonElement>('[data-select-locale]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.selectLocale as Locale | undefined;
+        if (chosen) {
+          setLocale(chosen);
+        }
+        closeMenu(true);
+      });
+    });
+  };
+
+  const openMenu = (): void => {
+    renderMenu();
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    const activeEl = menu.querySelector<HTMLButtonElement>('[aria-checked="true"]');
+    activeEl?.focus();
+  };
+
+  trigger.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (menu.hidden) {
+      openMenu();
+    } else {
+      closeMenu();
+    }
+  });
+
+  menu.addEventListener('keydown', (event) => {
+    const items = [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')];
+    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeMenu(true);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      items[(currentIndex + 1) % items.length]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      items[(currentIndex - 1 + items.length) % items.length]?.focus();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!menu.hidden && !root.contains(event.target as Node)) {
+      closeMenu();
+    }
+  });
+
+  rerenderCallbacks.push(renderMenu);
+  renderMenu();
+}
+
 function initQuickConnect(): void {
   const tabs = document.querySelectorAll<HTMLButtonElement>('[data-quick-mode]');
   const cmdEl = document.getElementById('quick-command-text');
@@ -429,25 +355,632 @@ function initQuickConnect(): void {
   });
 }
 
-function initSpecimens(openRuleInspector: (opts: { tab?: DialogTab; category?: RuleCategoryId; ruleId?: string }) => void): void {
+function initValueCards(
+  openRuleInspector: (opts: { tab?: DialogTab; category?: RuleCategoryId; ruleId?: string }) => void
+): void {
+  const host = document.getElementById('value-cards-host');
+  if (!host) return;
+
+  const ruleRangeToCategory: Record<string, RuleCategoryId> = {
+    'C1–C5': 'color',
+    'R1–R4': 'radius',
+    'P1–P3': 'identity',
+    'T1–T4': 'typography',
+    'S1–S4': 'spacing',
+    'L1–L4': 'layout',
+    'M1–M3': 'motion',
+    'X1–X4': 'ux',
+    'V1–V4': 'verification',
+  };
+
+  const render = (): void => {
+    host.innerHTML = currentDict.value.cards
+      .map(
+        (card) => `
+      <article class="value-card">
+        <div class="value-card-top">
+          <span class="value-tag">${escapeHtml(card.tag)}</span>
+          <div class="chip-row" dir="ltr">
+            ${card.rules
+              .map(
+                (r) =>
+                  `<button type="button" class="rule-chip-btn${r.startsWith('V') ? ' is-gate' : ''}" data-value-range="${escapeHtml(r)}">${escapeHtml(r)}</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+        <div class="value-pain-box">
+          <svg class="icon-14 value-pain-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <span class="value-pain-label">${escapeHtml(card.painLabel)}:</span>
+            <span>${escapeHtml(card.pain)}</span>
+          </div>
+        </div>
+        <div>
+          <h3 class="value-outcome-title">${escapeHtml(card.title)}</h3>
+          <p class="value-outcome-body">${escapeHtml(card.body)}</p>
+        </div>
+      </article>
+    `
+      )
+      .join('');
+
+    host.querySelectorAll<HTMLButtonElement>('[data-value-range]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const range = btn.dataset.valueRange ?? '';
+        const cat = ruleRangeToCategory[range] ?? 'all';
+        openRuleInspector({ tab: 'rules', category: cat });
+      });
+    });
+  };
+
+  rerenderCallbacks.push(render);
+  render();
+}
+
+function initQuickstart(): void {
+  const agentTabs = document.querySelectorAll<HTMLButtonElement>('[data-agent-id]');
+  const detailHost = document.getElementById('agent-detail');
+  const promptTabs = document.querySelectorAll<HTMLButtonElement>('[data-prompt-kind]');
+  const promptTextEl = document.getElementById('prompt-recipe-text');
+  const promptCopyBtn = document.getElementById('prompt-recipe-copy-btn') as HTMLButtonElement | null;
+
+  let activeAgent: AgentId = 'skills';
+  let activePrompt: PromptKind = 'upgrade';
+
+  const renderAgent = (): void => {
+    if (!detailHost) return;
+    const commands = AGENT_DOCK_COMMANDS[activeAgent];
+    const note = currentDict.quickstart.toolNotes[activeAgent];
+    detailHost.innerHTML = `
+      <div class="dock-command-stack">
+        ${commands
+          .map(
+            (item, idx) => `
+          <div class="dock-command-item">
+            <div class="dock-cmd-meta">
+              <span class="dock-path" dir="ltr">${escapeHtml(item.path)}</span>
+              <span class="status-badge status-neutral">${escapeHtml(item.scope)}</span>
+            </div>
+            <div class="command-bar">
+              <code class="command-text" dir="ltr">${escapeHtml(item.command)}</code>
+              <button type="button" class="btn btn-primary btn-copy" data-dock-copy-index="${idx}">
+                <span data-copy-label>${escapeHtml(currentDict.hero.copy)}</span>
+              </button>
+            </div>
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+      <p class="dock-note">${escapeHtml(note)}</p>
+    `;
+
+    detailHost.querySelectorAll<HTMLButtonElement>('[data-dock-copy-index]').forEach((copyBtn) => {
+      copyBtn.addEventListener('click', () => {
+        const idx = Number.parseInt(copyBtn.dataset.dockCopyIndex ?? '0', 10);
+        const target = commands[idx];
+        if (target) {
+          void copyText(target.command, copyBtn);
+        }
+      });
+    });
+  };
+
+  const renderPrompt = (): void => {
+    if (!promptTextEl) return;
+    promptTextEl.textContent =
+      activePrompt === 'upgrade'
+        ? currentDict.quickstart.promptUpgradeText
+        : currentDict.quickstart.promptNewText;
+  };
+
+  agentTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeAgent = (tab.dataset.agentId as AgentId | undefined) ?? 'skills';
+      agentTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      renderAgent();
+    });
+  });
+
+  promptTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activePrompt = (tab.dataset.promptKind as PromptKind | undefined) ?? 'upgrade';
+      promptTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      renderPrompt();
+    });
+  });
+
+  promptCopyBtn?.addEventListener('click', () => {
+    const text =
+      activePrompt === 'upgrade'
+        ? currentDict.quickstart.promptUpgradeText
+        : currentDict.quickstart.promptNewText;
+    void copyText(text, promptCopyBtn);
+  });
+
+  rerenderCallbacks.push(() => {
+    renderAgent();
+    renderPrompt();
+  });
+
+  renderAgent();
+  renderPrompt();
+}
+
+function initSpecimens(
+  openRuleInspector: (opts: { tab?: DialogTab; category?: RuleCategoryId; ruleId?: string }) => void
+): void {
   const stage = document.getElementById('specimen-stage');
   const tabs = document.querySelectorAll<HTMLButtonElement>('[data-specimen-id]');
   const viewBtns = document.querySelectorAll<HTMLButtonElement>('[data-specimen-view]');
   const gridBtn = document.getElementById('grid-overlay-toggle');
   if (!stage) return;
 
-  let activeSpecimen: SpecimenId = 'radius';
+  let activeSpecimen: SpecimenId = 'product';
   let activeView: SpecimenView = 'compare';
   let showGrid = false;
 
+  // Interactive demo state (preserved cleanly across clicks)
+  let afterProductState: 'live' | 'empty' = 'live';
+  let afterDeployStatus: 'idle' | 'loading' | 'done' = 'idle';
+  let afterInviteStatus: 'idle' | 'loading' | 'done' = 'idle';
+  let afterInviteValue = '';
+  let afterInviteValidation: 'idle' | 'error' | 'valid' = 'idle';
+  let beforeInviteTouched = false;
+  let beforeDeployClicks = 0;
+
+  let deployTimer: number | undefined;
+  let inviteTimer: number | undefined;
+
+  const buildSpecimenMarkup = (): {
+    beforeLabel: string;
+    afterLabel: string;
+    beforeHtml: string;
+    afterHtml: string;
+    beforeChips: readonly { readonly id: string; readonly label: string }[];
+    afterChips: readonly { readonly id: string; readonly label: string }[];
+  } => {
+    const lab = currentDict.lab;
+
+    if (activeSpecimen === 'product') {
+      const p = lab.productDemo;
+      const beforeHtml = `
+        <div class="demo-before-product">
+          <div class="demo-before-product-inner">
+            <span class="demo-before-ai-badge">${escapeHtml(p.aiTag)}</span>
+            <h4 class="demo-before-product-title">${escapeHtml(p.title)}</h4>
+            <p class="demo-before-product-sub">${escapeHtml(p.subtitleBefore)}</p>
+            <div class="demo-before-product-kpis">
+              <div class="demo-before-product-kpi">
+                <b>$48,920</b>
+                <span>${escapeHtml(p.metricRevenue)}</span>
+              </div>
+              <div class="demo-before-product-kpi">
+                <b>14.8ms</b>
+                <span>${escapeHtml(p.metricLatency)}</span>
+              </div>
+              <div class="demo-before-product-kpi">
+                <b>0.02%</b>
+                <span>${escapeHtml(p.metricErrorRate)}</span>
+              </div>
+            </div>
+            <div class="demo-before-service-row">
+              <div class="demo-before-service-left">
+                <span class="demo-rainbow-tile demo-rainbow-1" aria-hidden="true">
+                  <svg class="icon-14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                </span>
+                <span>${escapeHtml(p.rowApi)}</span>
+              </div>
+              <span class="demo-color-only-dot" style="background:#22c55e" title="${escapeHtml(p.statusHealthy)}"></span>
+            </div>
+            <div class="demo-before-product-actions">
+              <button type="button" class="demo-before-slop-cta" id="before-product-deploy-btn">
+                ${escapeHtml(p.deployBtn)}${beforeDeployClicks > 0 ? ` (${beforeDeployClicks})` : ''}
+              </button>
+              <button type="button" class="demo-before-pill">${escapeHtml(p.previewBtn)}</button>
+            </div>
+            <p class="demo-before-dead-note">${escapeHtml(p.beforeDeadHint)}</p>
+          </div>
+        </div>
+      `;
+
+      const deployBtnContent =
+        afterDeployStatus === 'loading'
+          ? `<span class="demo-spinner" aria-hidden="true"></span><span>${escapeHtml(p.deployingBtn)}</span>`
+          : afterDeployStatus === 'done'
+            ? `<svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${escapeHtml(p.deployedBtn)}</span>`
+            : `<span>${escapeHtml(p.deployBtn)}</span>`;
+
+      const afterBodyHtml =
+        afterProductState === 'empty'
+          ? `
+            <div class="demo-empty-state">
+              <div class="demo-after-title">${escapeHtml(p.emptyTitle)}</div>
+              <p>${escapeHtml(p.emptyBody)}</p>
+              <button type="button" class="btn btn-subtle btn-compact" id="after-empty-restore-btn">
+                ${escapeHtml(p.emptyAction)}
+              </button>
+            </div>
+          `
+          : `
+            <div class="demo-after-kpis-3">
+              <div>
+                <div class="demo-after-kpi-label">${escapeHtml(p.metricRevenue)}</div>
+                <div class="demo-after-kpi-val" dir="ltr">$48,920</div>
+              </div>
+              <div>
+                <div class="demo-after-kpi-label">${escapeHtml(p.metricLatency)}</div>
+                <div class="demo-after-kpi-val" dir="ltr">14.8 ms</div>
+              </div>
+              <div>
+                <div class="demo-after-kpi-label">${escapeHtml(p.metricErrorRate)}</div>
+                <div class="demo-after-kpi-val" dir="ltr">0.02%</div>
+              </div>
+            </div>
+            <div class="demo-after-list">
+              <div class="demo-after-service-row">
+                <div class="demo-after-service-left">
+                  <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span>${escapeHtml(p.rowApi)}</span>
+                </div>
+                <span class="status-badge status-ok">
+                  <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>${escapeHtml(p.statusHealthy)}</span>
+                </span>
+              </div>
+              <div class="demo-after-service-row">
+                <div class="demo-after-service-left">
+                  <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1.5"/></svg>
+                  <span>${escapeHtml(p.rowWeb)}</span>
+                </div>
+                <span class="status-badge ${afterDeployStatus === 'done' ? 'status-ok' : 'status-warn'}">
+                  <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    ${
+                      afterDeployStatus === 'done'
+                        ? '<path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>'
+                        : '<path d="M8 4.5v4M8 11.25h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>'
+                    }
+                  </svg>
+                  <span>${escapeHtml(afterDeployStatus === 'done' ? p.statusHealthy : p.statusSyncing)}</span>
+                </span>
+              </div>
+            </div>
+            <div class="demo-after-actions">
+              <button
+                type="button"
+                class="btn btn-primary btn-compact"
+                id="after-product-deploy-btn"
+                ${afterDeployStatus === 'loading' ? 'disabled' : ''}
+              >
+                ${deployBtnContent}
+              </button>
+              <button type="button" class="btn btn-subtle btn-compact" id="after-product-reset-btn">
+                ${escapeHtml(p.previewBtn)}
+              </button>
+            </div>
+            <p class="demo-after-feedback${afterDeployStatus === 'done' ? ' is-done' : ''}" role="status" aria-live="polite">
+              ${escapeHtml(afterDeployStatus === 'done' ? p.afterFeedbackDone : p.afterFeedbackIdle)}
+            </p>
+          `;
+
+      const afterHtml = `
+        <div class="demo-after-tray">
+          <div class="demo-after-card">
+            <div class="demo-after-product-head">
+              <div>
+                <h4 class="demo-after-title">${escapeHtml(p.title)}</h4>
+                <p class="demo-after-sub">${escapeHtml(p.subtitleAfter)}</p>
+              </div>
+              <div class="segmented-control" role="group" aria-label="Demo state">
+                <button type="button" class="seg-btn${afterProductState === 'live' ? ' is-active' : ''}" data-after-mode="live" aria-pressed="${String(afterProductState === 'live')}">
+                  ${escapeHtml(p.stateLive)}
+                </button>
+                <button type="button" class="seg-btn${afterProductState === 'empty' ? ' is-active' : ''}" data-after-mode="empty" aria-pressed="${String(afterProductState === 'empty')}">
+                  ${escapeHtml(p.stateEmpty)}
+                </button>
+              </div>
+            </div>
+            ${afterBodyHtml}
+          </div>
+        </div>
+      `;
+
+      return {
+        beforeLabel: p.beforeBadge,
+        afterLabel: p.afterBadge,
+        beforeHtml,
+        afterHtml,
+        beforeChips: p.beforeChips,
+        afterChips: p.afterChips,
+      };
+    }
+
+    if (activeSpecimen === 'motion') {
+      const m = lab.motionDemo;
+      const beforeHtml = `
+        <div class="demo-before-motion-card">
+          <span class="demo-before-ai-badge">NEW ✨</span>
+          <div class="demo-after-title">${escapeHtml(m.beforeTitle)}</div>
+          <p class="demo-after-sub">${escapeHtml(m.beforeSub)}</p>
+          <div class="demo-before-input-row">
+            <input
+              type="text"
+              class="demo-before-input${beforeInviteTouched ? ' is-bad' : ''}"
+              placeholder="${escapeHtml(m.beforeInputPlaceholder)}"
+              aria-label="${escapeHtml(m.beforeTitle)}"
+            />
+            <button type="button" class="demo-before-pill demo-before-pill-primary" id="before-invite-btn">
+              ${escapeHtml(m.beforeBtn)}
+            </button>
+          </div>
+          <div class="demo-before-raw-err">${beforeInviteTouched ? escapeHtml(m.beforeErrorRaw) : ''}</div>
+        </div>
+      `;
+
+      const saveBtnInner =
+        afterInviteStatus === 'loading'
+          ? `<span class="demo-spinner" aria-hidden="true"></span><span>${escapeHtml(m.afterSavingBtn)}</span>`
+          : afterInviteStatus === 'done'
+            ? `<svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${escapeHtml(m.afterSavedBtn)}</span>`
+            : `<span>${escapeHtml(m.afterSaveBtn)}</span>`;
+
+      const inputClass =
+        afterInviteValidation === 'error'
+          ? 'demo-input is-error'
+          : afterInviteValidation === 'valid'
+            ? 'demo-input is-valid'
+            : 'demo-input';
+
+      const msgClass =
+        afterInviteValidation === 'error'
+          ? 'demo-form-msg is-error'
+          : afterInviteValidation === 'valid'
+            ? 'demo-form-msg is-valid'
+            : 'demo-form-msg';
+
+      const msgText =
+        afterInviteValidation === 'error'
+          ? m.afterInputError
+          : afterInviteValidation === 'valid'
+            ? m.afterInputValid
+            : m.afterHint;
+
+      const afterHtml = `
+        <div class="demo-after-tray">
+          <div class="demo-after-card">
+            <div class="demo-after-title">${escapeHtml(m.afterTitle)}</div>
+            <p class="demo-after-sub">${escapeHtml(m.afterSub)}</p>
+            <div class="demo-form-group">
+              <label class="demo-form-label" for="after-invite-input">${escapeHtml(m.afterInputLabel)}</label>
+              <div class="demo-form-row">
+                <input
+                  id="after-invite-input"
+                  type="email"
+                  class="${inputClass}"
+                  value="${escapeHtml(afterInviteValue)}"
+                  placeholder="${escapeHtml(m.afterInputPlaceholder)}"
+                />
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  id="after-invite-btn"
+                  ${afterInviteStatus === 'loading' ? 'disabled' : ''}
+                >
+                  ${saveBtnInner}
+                </button>
+              </div>
+              <div class="${msgClass}" role="status" aria-live="polite">
+                ${
+                  afterInviteValidation === 'error'
+                    ? '<svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4.5v4M8 11.25h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>'
+                    : afterInviteValidation === 'valid'
+                      ? '<svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                      : ''
+                }
+                <span>${escapeHtml(msgText)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      return {
+        beforeLabel: m.beforeBadge,
+        afterLabel: m.afterBadge,
+        beforeHtml,
+        afterHtml,
+        beforeChips: m.beforeChips,
+        afterChips: m.afterChips,
+      };
+    }
+
+    if (activeSpecimen === 'radius') {
+      const r = lab.radiusDemo;
+      return {
+        beforeLabel: r.beforeBadge,
+        afterLabel: r.afterBadge,
+        beforeHtml: `
+          <div class="demo-before-card">
+            <div class="demo-before-inner">
+              <div class="demo-after-title">${escapeHtml(r.cardTitle)}</div>
+              <p class="demo-after-sub">${escapeHtml(r.beforeSub)}</p>
+            </div>
+            <div class="demo-before-actions">
+              <button type="button" class="demo-before-pill demo-before-pill-primary">${escapeHtml(r.promote)}</button>
+              <button type="button" class="demo-before-pill">${escapeHtml(r.rollback)}</button>
+              <button type="button" class="demo-before-pill">${escapeHtml(r.logs)}</button>
+            </div>
+          </div>
+        `,
+        afterHtml: `
+          <div class="demo-after-tray">
+            <div class="demo-after-card">
+              <div class="demo-after-inner">
+                <div class="demo-after-title">${escapeHtml(r.cardTitle)}</div>
+                <p class="demo-after-sub">${escapeHtml(r.afterSub)}</p>
+              </div>
+              <div class="demo-after-actions">
+                <button type="button" class="btn btn-primary btn-compact">${escapeHtml(r.promote)}</button>
+                <button type="button" class="btn btn-subtle btn-compact">${escapeHtml(r.rollback)}</button>
+                <button type="button" class="btn btn-subtle btn-compact">${escapeHtml(r.logs)}</button>
+              </div>
+            </div>
+          </div>
+        `,
+        beforeChips: r.beforeChips,
+        afterChips: r.afterChips,
+      };
+    }
+
+    if (activeSpecimen === 'numbers') {
+      const n = lab.numbersDemo;
+      return {
+        beforeLabel: n.beforeBadge,
+        afterLabel: n.afterBadge,
+        beforeHtml: `
+          <div class="demo-after-card">
+            <div class="demo-before-kpi-row">
+              <div class="demo-before-kpi">${escapeHtml(n.kpiP95)}: 14.8ms</div>
+              <div class="demo-before-kpi">${escapeHtml(n.kpiHits)}: 1,182,410</div>
+            </div>
+            <table class="demo-before-table">
+              <thead>
+                <tr><th>${escapeHtml(n.colRoute)}</th><th>${escapeHtml(n.colLatency)}</th><th>${escapeHtml(n.colErrors)}</th></tr>
+              </thead>
+              <tbody>
+                <tr><td dir="ltr">/design.md</td><td dir="ltr">11.1 ms</td><td>0</td></tr>
+                <tr><td dir="ltr">/v1/design.md</td><td dir="ltr">8.8 ms</td><td>0</td></tr>
+                <tr><td dir="ltr">/llms.txt</td><td dir="ltr">14.8 ms</td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        afterHtml: `
+          <div class="demo-after-card">
+            <div class="demo-after-kpi-strip">
+              <div>
+                <div class="demo-after-kpi-label">${escapeHtml(n.kpiP95)}</div>
+                <div class="demo-after-kpi-val" dir="ltr">14.8 ms</div>
+              </div>
+              <div>
+                <div class="demo-after-kpi-label">${escapeHtml(n.kpiHits)}</div>
+                <div class="demo-after-kpi-val" dir="ltr">1,182,410</div>
+              </div>
+            </div>
+            <table class="demo-after-table">
+              <thead>
+                <tr><th>${escapeHtml(n.colRoute)}</th><th class="col-num">${escapeHtml(n.colLatency)}</th><th class="col-num">${escapeHtml(n.colErrors)}</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code dir="ltr">/design.md</code></td><td class="col-num" dir="ltr">11.1 ms</td><td class="col-num">0</td></tr>
+                <tr><td><code dir="ltr">/v1/design.md</code></td><td class="col-num" dir="ltr">8.8 ms</td><td class="col-num">0</td></tr>
+                <tr><td><code dir="ltr">/llms.txt</code></td><td class="col-num" dir="ltr">14.8 ms</td><td class="col-num">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        beforeChips: n.beforeChips,
+        afterChips: n.afterChips,
+      };
+    }
+
+    const s = lab.surfaceDemo;
+    return {
+      beforeLabel: s.beforeBadge,
+      afterLabel: s.afterBadge,
+      beforeHtml: `
+        <div class="demo-before-slop-outer">
+          <div class="demo-before-slop-inner">
+            <div class="demo-before-service-row">
+              <div class="demo-before-service-left">
+                <span class="demo-rainbow-tile demo-rainbow-1" aria-hidden="true">
+                  <svg class="icon-14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                </span>
+                <span>${escapeHtml(s.svc1)}</span>
+              </div>
+              <span class="demo-color-only-dot" style="background:#22c55e" title="${escapeHtml(s.statusOk)}"></span>
+            </div>
+            <div class="demo-before-service-row">
+              <div class="demo-before-service-left">
+                <span class="demo-rainbow-tile demo-rainbow-2" aria-hidden="true">
+                  <svg class="icon-14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="1.75"/></svg>
+                </span>
+                <span>${escapeHtml(s.svc2)}</span>
+              </div>
+              <span class="demo-color-only-dot" style="background:#f59e0b" title="${escapeHtml(s.statusWarn)}"></span>
+            </div>
+            <div class="demo-before-service-row">
+              <div class="demo-before-service-left">
+                <span class="demo-rainbow-tile demo-rainbow-3" aria-hidden="true">
+                  <svg class="icon-14" viewBox="0 0 16 16" fill="none"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.75"/></svg>
+                </span>
+                <span>${escapeHtml(s.svc3)}</span>
+              </div>
+              <span class="demo-color-only-dot" style="background:#ef4444" title="${escapeHtml(s.statusFail)}"></span>
+            </div>
+          </div>
+        </div>
+      `,
+      afterHtml: `
+        <div class="demo-after-card">
+          <div class="demo-after-list">
+            <div class="demo-after-service-row">
+              <div class="demo-after-service-left">
+                <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>${escapeHtml(s.svc1)}</span>
+              </div>
+              <span class="status-badge status-ok">
+                <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>${escapeHtml(s.statusOk)}</span>
+              </span>
+            </div>
+            <div class="demo-after-service-row">
+              <div class="demo-after-service-left">
+                <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1.5"/></svg>
+                <span>${escapeHtml(s.svc2)}</span>
+              </div>
+              <span class="status-badge status-warn">
+                <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4.5v4M8 11.25h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                <span>${escapeHtml(s.statusWarn)}</span>
+              </span>
+            </div>
+            <div class="demo-after-service-row">
+              <div class="demo-after-service-left">
+                <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
+                <span>${escapeHtml(s.svc3)}</span>
+              </div>
+              <span class="status-badge status-fail">
+                <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                <span>${escapeHtml(s.statusFail)}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      `,
+      beforeChips: s.beforeChips,
+      afterChips: s.afterChips,
+    };
+  };
+
   const render = (): void => {
-    const def = SPECIMENS[activeSpecimen];
+    const def = buildSpecimenMarkup();
     stage.dataset.view = activeView;
     stage.dataset.grid = showGrid ? 'on' : 'off';
     stage.innerHTML = `
       <article class="specimen-pane specimen-pane-before">
         <div class="specimen-pane-head">
-          <strong>Before</strong>
+          <strong>${escapeHtml(currentDict.lab.beforeHeading)}</strong>
           <span class="status-badge status-fail">
             <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
@@ -468,7 +1001,7 @@ function initSpecimens(openRuleInspector: (opts: { tab?: DialogTab; category?: R
 
       <article class="specimen-pane specimen-pane-after">
         <div class="specimen-pane-head">
-          <strong>After</strong>
+          <strong>${escapeHtml(currentDict.lab.afterHeading)}</strong>
           <span class="status-badge status-ok">
             <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
@@ -488,17 +1021,104 @@ function initSpecimens(openRuleInspector: (opts: { tab?: DialogTab; category?: R
       </article>
     `;
 
+    // Wire rule chips
     stage.querySelectorAll<HTMLButtonElement>('[data-specimen-rule]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const ruleId = btn.dataset.specimenRule;
         if (ruleId) openRuleInspector({ tab: 'rules', category: 'all', ruleId });
       });
     });
+
+    // Wire interactive Product UI demo controls
+    stage.querySelector<HTMLButtonElement>('#before-product-deploy-btn')?.addEventListener('click', () => {
+      beforeDeployClicks += 1;
+      render();
+    });
+
+    stage.querySelectorAll<HTMLButtonElement>('[data-after-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        afterProductState = btn.dataset.afterMode === 'empty' ? 'empty' : 'live';
+        render();
+      });
+    });
+
+    stage.querySelector<HTMLButtonElement>('#after-empty-restore-btn')?.addEventListener('click', () => {
+      afterProductState = 'live';
+      render();
+    });
+
+    stage.querySelector<HTMLButtonElement>('#after-product-deploy-btn')?.addEventListener('click', () => {
+      if (afterDeployStatus === 'loading') return;
+      if (deployTimer !== undefined) window.clearTimeout(deployTimer);
+      afterDeployStatus = 'loading';
+      render();
+      deployTimer = window.setTimeout(() => {
+        afterDeployStatus = 'done';
+        render();
+      }, 520);
+    });
+
+    stage.querySelector<HTMLButtonElement>('#after-product-reset-btn')?.addEventListener('click', () => {
+      afterDeployStatus = 'idle';
+      render();
+    });
+
+    // Wire interactive Motion & UX form demo controls
+    stage.querySelector<HTMLButtonElement>('#before-invite-btn')?.addEventListener('click', () => {
+      beforeInviteTouched = true;
+      render();
+    });
+
+    const inviteInput = stage.querySelector<HTMLInputElement>('#after-invite-input');
+    inviteInput?.addEventListener('input', () => {
+      afterInviteValue = inviteInput.value;
+      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(afterInviteValue.trim());
+      if (afterInviteValue.trim().length === 0) {
+        afterInviteValidation = 'idle';
+      } else {
+        afterInviteValidation = valid ? 'valid' : 'error';
+      }
+      if (afterInviteStatus === 'done') afterInviteStatus = 'idle';
+      // Update validation class/message in place without losing cursor focus
+      inviteInput.classList.toggle('is-error', afterInviteValidation === 'error');
+      inviteInput.classList.toggle('is-valid', afterInviteValidation === 'valid');
+      const msgEl = stage.querySelector<HTMLElement>('.demo-form-msg');
+      if (msgEl) {
+        msgEl.classList.toggle('is-error', afterInviteValidation === 'error');
+        msgEl.classList.toggle('is-valid', afterInviteValidation === 'valid');
+        const m = currentDict.lab.motionDemo;
+        msgEl.textContent =
+          afterInviteValidation === 'error'
+            ? m.afterInputError
+            : afterInviteValidation === 'valid'
+              ? m.afterInputValid
+              : m.afterHint;
+      }
+    });
+
+    stage.querySelector<HTMLButtonElement>('#after-invite-btn')?.addEventListener('click', () => {
+      if (afterInviteStatus === 'loading') return;
+      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(afterInviteValue.trim());
+      if (!valid) {
+        afterInviteValidation = 'error';
+        render();
+        stage.querySelector<HTMLInputElement>('#after-invite-input')?.focus();
+        return;
+      }
+      if (inviteTimer !== undefined) window.clearTimeout(inviteTimer);
+      afterInviteValidation = 'valid';
+      afterInviteStatus = 'loading';
+      render();
+      inviteTimer = window.setTimeout(() => {
+        afterInviteStatus = 'done';
+        render();
+      }, 480);
+    });
   };
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      activeSpecimen = (tab.dataset.specimenId as SpecimenId | undefined) ?? 'radius';
+      activeSpecimen = (tab.dataset.specimenId as SpecimenId | undefined) ?? 'product';
       tabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('is-active', active);
@@ -526,63 +1146,36 @@ function initSpecimens(openRuleInspector: (opts: { tab?: DialogTab; category?: R
     stage.dataset.grid = showGrid ? 'on' : 'off';
   });
 
+  rerenderCallbacks.push(render);
   render();
 }
 
-function initAgentDock(): void {
-  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-agent-id]');
-  const detailHost = document.getElementById('agent-detail');
-  if (!detailHost) return;
+function initFaq(): void {
+  const host = document.getElementById('faq-list-host');
+  if (!host) return;
 
-  let activeAgent: AgentId = 'skills';
+  const formatInlineCode = (text: string): string =>
+    escapeHtml(text).replace(/`([^`]+)`/g, '<code dir="ltr">$1</code>');
 
   const render = (): void => {
-    const cfg = AGENT_DOCK[activeAgent];
-    detailHost.innerHTML = `
-      <div class="dock-command-stack">
-        ${cfg.items
-          .map(
-            (item, idx) => `
-          <div class="dock-command-item">
-            <div class="dock-cmd-meta">
-              <span class="dock-path">${escapeHtml(item.path)}</span>
-              <span class="status-badge status-neutral">${escapeHtml(item.scope)}</span>
-            </div>
-            <div class="command-bar">
-              <code class="command-text">${escapeHtml(item.command)}</code>
-              <button type="button" class="btn btn-primary btn-copy" data-dock-copy-index="${idx}">
-                <span data-copy-label>Copy</span>
-              </button>
-            </div>
-          </div>
-        `
-          )
-          .join('')}
-      </div>
-    `;
-    detailHost.querySelectorAll<HTMLButtonElement>('[data-dock-copy-index]').forEach((copyBtn) => {
-      copyBtn.addEventListener('click', () => {
-        const idx = Number.parseInt(copyBtn.dataset.dockCopyIndex ?? '0', 10);
-        const target = cfg.items[idx];
-        if (target) {
-          void copyText(target.command, copyBtn);
-        }
-      });
-    });
+    host.innerHTML = currentDict.verify.faqs
+      .map(
+        (item, idx) => `
+      <details class="faq-item"${idx === 0 ? ' open' : ''}>
+        <summary class="faq-summary">
+          <span>${escapeHtml(item.q)}</span>
+          <svg class="icon-16 faq-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
+        <div class="faq-answer">${formatInlineCode(item.a)}</div>
+      </details>
+    `
+      )
+      .join('');
   };
 
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      activeAgent = (tab.dataset.agentId as AgentId | undefined) ?? 'skills';
-      tabs.forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      render();
-    });
-  });
-
+  rerenderCallbacks.push(render);
   render();
 }
 
@@ -599,7 +1192,7 @@ function initInspectorDialog(): (opts: {
   const rawPanel = document.getElementById('dialog-panel-raw');
   const tabsHost = document.getElementById('rule-category-tabs');
   const bodyHost = document.getElementById('rules-ledger-body');
-  const countEl = document.getElementById('rules-visible-count');
+  const countLabelEl = document.getElementById('rules-visible-label');
   const searchInput = document.getElementById('rule-search-input') as HTMLInputElement | null;
 
   let activeTab: DialogTab = 'rules';
@@ -621,13 +1214,14 @@ function initInspectorDialog(): (opts: {
     if (!tabsHost) return;
     tabsHost.innerHTML = RULE_CATEGORIES.map((cat) => {
       const active = cat.id === activeCategory;
+      const label = currentDict.dialog.categories[cat.id] ?? cat.label;
       return `<button
         type="button"
         class="cat-tab${active ? ' is-active' : ''}"
         role="tab"
         aria-selected="${String(active)}"
         data-cat-id="${cat.id}"
-      >${cat.label}</button>`;
+      >${escapeHtml(label)}</button>`;
     }).join('');
 
     tabsHost.querySelectorAll<HTMLButtonElement>('[data-cat-id]').forEach((btn) => {
@@ -646,21 +1240,28 @@ function initInspectorDialog(): (opts: {
     const filtered = RULES.filter((rule) => {
       if (activeCategory !== 'all' && rule.category !== activeCategory) return false;
       if (!q) return true;
+      const localized = getRuleDisplay(rule, currentDict);
       return (
         rule.id.toLowerCase().includes(q) ||
         rule.title.toLowerCase().includes(q) ||
         rule.summary.toLowerCase().includes(q) ||
+        localized.title.toLowerCase().includes(q) ||
+        localized.summary.toLowerCase().includes(q) ||
         rule.category.toLowerCase().includes(q)
       );
     });
 
-    if (countEl) countEl.textContent = String(filtered.length);
+    if (countLabelEl) {
+      countLabelEl.textContent = currentDict.dialog.countTemplate
+        .replace('{visible}', String(filtered.length))
+        .replace('{total}', String(RULES.length));
+    }
 
     if (filtered.length === 0) {
       bodyHost.innerHTML = `
         <div class="ledger-empty">
-          <p>No rules match <code>${escapeHtml(query.trim())}</code>.</p>
-          <button type="button" class="btn btn-subtle btn-compact" id="reset-rules-btn">Reset filters</button>
+          <p>${escapeHtml(currentDict.dialog.noMatchPrefix)} <code>${escapeHtml(query.trim())}</code>.</p>
+          <button type="button" class="btn btn-subtle btn-compact" id="reset-rules-btn">${escapeHtml(currentDict.dialog.resetFilters)}</button>
         </div>
       `;
       document.getElementById('reset-rules-btn')?.addEventListener('click', () => {
@@ -678,16 +1279,17 @@ function initInspectorDialog(): (opts: {
       .map((rule) => {
         const isGate = rule.category === 'verification';
         const isHit = highlightedRuleId === rule.id;
+        const display = getRuleDisplay(rule, currentDict);
         return `
           <div class="ledger-row${isHit ? ' is-highlighted' : ''}" data-rule-row="${escapeHtml(rule.id)}">
-            <div>
+            <div dir="ltr">
               <span class="ledger-id${isGate ? ' is-gate' : ''}">${escapeHtml(rule.id)}</span>
             </div>
             <div>
-              <h3 class="ledger-rule-title">${escapeHtml(rule.title)}</h3>
-              <p class="ledger-rule-summary">${escapeHtml(rule.summary)}</p>
+              <h3 class="ledger-rule-title">${escapeHtml(display.title)}</h3>
+              <p class="ledger-rule-summary">${escapeHtml(display.summary)}</p>
             </div>
-            <div class="ledger-enforcement">${enforcementBadgeHtml(rule.enforcement)}</div>
+            <div class="ledger-enforcement">${enforcementBadgeHtml(rule.enforcement, currentDict)}</div>
           </div>
         `;
       })
@@ -774,10 +1376,22 @@ function initInspectorDialog(): (opts: {
   });
 
   document.querySelectorAll<HTMLElement>('[data-open-category]').forEach((card) => {
-    card.addEventListener('click', () => {
+    const activate = (): void => {
       const cat = card.dataset.openCategory as RuleCategoryId | undefined;
       if (cat) openInspector({ tab: 'rules', category: cat });
+    };
+    card.addEventListener('click', activate);
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activate();
+      }
     });
+  });
+
+  rerenderCallbacks.push(() => {
+    renderCategoryTabs();
+    renderRows();
   });
 
   renderCategoryTabs();
@@ -785,9 +1399,18 @@ function initInspectorDialog(): (opts: {
   return openInspector;
 }
 
+// Boot
 initSpecMetadata();
 initThemeSwitcher();
+const initialOpt = applyDocumentLocale(currentLocale);
+const initialCodeEl = document.getElementById('lang-current-code');
+if (initialCodeEl) initialCodeEl.textContent = initialOpt.short;
+applyStaticTranslations(currentDict);
+
+initLanguageSwitcher();
 initQuickConnect();
 const openInspector = initInspectorDialog();
+initValueCards(openInspector);
+initQuickstart();
 initSpecimens(openInspector);
-initAgentDock();
+initFaq();

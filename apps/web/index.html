@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>T2 Design Standard — Universal UI Craft & Verification Spec</title>
+    <title>t2.design — Make AI-Built UI Look &amp; Feel Like a Real Product</title>
     <meta
       name="description"
-      content="25 universal UI craft rules (R1-P4) and 4 mandatory 3-viewport browser verification gates (V1-V4) in one markdown URL: https://t2.design/design.md."
+      content="Remove AI-slop styling from Cursor, Claude Code, and Antigravity projects. 32 UI craft, typography, micro-motion & UX rules plus 4 mandatory 3-viewport browser checks."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="text/markdown" title="T2 Design Standard (Markdown)" href="/design.md" />
@@ -26,19 +26,32 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('t2-theme');
+          var savedTheme = localStorage.getItem('t2-theme');
           var dark =
-            saved === 'dark' ||
-            (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            savedTheme === 'dark' ||
+            (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         } catch (e) {
           document.documentElement.dataset.theme = 'light';
+        }
+
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var qLang = (params.get('lang') || '').toLowerCase();
+          var savedLang = (localStorage.getItem('t2-lang') || '').toLowerCase();
+          var valid = { en: 'ltr', de: 'ltr', ja: 'ltr', ar: 'rtl', zh: 'ltr' };
+          var lang = valid[qLang] ? qLang : valid[savedLang] ? savedLang : 'en';
+          document.documentElement.lang = lang;
+          document.documentElement.dir = valid[lang];
+        } catch (e) {
+          document.documentElement.lang = 'en';
+          document.documentElement.dir = 'ltr';
         }
       })();
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content" data-i18n="nav.skip">Skip to content</a>
 
     <header class="site-header">
       <div class="container header-inner">
@@ -49,18 +62,19 @@
             <path d="M11 12.5H21M16 12.5V20.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
           </svg>
           <span class="brand-name">t2.design</span>
-          <span class="version-tag" id="header-version">v1.0.0</span>
+          <span class="version-tag" id="header-version">v1.1.0</span>
         </a>
 
         <nav class="header-nav" aria-label="Primary sections">
-          <a href="#grammar">Grammar</a>
-          <a href="#specimens">Specimens</a>
-          <a href="#verify">Verify</a>
+          <a href="#value" data-i18n="nav.value">Why T2</a>
+          <a href="#quickstart" data-i18n="nav.quickstart">How to Use</a>
+          <a href="#specimens" data-i18n="nav.demo">Live Demo</a>
+          <a href="#grammar" data-i18n="nav.rules">Spec</a>
         </nav>
 
         <div class="header-actions">
-          <button type="button" class="btn btn-subtle btn-compact" id="open-rules-btn">
-            <span>29 Rules</span>
+          <button type="button" class="btn btn-subtle btn-compact header-rules-btn" id="open-rules-btn">
+            <span data-i18n="nav.rulesButton">36 Rules</span>
           </button>
 
           <a class="btn btn-subtle btn-compact header-raw-link" href="/design.md">
@@ -93,7 +107,7 @@
                   stroke-linecap="round"
                 />
               </svg>
-              <span class="seg-label">Light</span>
+              <span class="seg-label" data-i18n="nav.themeLight">Light</span>
             </button>
             <button
               type="button"
@@ -110,51 +124,107 @@
                   stroke-linejoin="round"
                 />
               </svg>
-              <span class="seg-label">Dark</span>
+              <span class="seg-label" data-i18n="nav.themeDark">Dark</span>
             </button>
+          </div>
+
+          <!-- Top-Right Globe Language Switcher (EN / DE / JA / AR / ZH) -->
+          <div class="lang-switcher" id="lang-switcher">
+            <button
+              type="button"
+              class="btn btn-subtle btn-compact lang-btn"
+              id="lang-trigger-btn"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="lang-menu"
+              aria-label="Select language"
+            >
+              <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="5.75" stroke="currentColor" stroke-width="1.5" />
+                <path
+                  d="M2.5 8h11M8 2.25c1.65 1.65 2.5 3.55 2.5 5.75S9.65 12.1 8 13.75C6.35 12.1 5.5 10.2 5.5 8S6.35 3.9 8 2.25Z"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="lang-code" id="lang-current-code">EN</span>
+            </button>
+            <div class="lang-menu" id="lang-menu" role="menu" aria-labelledby="lang-trigger-btn" hidden>
+              <!-- Rendered by src/main.ts -->
+            </div>
           </div>
         </div>
       </div>
 
       <nav class="mobile-subnav" aria-label="Section links">
         <div class="container mobile-subnav-inner">
-          <a href="#grammar">Grammar</a>
-          <a href="#specimens">Specimens</a>
-          <a href="#verify">Verify</a>
+          <a href="#value" data-i18n="nav.value">Why T2</a>
+          <a href="#quickstart" data-i18n="nav.quickstart">How to Use</a>
+          <a href="#specimens" data-i18n="nav.demo">Live Demo</a>
+          <a href="#grammar" data-i18n="nav.rules">Spec</a>
           <a href="/design.md">design.md</a>
         </div>
       </nav>
     </header>
 
     <main id="main-content">
-      <!-- BAND 1: ICONIC FOCAL HERO (Artwork dominant, razor-sharp typography) -->
+      <!-- BAND 1: VALUE-FIRST HERO -->
       <section class="hero" id="top">
         <div class="container hero-grid">
           <div class="hero-copy">
             <p class="eyebrow">
               <span class="eyebrow-dot" aria-hidden="true"></span>
-              <span>Universal UI Craft Standard</span>
+              <span data-i18n="hero.eyebrow">Anti-AI-Slop Skill &amp; QA Gate for Coding Agents</span>
             </p>
-            <h1 class="hero-title">Design craft<br />agents verify.</h1>
-            <p class="hero-lead">25 visual rules and 4 browser gates in one markdown URL.</p>
+            <h1 class="hero-title">
+              <span data-i18n="hero.titleLine1">Make AI-built UI feel</span><br />
+              <span data-i18n="hero.titleLine2">like a real product.</span>
+            </h1>
+            <p class="hero-lead" data-i18n="hero.lead">
+              Stop fighting purple gradients, cramped spacing, and stiff buttons. T2 gives your coding agent tuned
+              typography, subtle micro-motion, complete UX states, and real 3-viewport browser checks — without
+              touching your brand colors.
+            </p>
+
+            <ul class="hero-proof-list" aria-label="Core benefits">
+              <li>
+                <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span data-i18n="hero.proofBrand">Keeps your brand palette &amp; stack</span>
+              </li>
+              <li>
+                <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span data-i18n="hero.proofMotion">Tuned type, micro-motion &amp; UX states</span>
+              </li>
+              <li>
+                <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span data-i18n="hero.proofVerify">Verified on Desktop, Tablet &amp; Mobile</span>
+              </li>
+            </ul>
 
             <div class="quick-connect" aria-label="Quick integration command">
               <div class="quick-modes" role="tablist" aria-label="Integration format">
-                <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-quick-mode="skill">
-                  Skill
+                <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-quick-mode="skill" data-i18n="hero.modeSkill">
+                  Skill (Recommended)
                 </button>
-                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="cli">
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="cli" data-i18n="hero.modeCli">
                   CLI
                 </button>
-                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="prompt">
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="prompt" data-i18n="hero.modePrompt">
                   Prompt
                 </button>
-                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="curl">
+                <button type="button" class="mode-tab" role="tab" aria-selected="false" data-quick-mode="curl" data-i18n="hero.modeCurl">
                   curl
                 </button>
               </div>
               <div class="command-bar">
-                <code class="command-text" id="quick-command-text">npx skills add https://t2.design</code>
+                <code class="command-text" id="quick-command-text" dir="ltr">npx skills add https://t2.design</code>
                 <button type="button" class="btn btn-primary btn-copy" id="quick-copy-btn">
                   <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" />
@@ -164,27 +234,30 @@
                       stroke-width="1.5"
                     />
                   </svg>
-                  <span data-copy-label>Copy</span>
+                  <span data-copy-label data-i18n="hero.copy">Copy</span>
                 </button>
               </div>
+              <p class="quick-hint" data-i18n="hero.quickHint">
+                Install once per project. Works automatically on UI files across 30+ coding agents.
+              </p>
             </div>
 
             <dl class="hero-figures" aria-label="Specification metrics">
               <div class="figure-item">
-                <dd class="tabular-num" id="stat-craft-count">25</dd>
-                <dt>Rules</dt>
+                <dd class="tabular-num" id="stat-craft-count">32</dd>
+                <dt data-i18n="hero.statRules">Craft &amp; UX Rules</dt>
               </div>
               <div class="figure-item">
                 <dd class="tabular-num" id="stat-gate-count">4</dd>
-                <dt>Gates</dt>
+                <dt data-i18n="hero.statGates">Browser Gates</dt>
               </div>
               <div class="figure-item">
                 <dd class="tabular-num">3</dd>
-                <dt>Viewports</dt>
+                <dt data-i18n="hero.statViewports">Viewports Checked</dt>
               </div>
               <div class="figure-item">
-                <dd class="tabular-num" id="stat-bytes">8.1 KB</dd>
-                <dt>Spec</dt>
+                <dd class="tabular-num" id="stat-bytes">10.6 KB</dd>
+                <dt data-i18n="hero.statSpec">Spec Footprint</dt>
               </div>
             </dl>
           </div>
@@ -208,13 +281,13 @@
                 fetchpriority="high"
               />
               <div class="art-overlay-bar">
-                <span class="art-tag">
+                <span class="art-tag" dir="ltr">
                   <span class="art-tag-key">R2</span>
                   <span>R_inner = R_outer − pad</span>
                 </span>
                 <button type="button" class="art-action-btn" id="open-raw-spec-btn">
-                  <span>Inspect /design.md</span>
-                  <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <span data-i18n="hero.inspectSpec">Inspect /design.md</span>
+                  <svg class="icon-14 dir-flip" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M5 11 11 5M6 5h5v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </button>
@@ -224,25 +297,299 @@
         </div>
       </section>
 
-      <!-- BAND 2: ASYMMETRIC VISUAL GRAMMAR GALLERY (7 Graphical Schematics) -->
-      <section class="section" id="grammar">
+      <!-- BAND 2: PAIN -> PRODUCT VALUE -->
+      <section class="section" id="value">
+        <div class="container">
+          <div class="section-head section-head-stacked">
+            <div>
+              <p class="section-kicker" data-i18n="value.kicker">01 · What Changes In Your Project</p>
+              <h2 class="section-title" data-i18n="value.title">Less CSS babysitting. Higher product trust.</h2>
+              <p class="section-lead" data-i18n="value.lead">
+                Coding agents write working features fast, then lose user trust on visual craft and interaction polish.
+                T2 closes that last mile automatically.
+              </p>
+            </div>
+          </div>
+
+          <div class="value-grid" id="value-cards-host">
+            <!-- Rendered by src/main.ts -->
+          </div>
+
+          <div class="brand-preserve-banner">
+            <div class="brand-preserve-left">
+              <span class="preserve-kicker" data-i18n="value.formulaLead">Non-destructive by design</span>
+              <p class="preserve-note" data-i18n="value.formulaNote">
+                Works seamlessly with Tailwind, shadcn/ui, CSS Modules, React, Vue, Svelte, or plain HTML.
+              </p>
+            </div>
+            <div class="formula-specimen" aria-label="Brand composition">
+              <span class="formula-block" data-i18n="value.formulaBrand">Your Brand &amp; Stack</span>
+              <span class="formula-op">+</span>
+              <span class="formula-block formula-block-accent" data-i18n="value.formulaT2">t2.design Craft + QA</span>
+              <span class="formula-result">
+                <span class="formula-op">=</span>
+                <span class="formula-block formula-block-solid" data-i18n="value.formulaResult">Product-Grade UI</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAND 3: FOOLPROOF 3-STEP ONBOARDING -->
+      <section class="section section-tinted" id="quickstart">
+        <div class="container">
+          <div class="section-head section-head-stacked">
+            <div>
+              <p class="section-kicker" data-i18n="quickstart.kicker">02 · Foolproof 3-Step Guide</p>
+              <h2 class="section-title" data-i18n="quickstart.title">Up and running in 60 seconds.</h2>
+              <p class="section-lead" data-i18n="quickstart.lead">
+                No design theory to study and no theme rewrite required. Install once, paste a prompt, and let your
+                agent verify its own work.
+              </p>
+            </div>
+          </div>
+
+          <div class="steps-stack">
+            <!-- Step 1: Tool-Specific One-Line Install -->
+            <article class="step-panel">
+              <div class="step-meta-col">
+                <span class="step-num tabular-num">01</span>
+                <div>
+                  <h3 class="step-title" data-i18n="quickstart.step1Title">Install once for your coding agent</h3>
+                  <p class="step-sub" data-i18n="quickstart.step1Sub">
+                    Pick your editor or agent below and run one command in your project root.
+                  </p>
+                  <span class="status-badge status-ok step-scope-badge">
+                    <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span data-i18n="quickstart.step1ScopeBadge">UI files only — skips backend &amp; SQL tasks</span>
+                  </span>
+                </div>
+              </div>
+              <div class="step-action-col">
+                <div class="agent-tabs" role="tablist" aria-label="Agent target">
+                  <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-agent-id="skills">
+                    Skills (30+)
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="cursor">
+                    Cursor
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="claude">
+                    Claude Code
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="antigravity">
+                    Antigravity
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="windsurf">
+                    Windsurf
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="cli">
+                    CLI
+                  </button>
+                </div>
+                <div class="dock-command-wrap" id="agent-detail">
+                  <!-- Populated by src/main.ts -->
+                </div>
+              </div>
+            </article>
+
+            <!-- Step 2: Copy-Ready Prompts (Upgrade Existing vs Build New) -->
+            <article class="step-panel">
+              <div class="step-meta-col">
+                <span class="step-num tabular-num">02</span>
+                <div>
+                  <h3 class="step-title" data-i18n="quickstart.step2Title">Tell your agent what to build or polish</h3>
+                  <p class="step-sub" data-i18n="quickstart.step2Sub">
+                    Copy one ready-made prompt — whether upgrading an existing AI-built project or starting a new screen.
+                  </p>
+                </div>
+              </div>
+              <div class="step-action-col">
+                <div class="prompt-tabs" role="tablist" aria-label="Prompt scenario">
+                  <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-prompt-kind="upgrade" data-i18n="quickstart.promptUpgradeTab">
+                    Fix an existing UI
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-prompt-kind="new" data-i18n="quickstart.promptNewTab">
+                    Build a new screen
+                  </button>
+                </div>
+                <div class="prompt-box">
+                  <p class="prompt-box-text" id="prompt-recipe-text"></p>
+                  <div class="prompt-box-foot">
+                    <button type="button" class="btn btn-primary btn-compact" id="prompt-recipe-copy-btn">
+                      <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M10.5 5.5V3.5A1 1 0 0 0 9.5 2.5h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" stroke="currentColor" stroke-width="1.5" />
+                      </svg>
+                      <span data-copy-label data-i18n="quickstart.promptCopyBtn">Copy Prompt</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Step 3: Self-Verification Loop & Delivery Report Preview -->
+            <article class="step-panel">
+              <div class="step-meta-col">
+                <span class="step-num tabular-num">03</span>
+                <div>
+                  <h3 class="step-title" data-i18n="quickstart.step3Title">Your agent audits, screenshots &amp; self-fixes</h3>
+                  <p class="step-sub" data-i18n="quickstart.step3Sub">
+                    Instead of stopping at code edits, T2 enforces a real browser check across all 3 viewports and reports every fix.
+                  </p>
+                </div>
+              </div>
+              <div class="step-action-col">
+                <div class="step-pipeline">
+                  <div class="gate-flow">
+                    <div class="gate-node">
+                      <span class="gate-index tabular-num">01</span>
+                      <span class="gate-name" data-i18n="quickstart.stage1">Static Audit</span>
+                    </div>
+                    <svg class="icon-16 gate-arrow dir-flip" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <div class="gate-node gate-node-accent">
+                      <span class="gate-index tabular-num">02</span>
+                      <span class="gate-name" data-i18n="quickstart.stage2">3-Viewport Snap</span>
+                    </div>
+                    <svg class="icon-16 gate-arrow dir-flip" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <div class="gate-node">
+                      <span class="gate-index tabular-num">03</span>
+                      <span class="gate-name" data-i18n="quickstart.stage3">Fix &amp; Report</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="delivery-preview">
+                  <div class="delivery-preview-head">
+                    <span class="meta-mono" data-i18n="quickstart.reportHeader">Agent Delivery Summary (Enforced)</span>
+                    <span class="status-badge status-ok">PASS</span>
+                  </div>
+                  <ul class="delivery-preview-list">
+                    <li>
+                      <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span data-i18n="quickstart.reportDesktop">Desktop 1440×900 · Light &amp; Dark · 0px overflow</span>
+                    </li>
+                    <li>
+                      <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span data-i18n="quickstart.reportTablet">Tablet 834×1194 · Light &amp; Dark · 0px overflow</span>
+                    </li>
+                    <li>
+                      <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span data-i18n="quickstart.reportMobile">Mobile 390×844 · Touch targets OK · 0px overflow</span>
+                    </li>
+                    <li class="delivery-fixed-row">
+                      <svg class="icon-14 proof-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span data-i18n="quickstart.reportFixed">Caught &amp; fixed: C1, R2, T4, M2, X2 · 0 console errors</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAND 4: INTERACTIVE BEFORE / AFTER CRAFT & UX LAB -->
+      <section class="section" id="specimens">
         <div class="container">
           <div class="section-head">
             <div>
-              <p class="section-kicker">01 · Visual Grammar</p>
-              <h2 class="section-title">Seven pillars. Zero guesswork.</h2>
+              <p class="section-kicker" data-i18n="lab.kicker">03 · Interactive Before vs. After Lab</p>
+              <h2 class="section-title" data-i18n="lab.title">Click and feel the difference yourself.</h2>
+              <p class="section-lead" data-i18n="lab.lead">
+                Switch tabs or click buttons inside the live demos below to compare typical AI output against a
+                T2-governed interface.
+              </p>
+            </div>
+
+            <div class="lab-toolbar">
+              <button
+                type="button"
+                class="btn btn-subtle btn-compact"
+                id="grid-overlay-toggle"
+                aria-pressed="false"
+              >
+                <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2.5 5.5h11M2.5 10.5h11M5.5 2.5v11M10.5 2.5v11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                </svg>
+                <span data-i18n="lab.gridToggle">4px Grid</span>
+              </button>
+
+              <div class="segmented-control" role="group" aria-label="Specimen display mode">
+                <button type="button" class="seg-btn is-active" data-specimen-view="compare" aria-pressed="true" data-i18n="lab.viewCompare">
+                  Compare
+                </button>
+                <button type="button" class="seg-btn" data-specimen-view="before" aria-pressed="false" data-i18n="lab.viewBefore">
+                  Before
+                </button>
+                <button type="button" class="seg-btn" data-specimen-view="after" aria-pressed="false" data-i18n="lab.viewAfter">
+                  After
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="specimen-tabs" role="tablist" aria-label="Craft specimen categories">
+            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-specimen-id="product">
+              <span class="rule-chip">R–X</span>
+              <span data-i18n="lab.tabs.product">Full Product UI</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-specimen-id="motion">
+              <span class="rule-chip">M1–X4</span>
+              <span data-i18n="lab.tabs.motion">Motion &amp; UX</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-specimen-id="radius">
+              <span class="rule-chip">R1–R3</span>
+              <span data-i18n="lab.tabs.radius">Radius</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-specimen-id="numbers">
+              <span class="rule-chip">T2 · T4</span>
+              <span data-i18n="lab.tabs.numbers">Typography</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-specimen-id="surface">
+              <span class="rule-chip">C1–C5</span>
+              <span data-i18n="lab.tabs.surface">Surface</span>
+            </button>
+          </div>
+
+          <div class="specimen-stage" id="specimen-stage" data-view="compare" data-grid="off">
+            <!-- Rendered by src/main.ts -->
+          </div>
+        </div>
+      </section>
+
+      <!-- BAND 5: NINE PILLARS VISUAL GRAMMAR GALLERY -->
+      <section class="section section-tinted" id="grammar">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker" data-i18n="grammar.kicker">04 · Complete Craft &amp; UX Specification</p>
+              <h2 class="section-title" data-i18n="grammar.title">Nine pillars. 36 enforceable rules.</h2>
             </div>
             <button type="button" class="btn btn-subtle" id="browse-all-rules-btn">
-              <span>Explore all 29 rules</span>
-              <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <span data-i18n="grammar.exploreAll">Explore all 36 rules</span>
+              <svg class="icon-16 dir-flip" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </button>
           </div>
 
           <div class="grammar-bento">
-            <!-- Pillar 1: Radius & Concentricity (7 cols) -->
-            <article class="pillar-card pillar-span-7" data-open-category="radius">
+            <!-- Row 1: Radius (7) + Spacing (5) -->
+            <article class="pillar-card pillar-span-7" data-open-category="radius" tabindex="0">
               <div class="pillar-visual">
                 <svg class="schematic-svg" viewBox="0 0 360 176" fill="none" aria-hidden="true">
                   <rect x="24" y="18" width="312" height="140" rx="24" class="svg-surface" />
@@ -258,10 +605,10 @@
               </div>
               <div class="pillar-foot">
                 <div>
-                  <h3 class="pillar-title">Concentric Radius</h3>
-                  <p class="pillar-caption">Scaled ladder, no universal pills</p>
+                  <h3 class="pillar-title" data-i18n="grammar.pillars.radius.title">Concentric Radius</h3>
+                  <p class="pillar-caption" data-i18n="grammar.pillars.radius.caption">Scaled ladder, no universal pills</p>
                 </div>
-                <div class="chip-row">
+                <div class="chip-row" dir="ltr">
                   <button type="button" class="rule-chip-btn" data-open-rule="R1">R1</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="R2">R2</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="R3">R3</button>
@@ -270,8 +617,7 @@
               </div>
             </article>
 
-            <!-- Pillar 2: Spacing Scale (5 cols) -->
-            <article class="pillar-card pillar-span-5" data-open-category="spacing">
+            <article class="pillar-card pillar-span-5" data-open-category="spacing" tabindex="0">
               <div class="pillar-visual">
                 <svg class="schematic-svg" viewBox="0 0 260 176" fill="none" aria-hidden="true">
                   <g class="svg-grid-lines">
@@ -293,10 +639,10 @@
               </div>
               <div class="pillar-foot">
                 <div>
-                  <h3 class="pillar-title">4px Rhythm</h3>
-                  <p class="pillar-caption">Proximity &amp; breathing room</p>
+                  <h3 class="pillar-title" data-i18n="grammar.pillars.spacing.title">4px Rhythm</h3>
+                  <p class="pillar-caption" data-i18n="grammar.pillars.spacing.caption">Proximity &amp; breathing room</p>
                 </div>
-                <div class="chip-row">
+                <div class="chip-row" dir="ltr">
                   <button type="button" class="rule-chip-btn" data-open-rule="S1">S1</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="S2">S2</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="S3">S3</button>
@@ -305,10 +651,10 @@
               </div>
             </article>
 
-            <!-- Pillar 3: Typography & Tabular (4 cols) -->
-            <article class="pillar-card pillar-span-4" data-open-category="typography">
+            <!-- Row 2: Typography (4) + Color (4) + Layout (4) -->
+            <article class="pillar-card pillar-span-4" data-open-category="typography" tabindex="0">
               <div class="pillar-visual">
-                <div class="typo-specimen" aria-hidden="true">
+                <div class="typo-specimen" aria-hidden="true" dir="ltr">
                   <div class="typo-glyph">Aa</div>
                   <div class="typo-nums">
                     <div class="typo-num-row">
@@ -324,10 +670,10 @@
               </div>
               <div class="pillar-foot">
                 <div>
-                  <h3 class="pillar-title">Typography</h3>
-                  <p class="pillar-caption">Focal weight &amp; tabular digits</p>
+                  <h3 class="pillar-title" data-i18n="grammar.pillars.typography.title">Tuned Typography</h3>
+                  <p class="pillar-caption" data-i18n="grammar.pillars.typography.caption">Measure, weight &amp; tabular digits</p>
                 </div>
-                <div class="chip-row">
+                <div class="chip-row" dir="ltr">
                   <button type="button" class="rule-chip-btn" data-open-rule="T1">T1</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="T2">T2</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="T3">T3</button>
@@ -336,8 +682,7 @@
               </div>
             </article>
 
-            <!-- Pillar 4: Color & Quiet Surface (4 cols) -->
-            <article class="pillar-card pillar-span-4" data-open-category="color">
+            <article class="pillar-card pillar-span-4" data-open-category="color" tabindex="0">
               <div class="pillar-visual">
                 <div class="surface-specimen" aria-hidden="true">
                   <div class="surface-plane-tray">
@@ -360,10 +705,10 @@
               </div>
               <div class="pillar-foot">
                 <div>
-                  <h3 class="pillar-title">Quiet Surface</h3>
-                  <p class="pillar-caption">1px hairlines, zero neon glow</p>
+                  <h3 class="pillar-title" data-i18n="grammar.pillars.color.title">Quiet Surface</h3>
+                  <p class="pillar-caption" data-i18n="grammar.pillars.color.caption">1px hairlines, zero neon glow</p>
                 </div>
-                <div class="chip-row">
+                <div class="chip-row" dir="ltr">
                   <button type="button" class="rule-chip-btn" data-open-rule="C1">C1</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="C3">C3</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="C5">C5</button>
@@ -371,8 +716,7 @@
               </div>
             </article>
 
-            <!-- Pillar 5: Layout & Iconography (4 cols) -->
-            <article class="pillar-card pillar-span-4" data-open-category="layout">
+            <article class="pillar-card pillar-span-4" data-open-category="layout" tabindex="0">
               <div class="pillar-visual">
                 <svg class="schematic-svg" viewBox="0 0 220 140" fill="none" aria-hidden="true">
                   <line x1="24" y1="22" x2="24" y2="118" class="svg-accent-stroke" stroke-dasharray="3 3" />
@@ -385,10 +729,10 @@
               </div>
               <div class="pillar-foot">
                 <div>
-                  <h3 class="pillar-title">Axes &amp; Grid</h3>
-                  <p class="pillar-caption">Shared baselines, varied primitives</p>
+                  <h3 class="pillar-title" data-i18n="grammar.pillars.layout.title">Axes &amp; Grid</h3>
+                  <p class="pillar-caption" data-i18n="grammar.pillars.layout.caption">Shared baselines, varied primitives</p>
                 </div>
-                <div class="chip-row">
+                <div class="chip-row" dir="ltr">
                   <button type="button" class="rule-chip-btn" data-open-rule="L1">L1</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="L2">L2</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="L4">L4</button>
@@ -396,11 +740,61 @@
               </div>
             </article>
 
-            <!-- Pillar 6: Brand Composition (5 cols) -->
-            <article class="pillar-card pillar-span-5" data-open-category="identity">
+            <!-- Row 3: NEW Micro-Motion (6) + NEW UX & States (6) -->
+            <article class="pillar-card pillar-span-6" data-open-category="motion" tabindex="0">
+              <div class="pillar-visual">
+                <svg class="schematic-svg" viewBox="0 0 320 144" fill="none" aria-hidden="true">
+                  <line x1="36" y1="116" x2="284" y2="116" class="svg-hairline" />
+                  <line x1="36" y1="28" x2="36" y2="116" class="svg-hairline" />
+                  <path d="M36 116 C 72 34, 152 30, 284 28" class="svg-accent-stroke" stroke-width="2.2" fill="none" />
+                  <circle cx="36" cy="116" r="4" class="svg-accent-fill" />
+                  <circle cx="284" cy="28" r="4" class="svg-accent-fill" />
+                  <rect x="156" y="64" width="120" height="32" rx="8" class="svg-accent-soft" />
+                  <text x="216" y="84" text-anchor="middle" class="svg-mono-accent">160ms · GPU</text>
+                  <text x="46" y="42" class="svg-mono-micro">ease-out</text>
+                </svg>
+              </div>
+              <div class="pillar-foot">
+                <div>
+                  <h3 class="pillar-title" data-i18n="grammar.pillars.motion.title">Micro-Motion</h3>
+                  <p class="pillar-caption" data-i18n="grammar.pillars.motion.caption">120–240ms GPU feedback, reduced-motion</p>
+                </div>
+                <div class="chip-row" dir="ltr">
+                  <button type="button" class="rule-chip-btn" data-open-rule="M1">M1</button>
+                  <button type="button" class="rule-chip-btn" data-open-rule="M2">M2</button>
+                  <button type="button" class="rule-chip-btn" data-open-rule="M3">M3</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="pillar-card pillar-span-6" data-open-category="ux" tabindex="0">
+              <div class="pillar-visual">
+                <div class="ux-states-specimen" aria-hidden="true" dir="ltr">
+                  <span class="ux-state-pill">Idle</span>
+                  <span class="ux-state-pill ux-state-focus">:focus</span>
+                  <span class="ux-state-pill ux-state-loading">Loading</span>
+                  <span class="ux-state-pill ux-state-ok">Saved</span>
+                </div>
+              </div>
+              <div class="pillar-foot">
+                <div>
+                  <h3 class="pillar-title" data-i18n="grammar.pillars.ux.title">UX &amp; States</h3>
+                  <p class="pillar-caption" data-i18n="grammar.pillars.ux.caption">Loading, empty, focus &amp; touch targets</p>
+                </div>
+                <div class="chip-row" dir="ltr">
+                  <button type="button" class="rule-chip-btn" data-open-rule="X1">X1</button>
+                  <button type="button" class="rule-chip-btn" data-open-rule="X2">X2</button>
+                  <button type="button" class="rule-chip-btn" data-open-rule="X3">X3</button>
+                  <button type="button" class="rule-chip-btn" data-open-rule="X4">X4</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Row 4: Product Identity (5) + Hard Browser Gate (7) -->
+            <article class="pillar-card pillar-span-5" data-open-category="identity" tabindex="0">
               <div class="pillar-visual">
                 <div class="formula-specimen" aria-hidden="true">
-                  <span class="formula-block">Brand Tokens</span>
+                  <span class="formula-block">Brand</span>
                   <span class="formula-op">+</span>
                   <span class="formula-block formula-block-accent">t2.design</span>
                   <span class="formula-result">
@@ -411,10 +805,10 @@
               </div>
               <div class="pillar-foot">
                 <div>
-                  <h3 class="pillar-title">Product Identity</h3>
-                  <p class="pillar-caption">Keep your palette, drop AI templates</p>
+                  <h3 class="pillar-title" data-i18n="grammar.pillars.identity.title">Product Identity</h3>
+                  <p class="pillar-caption" data-i18n="grammar.pillars.identity.caption">Keep your palette, drop AI templates</p>
                 </div>
-                <div class="chip-row">
+                <div class="chip-row" dir="ltr">
                   <button type="button" class="rule-chip-btn" data-open-rule="P1">P1</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="P2">P2</button>
                   <button type="button" class="rule-chip-btn" data-open-rule="P3">P3</button>
@@ -423,36 +817,35 @@
               </div>
             </article>
 
-            <!-- Pillar 7: Mandatory Verification Gate (7 cols) -->
-            <article class="pillar-card pillar-span-7" data-open-category="verification">
+            <article class="pillar-card pillar-span-7" data-open-category="verification" tabindex="0">
               <div class="pillar-visual">
                 <div class="gate-flow" aria-hidden="true">
                   <div class="gate-node">
                     <span class="gate-index tabular-num">01</span>
-                    <span class="gate-name">Static Audit</span>
+                    <span class="gate-name" data-i18n="quickstart.stage1">Static Audit</span>
                   </div>
-                  <svg class="icon-16 gate-arrow" viewBox="0 0 16 16" fill="none">
+                  <svg class="icon-16 gate-arrow dir-flip" viewBox="0 0 16 16" fill="none">
                     <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                   <div class="gate-node gate-node-accent">
                     <span class="gate-index tabular-num">02</span>
-                    <span class="gate-name">3-Viewport Snap</span>
+                    <span class="gate-name" data-i18n="quickstart.stage2">3-Viewport Snap</span>
                   </div>
-                  <svg class="icon-16 gate-arrow" viewBox="0 0 16 16" fill="none">
+                  <svg class="icon-16 gate-arrow dir-flip" viewBox="0 0 16 16" fill="none">
                     <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                   <div class="gate-node">
                     <span class="gate-index tabular-num">03</span>
-                    <span class="gate-name">Fix &amp; Re-verify</span>
+                    <span class="gate-name" data-i18n="quickstart.stage3">Fix &amp; Report</span>
                   </div>
                 </div>
               </div>
               <div class="pillar-foot">
                 <div>
-                  <h3 class="pillar-title">Hard Browser Gate</h3>
-                  <p class="pillar-caption">Real screenshots before completion</p>
+                  <h3 class="pillar-title" data-i18n="grammar.pillars.verification.title">Hard Browser Gate</h3>
+                  <p class="pillar-caption" data-i18n="grammar.pillars.verification.caption">Real 3-viewport screenshots before done</p>
                 </div>
-                <div class="chip-row">
+                <div class="chip-row" dir="ltr">
                   <button type="button" class="rule-chip-btn is-gate" data-open-rule="V1">V1</button>
                   <button type="button" class="rule-chip-btn is-gate" data-open-rule="V2">V2</button>
                   <button type="button" class="rule-chip-btn is-gate" data-open-rule="V3">V3</button>
@@ -464,80 +857,19 @@
         </div>
       </section>
 
-      <!-- BAND 3: INTERACTIVE BEFORE / AFTER CRAFT LAB -->
-      <section class="section section-tinted" id="specimens">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <p class="section-kicker">02 · Live Craft Lab</p>
-              <h2 class="section-title">Before vs. After.</h2>
-            </div>
-
-            <div class="lab-toolbar">
-              <button
-                type="button"
-                class="btn btn-subtle btn-compact"
-                id="grid-overlay-toggle"
-                aria-pressed="false"
-              >
-                <svg class="icon-16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M2.5 5.5h11M2.5 10.5h11M5.5 2.5v11M10.5 2.5v11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-                </svg>
-                <span>Grid</span>
-              </button>
-
-              <div class="segmented-control" role="group" aria-label="Specimen display mode">
-                <button type="button" class="seg-btn is-active" data-specimen-view="compare" aria-pressed="true">
-                  Compare
-                </button>
-                <button type="button" class="seg-btn" data-specimen-view="before" aria-pressed="false">
-                  Before
-                </button>
-                <button type="button" class="seg-btn" data-specimen-view="after" aria-pressed="false">
-                  After
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="specimen-tabs" role="tablist" aria-label="Craft specimen categories">
-            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-specimen-id="radius">
-              <span class="rule-chip">R1–R3</span>
-              <span>Radius</span>
-            </button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-specimen-id="numbers">
-              <span class="rule-chip">T2 · T4</span>
-              <span>Numbers</span>
-            </button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-specimen-id="ornament">
-              <span class="rule-chip">C1–C5</span>
-              <span>Surface</span>
-            </button>
-            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-specimen-id="spacing">
-              <span class="rule-chip">S1–L1</span>
-              <span>Grid</span>
-            </button>
-          </div>
-
-          <div class="specimen-stage" id="specimen-stage" data-view="compare" data-grid="off">
-            <!-- Rendered by src/main.ts -->
-          </div>
-        </div>
-      </section>
-
-      <!-- BAND 4: THREE-VIEWPORT STUDIO + COMPACT AGENT DOCK -->
+      <!-- BAND 6: THREE-VIEWPORT STUDIO + FAQ & MACHINE ENDPOINTS -->
       <section class="section" id="verify">
         <div class="container">
           <div class="section-head">
             <div>
-              <p class="section-kicker">03 · Hard Verification Gate</p>
-              <h2 class="section-title">Three viewports. Both themes. Zero overflow.</h2>
+              <p class="section-kicker" data-i18n="verify.kicker">05 · Mandatory Browser Verification &amp; FAQ</p>
+              <h2 class="section-title" data-i18n="verify.title">Three viewports. Both themes. Zero overflow.</h2>
             </div>
             <span class="status-badge status-ok">
               <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-              <span>V1–V4 Enforced</span>
+              <span data-i18n="verify.badge">V1–V4 Enforced</span>
             </span>
           </div>
 
@@ -561,78 +893,62 @@
               />
               <figcaption class="viewport-telemetry-strip">
                 <div class="vp-spec">
-                  <span class="vp-name">Desktop</span>
-                  <span class="vp-dim tabular-num">1440×900</span>
+                  <span class="vp-name" data-i18n="verify.vpDesktop">Desktop</span>
+                  <span class="vp-dim tabular-num" dir="ltr">1440×900</span>
                 </div>
                 <div class="vp-spec">
-                  <span class="vp-name">Tablet</span>
-                  <span class="vp-dim tabular-num">834×1194</span>
+                  <span class="vp-name" data-i18n="verify.vpTablet">Tablet</span>
+                  <span class="vp-dim tabular-num" dir="ltr">834×1194</span>
                 </div>
                 <div class="vp-spec">
-                  <span class="vp-name">Mobile</span>
-                  <span class="vp-dim tabular-num">390×844</span>
+                  <span class="vp-name" data-i18n="verify.vpMobile">Mobile</span>
+                  <span class="vp-dim tabular-num" dir="ltr">390×844</span>
                 </div>
                 <div class="vp-spec">
-                  <span class="vp-name">Overflow</span>
-                  <span class="vp-dim tabular-num">0 px</span>
+                  <span class="vp-name" data-i18n="verify.vpOverflow">Overflow</span>
+                  <span class="vp-dim tabular-num" dir="ltr">0 px</span>
                 </div>
               </figcaption>
             </div>
           </figure>
 
-          <!-- Compact One-Block Agent & Route Dock -->
-          <div class="agent-dock" id="integrate">
-            <div class="dock-left">
-              <div class="dock-head">
-                <div class="agent-tabs" role="tablist" aria-label="Agent target">
-                  <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-agent-id="skills">
-                    Skills
-                  </button>
-                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="cursor">
-                    Cursor
-                  </button>
-                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="claude">
-                    Claude
-                  </button>
-                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="antigravity">
-                    Antigravity
-                  </button>
-                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-agent-id="cli">
-                    CLI
-                  </button>
-                </div>
-              </div>
-
-              <div class="dock-command-wrap" id="agent-detail">
-                <!-- Populated by src/main.ts -->
+          <div class="bottom-split" id="integrate">
+            <div class="faq-column">
+              <p class="section-kicker" data-i18n="verify.faqKicker">Common Questions</p>
+              <h3 class="subsection-title" data-i18n="verify.faqTitle">Everything you need to know before installing.</h3>
+              <div class="faq-list" id="faq-list-host">
+                <!-- Rendered by src/main.ts -->
               </div>
             </div>
 
-            <div class="dock-right">
-              <div class="dock-routes-label">Machine Endpoints</div>
+            <aside class="endpoints-panel">
+              <h3 class="endpoints-title" data-i18n="verify.endpointsTitle">Machine-First Endpoints</h3>
+              <p class="endpoints-sub" data-i18n="verify.endpointsSub">
+                Direct URLs for agents, CI pipelines, and automated discovery.
+              </p>
               <div class="route-pill-grid">
                 <a class="route-chip route-chip-wide" href="/.well-known/skills/index.json">
-                  <span class="route-path">/.well-known/skills/index.json</span>
-                  <span class="route-meta">discovery</span>
+                  <span class="route-path" dir="ltr">/.well-known/skills/index.json</span>
+                  <span class="route-meta" data-i18n="verify.routeMeta.discovery">discovery</span>
                 </a>
                 <a class="route-chip" href="/design.md">
-                  <span class="route-path">/design.md</span>
-                  <span class="route-meta">latest</span>
+                  <span class="route-path" dir="ltr">/design.md</span>
+                  <span class="route-meta" data-i18n="verify.routeMeta.latest">latest</span>
                 </a>
                 <a class="route-chip" href="/v1/design.md">
-                  <span class="route-path">/v1/design.md</span>
-                  <span class="route-meta">immutable</span>
+                  <span class="route-path" dir="ltr">/v1/design.md</span>
+                  <span class="route-meta" data-i18n="verify.routeMeta.immutable">immutable</span>
                 </a>
                 <a class="route-chip" href="/skill.md">
-                  <span class="route-path">/skill.md</span>
-                  <span class="route-meta">UI skill</span>
+                  <span class="route-path" dir="ltr">/skill.md</span>
+                  <span class="route-meta" data-i18n="verify.routeMeta.skill">UI skill</span>
                 </a>
                 <a class="route-chip" href="/llms.txt">
-                  <span class="route-path">/llms.txt</span>
-                  <span class="route-meta">index</span>
+                  <span class="route-path" dir="ltr">/llms.txt</span>
+                  <span class="route-meta" data-i18n="verify.routeMeta.index">index</span>
                 </a>
               </div>
-            </div>
+            </aside>
           </div>
         </div>
       </section>
@@ -642,9 +958,9 @@
       <div class="container footer-inner">
         <div class="footer-brand">
           <span class="brand-name">t2.design</span>
-          <span class="meta-mono" id="footer-meta">v1.0.0 · ETag "e4ed7acd40e9a072"</span>
+          <span class="meta-mono" id="footer-meta" dir="ltr">v1.1.0</span>
         </div>
-        <div class="footer-links">
+        <div class="footer-links" dir="ltr">
           <a href="/design.md">/design.md</a>
           <a href="/v1/design.md">/v1/design.md</a>
           <a href="/skill.md">/skill.md</a>
@@ -655,12 +971,12 @@
       </div>
     </footer>
 
-    <!-- Unified On-Demand Rule Inspector & Raw Spec Modal (keeps homepage text-light) -->
+    <!-- Unified On-Demand 36-Rule Inspector & Raw Spec Modal -->
     <dialog class="spec-dialog" id="spec-dialog" aria-labelledby="spec-dialog-title">
       <div class="dialog-shell">
         <div class="dialog-head">
           <div class="dialog-head-left">
-            <h2 class="dialog-title" id="spec-dialog-title">T2 Specification</h2>
+            <h2 class="dialog-title" id="spec-dialog-title" data-i18n="dialog.title">T2 Specification</h2>
             <div class="segmented-control" role="tablist" aria-label="Inspector mode">
               <button
                 type="button"
@@ -668,8 +984,9 @@
                 role="tab"
                 aria-selected="true"
                 data-dialog-tab="rules"
+                data-i18n="dialog.tabRules"
               >
-                29 Rules
+                36 Rules
               </button>
               <button
                 type="button"
@@ -677,6 +994,7 @@
                 role="tab"
                 aria-selected="false"
                 data-dialog-tab="raw"
+                data-i18n="dialog.tabRaw"
               >
                 Raw design.md
               </button>
@@ -684,9 +1002,9 @@
           </div>
           <div class="dialog-actions">
             <button type="button" class="btn btn-subtle btn-compact" id="dialog-copy-btn">
-              <span data-copy-label>Copy Markdown</span>
+              <span data-copy-label data-i18n="dialog.copyMarkdown">Copy Markdown</span>
             </button>
-            <button type="button" class="btn btn-subtle btn-compact" id="dialog-close-btn" aria-label="Close modal">
+            <button type="button" class="btn btn-subtle btn-compact" id="dialog-close-btn" aria-label="Close modal" data-i18n="dialog.close">
               Close
             </button>
           </div>
@@ -705,14 +1023,14 @@
                 id="rule-search-input"
                 type="search"
                 class="text-input"
-                placeholder="Filter by ID or keyword (R2, tabular, mobile)…"
+                placeholder="Filter by ID or keyword (R2, motion, empty, mobile)…"
                 autocomplete="off"
               />
             </div>
           </div>
           <div class="dialog-count-row">
-            <span class="meta-mono"><span class="tabular-num" id="rules-visible-count">29</span> of 29 rules</span>
-            <span class="meta-mono" id="dialog-meta-line">v1.0.0 · 86 lines · 8,251 bytes</span>
+            <span class="meta-mono" id="rules-visible-label">36 of 36 rules</span>
+            <span class="meta-mono" id="dialog-meta-line" dir="ltr">v1.1.0</span>
           </div>
           <div class="ledger-shell">
             <div class="ledger-body" id="rules-ledger-body"></div>
@@ -720,7 +1038,7 @@
         </div>
 
         <div class="dialog-body is-hidden" id="dialog-panel-raw">
-          <pre class="raw-spec-pre"><code id="raw-spec-content"></code></pre>
+          <pre class="raw-spec-pre" dir="ltr"><code id="raw-spec-content"></code></pre>
         </div>
       </div>
     </dialog>

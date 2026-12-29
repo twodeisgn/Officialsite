@@ -49,6 +49,13 @@ const NUMERIC_SELECTOR_RE =
 const SPACING_PROP_RE =
   /\b(?:padding|margin|gap|row-gap|column-gap)(?:-(?:top|right|bottom|left|inline|block))?\s*:\s*([^;{}]+)/i;
 
+const LAYOUT_TRANSITION_RE =
+  /\btransition(?:-property)?\s*:[^;{}]*\b(?:width|height|top|left|right|bottom|margin|padding)\b/i;
+
+const ALLOWED_INFINITE_ANIM_RE = /(spinner|loader|loading|skeleton|shimmer|progress|pulse-dot)/i;
+
+const NON_SEMANTIC_CLICK_RE = /<(?:div|span)\b[^>]*\b(?:onClick|onclick|@click)\s*=/;
+
 export function auditFileContent(filePath, content) {
   const findings = [];
   const ext = extname(filePath).toLowerCase();
@@ -67,6 +74,9 @@ export function auditFileContent(filePath, content) {
   let blockLines = [];
   let inBlock = false;
   let inBlockComment = false;
+  let motionDeclCount = 0;
+  let hasKeyframes = false;
+  let firstMotionLine = 0;
 
   const push = (rule, severity, line, message, ignored) => {
     if (isSuppressed(ignored, rule)) return;
@@ -94,6 +104,15 @@ export function auditFileContent(filePath, content) {
 
     // Track CSS selector blocks for context-aware checks
     if (isStyle) {
+      if (/@keyframes\b/i.test(line)) {
+        hasKeyframes = true;
+        if (firstMotionLine === 0) firstMotionLine = lineNum;
+      }
+      if (/\b(?:transition|animation)\s*:/i.test(line) && !/prefers-reduced-motion/i.test(currentSelector)) {
+        motionDeclCount += 1;
+        if (firstMotionLine === 0) firstMotionLine = lineNum;
+      }
+
       if (!inBlock && line.includes('{') && !line.includes('}')) {
         currentSelector = line.slice(0, line.indexOf('{')).trim();
         blockStartLine = lineNum;
@@ -227,28 +246,6 @@ export function auditFileContent(filePath, content) {
       );
     }
 
-    // P4: transition: all / transition-all anti-pattern
-    if ((isStyle && /\btransition\s*:\s*all\b/i.test(line)) || (isMarkup && /\btransition-all\b/.test(line))) {
-      push(
-        'P4',
-        'error',
-        lineNum,
-        'Avoid `transition: all` / `transition-all`; explicitly transition only the properties that animate.',
-        prevIgnored
-      );
-    }
-
-    // P4: Bare outline: none / outline: 0 without focus-visible replacement
-    if (isStyle && /\boutline\s*:\s*(?:none|0)\b/i.test(line) && !/focus-visible/i.test(currentSelector)) {
-      push(
-        'P4',
-        'warn',
-        lineNum,
-        'Removing focus outline with `outline: none/0` harms keyboard accessibility; style `:focus-visible` cleanly instead.',
-        prevIgnored
-      );
-    }
-
     // P4: More than 2 font families imported from Google Fonts
     if (/fonts\.googleapis\.com\/css2\?/i.test(line)) {
       const families = line.match(/family=/gi) ?? [];
@@ -262,6 +259,92 @@ export function auditFileContent(filePath, content) {
         );
       }
     }
+
+    // M1: Gratuitous bounce or distracting idle infinite animation
+    if (isMarkup && /\banimate-bounce\b/.test(line)) {
+      push(
+        'M1',
+        'warn',
+        lineNum,
+        'Avoid gratuitous `animate-bounce` on UI elements; use crisp 120–240ms ease-out micro-motion (M1).',
+        prevIgnored
+      );
+    }
+
+    if (
+      isStyle &&
+      /\banimation(?:-iteration-count)?\s*:[^;{}]*\binfinite\b/i.test(line) &&
+      !ALLOWED_INFINITE_ANIM_RE.test(`${currentSelector} ${line}`)
+    ) {
+      push(
+        'M1',
+        'warn',
+        lineNum,
+        `Avoid continuous infinite animation on "${currentSelector || 'element'}"; reserve infinite loops for loaders, skeletons, or active progress indicators (M1).`,
+        prevIgnored
+      );
+    }
+
+    // M2: transition: all / transition-all and layout-thrashing transition properties
+    if ((isStyle && /\btransition\s*:\s*all\b/i.test(line)) || (isMarkup && /\btransition-all\b/.test(line))) {
+      push(
+        'M2',
+        'error',
+        lineNum,
+        'Avoid `transition: all` / `transition-all`; explicitly transition only GPU-composited or targeted visual properties (M2).',
+        prevIgnored
+      );
+    } else if (isStyle && LAYOUT_TRANSITION_RE.test(line)) {
+      push(
+        'M2',
+        'warn',
+        lineNum,
+        'Avoid transitioning layout properties (width/height/top/left/margin/padding); prefer `transform` and `opacity` (M2).',
+        prevIgnored
+      );
+    }
+
+    // X1: Bare outline: none / outline: 0 without focus-visible replacement
+    if (isStyle && /\boutline\s*:\s*(?:none|0)\b/i.test(line) && !/focus-visible/i.test(currentSelector)) {
+      push(
+        'X1',
+        'warn',
+        lineNum,
+        'Removing focus outline with `outline: none/0` harms keyboard accessibility; style `:focus-visible` cleanly instead (X1).',
+        prevIgnored
+      );
+    }
+
+    // X1: Clickable non-semantic div/span without keyboard role or tabIndex
+    if (
+      isMarkup &&
+      NON_SEMANTIC_CLICK_RE.test(line) &&
+      !/\brole\s*=/.test(line) &&
+      !/\btab[Ii]ndex\s*=/.test(line)
+    ) {
+      push(
+        'X1',
+        'warn',
+        lineNum,
+        'Avoid clickable non-semantic `<div>`/`<span>` without keyboard accessibility; use `<button>` or add `role` and `tabIndex` (X1).',
+        prevIgnored
+      );
+    }
+  }
+
+  // M3: Stylesheets with animations or multiple transitions must honor prefers-reduced-motion
+  if (
+    isStyle &&
+    (hasKeyframes || motionDeclCount >= 3) &&
+    !/prefers-reduced-motion\s*:\s*reduce/i.test(content)
+  ) {
+    push(
+      'M3',
+      'warn',
+      firstMotionLine || 1,
+      'Stylesheet defines animations/transitions without `@media (prefers-reduced-motion: reduce)` fallback (M3).',
+      null
+    );
   }
 
   return findings;

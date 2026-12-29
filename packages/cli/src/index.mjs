@@ -10,7 +10,7 @@ const HELP_TEXT = `t2design v${SPEC_VERSION} — T2 Design Standard CLI
 Usage:
   t2design init [options]              Install UI-scoped agent skills, plugins, rules & local spec snapshot
   t2design update [options]            Sync local spec, skills & plugins with https://t2.design
-  t2design audit [paths...] [options]  Static craft audit mapped to T2 rule IDs (R3, S1, T4, C1, C4, P3, P4)
+  t2design audit [paths...] [options]  Static craft audit mapped to T2 rule IDs (R3, S1, T4, C1, C4, P3, P4, M1-M3, X1)
   t2design snap <url> [options]        Capture Desktop/Tablet/Mobile screenshots & DOM telemetry (V1-V4)
 
 Quick Skill Install (30+ coding agents via .well-known):

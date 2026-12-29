@@ -1,8 +1,8 @@
 # T2 Design Standard (`t2.design`)
 
-Universal UI craft specification (`R1`–`P4`) and mandatory multi-viewport browser verification contract (`V1`–`V4`) for coding agents.
+Universal UI craft, micro-motion, and UX specification (`R1`–`X4`) plus mandatory multi-viewport browser verification contract (`V1`–`V4`) for coding agents.
 
-Pair `t2.design/design.md` with any project's own brand tokens (`DESIGN.md`, palette, typeface) to enforce geometry, spacing, restraint, accessibility, and real screenshot proof without overriding brand identity.
+Pair `t2.design/design.md` with any project's own brand tokens (`DESIGN.md`, palette, typeface) to eliminate AI-slop styling and enforce geometry, spacing, tuned typography, restrained micro-motion, complete UX states, accessibility, and real screenshot proof without overriding brand identity.
 
 ## Quick Install
 
@@ -40,7 +40,7 @@ npx t2design init
 # Sync local spec, skills & plugins with https://t2.design
 npx t2design update
 
-# Run static craft audit mapped to T2 rule IDs (R3, S1, T4, C1, C4, P3, P4)
+# Run static craft audit mapped to T2 rule IDs (R3, S1, T4, C1, C4, P3, P4, M1-M3, X1)
 npx t2design audit src
 
 # Capture Desktop (1440x900), Tablet (834x1194), Mobile (390x844) + DOM telemetry JSON
@@ -52,7 +52,7 @@ npx t2design snap http://localhost:5173 --dark
 ```text
 .
 ├── spec/
-│   └── design.md               # Single Source of Truth (v1.0.0, English)
+│   └── design.md               # Single Source of Truth (v1.1.0, English)
 ├── skills/
 │   └── t2design/              # Self-contained Agent Skill (SKILL.md, references/design.md, scripts/audit.mjs)
 ├── .claude-plugin/             # Claude Code Plugin & Marketplace manifests (plugin.json, marketplace.json)
@@ -62,7 +62,7 @@ npx t2design snap http://localhost:5173 --dark
 │   └── sync-spec.mjs           # Syncs spec/ & skills/ into apps/web, packages/cli, and plugins/antigravity
 ├── apps/web/                   # Cloudflare Workers + Vite site for https://t2.design
 │   ├── worker/index.ts         # Edge content negotiation (/), /.well-known/skills/*, /design.md, /v1/design.md, /skill.md, /llms.txt
-│   └── src/                    # Interactive craft specimens, searchable 29-rule ledger, integration guide
+│   └── src/                    # Interactive craft & UX lab, 5-language UI (EN/DE/JA/AR/ZH), 36-rule ledger, quickstart guide
 └── packages/cli/               # `t2design` npm CLI (init, update, audit, snap)
 ```
 

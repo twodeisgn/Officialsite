@@ -1,7 +1,7 @@
 {
   "name": "t2design",
-  "version": "1.0.0",
-  "description": "T2 Design Standard CLI — initialize UI-scoped agent skills, plugins & rules, statically audit UI craft (R1-P4), and capture multi-viewport screenshots + DOM telemetry (V1-V4).",
+  "version": "1.1.0",
+  "description": "T2 Design Standard CLI — initialize UI-scoped agent skills, plugins & rules, statically audit UI craft, motion & UX (R1-X4), and capture multi-viewport screenshots + DOM telemetry (V1-V4).",
   "type": "module",
   "bin": {
     "t2design": "bin/t2design.mjs"
