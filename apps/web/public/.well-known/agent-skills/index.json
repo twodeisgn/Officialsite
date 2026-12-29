@@ -6,7 +6,7 @@
       "type": "archive",
       "description": "Apply the T2 Design Standard (32 universal UI craft, micro-motion, and UX rules R1-X4 plus 4 mandatory 3-viewport browser verification gates V1-V4) when creating, editing, restyling, or reviewing web UI, dashboards, marketing sites, components, or stylesheets. Do NOT activate for backend-only, database/SQL, CLI-only, or pure logic tasks.",
       "url": "/.well-known/agent-skills/t2design.zip",
-      "digest": "sha256:3a94eaf71afa35d24b72e8cde9a52f676284a80d8f328fa9c73a86c84477023b"
+      "digest": "sha256:827ea584cb9aa702068030b65efd164c64d16534ea5df7b8e8cc011099125778"
     }
   ]
 }

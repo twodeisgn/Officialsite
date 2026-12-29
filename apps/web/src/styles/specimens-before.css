@@ -1,6 +1,6 @@
 /* t2-ignore-file: intentional anti-pattern styles used strictly inside "Before" specimen demos */
 
-/* Full Product UI (Before): purple-blue AI slop gradient, glow, rainbow icons, universal pills, dead UX */
+/* Full Product UI (Before): purple-blue agent-slop gradient, glow, rainbow icons, universal pills, dead UX */
 .demo-before-product {
   border-radius: 18px;
   padding: 11px;
@@ -212,7 +212,7 @@
   font-variant-numeric: proportional-nums;
 }
 
-/* Specimen 3 (Before): purple-blue AI-slop gradient, glow, rainbow icon tiles, nested cages, color-only dots */
+/* Specimen 3 (Before): purple-blue agent-slop gradient, glow, rainbow icon tiles, nested cages, color-only dots */
 .demo-before-slop-outer {
   border-radius: 14px;
   padding: 12px;

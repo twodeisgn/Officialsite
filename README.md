@@ -2,7 +2,7 @@
 
 Universal UI craft, micro-motion, and UX specification (`R1`–`X4`) plus mandatory multi-viewport browser verification contract (`V1`–`V4`) for coding agents.
 
-Pair `t2.design/design.md` with any project's own brand tokens (`DESIGN.md`, palette, typeface) to eliminate AI-slop styling and enforce geometry, spacing, tuned typography, restrained micro-motion, complete UX states, accessibility, and real screenshot proof without overriding brand identity.
+Pair `t2.design/design.md` with any project's own brand tokens (`DESIGN.md`, palette, typeface) to eliminate agent-slop styling and enforce geometry, spacing, tuned typography, restrained micro-motion, complete UX states, accessibility, and real screenshot proof without overriding brand identity.
 
 ## Quick Install
 

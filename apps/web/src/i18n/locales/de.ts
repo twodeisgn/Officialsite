@@ -2,9 +2,9 @@ import type { TranslationDict } from '../types.ts';
 
 export const DE: TranslationDict = {
   meta: {
-    title: 't2.design — KI-generierte UIs wie echte Produkte gestalten',
+    title: 't2.design — Agenten-generierte UIs wie echte Produkte gestalten',
     description:
-      'Befreit Projekte in Cursor, Claude Code und Antigravity vom KI-Einheitslook. 32 Regeln für UI-Handwerk, Typografie, Mikro-Animationen & UX plus 4 verbindliche 3-Viewport-Browserprüfungen.',
+      'Befreit Projekte in Cursor, Claude Code und Antigravity vom Agenten-Einheitslook. 32 Regeln für UI-Handwerk, Typografie, Mikro-Animationen & UX plus 4 verbindliche 3-Viewport-Browserprüfungen.',
   },
   nav: {
     skip: 'Zum Inhalt springen',
@@ -18,8 +18,8 @@ export const DE: TranslationDict = {
     langAria: 'Sprache wählen',
   },
   hero: {
-    eyebrow: 'Anti-AI-Slop Skill & QA-Gate für Coding-Agenten',
-    titleLine1: 'KI-generierte UI,',
+    eyebrow: 'UI-Craft-Skill & QA-Gate für Coding-Agenten',
+    titleLine1: 'Agenten-generierte UI,',
     titleLine2: 'die wie ein echtes Produkt wirkt.',
     lead: 'Schluss mit Lila-Blau-Verläufen, engen Abständen und starren Buttons. T2 verleiht Ihrem Coding-Agenten abgestimmte Typografie, dezente Mikro-Animationen, vollständige UX-Zustände und echte 3-Viewport-Browserprüfungen — ohne Ihre Markenfarben zu verändern.',
     proofBrand: 'Behält Ihre Markenfarben & Ihren Stack',
@@ -47,8 +47,8 @@ export const DE: TranslationDict = {
       {
         tag: 'Visuelles Vertrauen',
         painLabel: 'Ohne T2',
-        pain: 'Standard-Lila-Verläufe, Neon-Glows, bunte Icon-Kacheln und identische 3-Karten-Templates schreien nach „schneller KI-Demo“.',
-        title: 'KI-Einheitslook entfernen, Marke bewahren',
+        pain: 'Standard-Lila-Verläufe, Neon-Glows, bunte Icon-Kacheln und identische 3-Karten-Templates schreien nach „schneller Agenten-Demo“.',
+        title: 'Agenten-Einheitslook entfernen, Marke bewahren',
         body: 'Setzt auf ruhige Flächen, 1px-Linien, konzentrische Radien und echte Inhalte, damit Ihr Produkt zahlende Nutzer überzeugt — mit Ihren eigenen Brand-Tokens.',
         rules: ['C1–C5', 'R1–R4', 'P1–P3'],
       },
@@ -91,11 +91,11 @@ export const DE: TranslationDict = {
     step1Sub: 'Tool auswählen und den Befehl im Projekt-Hauptordner ausführen.',
     step1ScopeBadge: 'Nur für UI-Dateien — ignoriert Backend & SQL',
     step2Title: 'Fertigen Prompt an Ihren Agenten senden',
-    step2Sub: 'Kopieren Sie den passenden Prompt — egal ob Sie ein bestehendes KI-Projekt aufwerten oder eine neue Ansicht bauen.',
+    step2Sub: 'Kopieren Sie den passenden Prompt — egal ob Sie ein bestehendes Agenten-Projekt aufwerten oder eine neue Ansicht bauen.',
     promptUpgradeTab: 'Bestehende UI veredeln',
     promptNewTab: 'Neue Seite bauen',
     promptUpgradeText:
-      'Prüfe und verbessere unsere Frontend-UI mit t2design. Behalte unsere Markenfarben und Layout-Intention bei, entferne KI-Slop-Styling, verfeinere Typografie, Mikro-Animationen sowie Lade-, Leer- und Fehlerzustände; führe danach das Static-Audit aus und verifiziere Desktop-, Tablet- und Mobile-Screenshots.',
+      'Prüfe und verbessere unsere Frontend-UI mit t2design. Behalte unsere Markenfarben und Layout-Intention bei, entferne typisches Agenten-Slop-Styling, verfeinere Typografie, Mikro-Animationen sowie Lade-, Leer- und Fehlerzustände; führe danach das Static-Audit aus und verifiziere Desktop-, Tablet- und Mobile-Screenshots.',
     promptNewText:
       'Erstelle [Seite oder Komponente beschreiben] nach den t2design-Regeln für Visual Craft, Typografie, Mikro-Motion und UX unter Beibehaltung unserer Brand-Tokens. Führe das Static-Audit aus und prüfe Desktop, Tablet und Mobile im Hell- und Dunkelmodus vor Abschluss.',
     promptCopyBtn: 'Prompt kopieren',
@@ -121,12 +121,12 @@ export const DE: TranslationDict = {
   lab: {
     kicker: '03 · Interaktives Vorher-Nachher-Labor',
     title: 'Klicken und den Unterschied selbst spüren.',
-    lead: 'Wechseln Sie die Tabs und klicken Sie direkt auf Buttons und Schalter in den Demos, um typische KI-Ausgaben mit T2 zu vergleichen.',
+    lead: 'Wechseln Sie die Tabs und klicken Sie direkt auf Buttons und Schalter in den Demos, um typische Agenten-Ausgaben mit T2 zu vergleichen.',
     gridToggle: '4px-Raster',
     viewCompare: 'Vergleich',
     viewBefore: 'Vorher',
     viewAfter: 'Nachher',
-    beforeHeading: 'Typische KI-Ausgabe',
+    beforeHeading: 'Typische Agenten-Ausgabe',
     afterHeading: 'Mit t2.design',
     tabs: {
       product: 'Komplette Produkt-UI',
@@ -136,11 +136,11 @@ export const DE: TranslationDict = {
       surface: 'Oberfläche',
     },
     productDemo: {
-      beforeBadge: 'KI-Slop · Starre UX',
+      beforeBadge: 'Agenten-Slop · Starre UX',
       afterBadge: 'T2 Craft + Motion',
-      aiTag: 'AI POWERED ✨',
+      aiTag: 'AGENT POWERED ✨',
       title: 'Produktions-Release',
-      subtitleBefore: 'Deploye deinen genialen KI-Cloud-Service sofort!',
+      subtitleBefore: 'Deploye deinen genialen Agenten-Cloud-Service sofort!',
       subtitleAfter: 'v2.4.1 · Edge-Cluster eu-central · Bereit zur Freigabe',
       metricRevenue: 'Monats-MRR',
       metricLatency: 'Edge P95',
@@ -270,7 +270,7 @@ export const DE: TranslationDict = {
       layout: { title: 'Achsen & Raster', caption: 'Saubere Grundlinien, abwechslungsreiche Blöcke' },
       motion: { title: 'Mikro-Motion', caption: '120–240ms GPU-Feedback & Reduced-Motion' },
       ux: { title: 'UX & Zustände', caption: 'Laden, Leerzustand, Fokus & 44px-Touch' },
-      identity: { title: 'Produkt-Identität', caption: 'Ihre Palette bleibt, KI-Templates gehen' },
+      identity: { title: 'Produkt-Identität', caption: 'Ihre Palette bleibt, Agenten-Templates gehen' },
       verification: { title: 'Harte Browser-Prüfung', caption: 'Echte 3-Viewport-Screenshots vor Abgabe' },
     },
   },
@@ -294,7 +294,7 @@ export const DE: TranslationDict = {
         a: 'Niemals. Sowohl der Agent Skill als auch alle IDE-Regeln sind strikt auf UI-Dateien begrenzt und bleiben bei reiner Backend-Logik komplett inaktiv.',
       },
       {
-        q: 'Kann ich T2 auf ein bestehendes KI-generiertes Projekt anwenden?',
+        q: 'Kann ich T2 auf ein bestehendes Agenten-generiertes Projekt anwenden?',
         a: 'Ja — dort sehen Sie den Effekt am schnellsten. Installieren Sie T2, starten Sie `npx t2design audit src` oder nutzen Sie den „Bestehende UI veredeln“-Prompt aus Schritt 2.',
       },
       {
@@ -355,12 +355,12 @@ export const DE: TranslationDict = {
     T2: { title: 'Zurückhaltende Schriftgewichte', summary: '600/700 für Überschriften und Kennzahlen reservieren; Fließtext und Tabellenzellen bei 400/500 halten.' },
     T3: { title: 'Gut lesbarer Sekundärtext', summary: 'Hilfstexte dezent abstufen, aber in Hell- und Dunkelmodus WCAG AA (>= 4.5:1) sicher einhalten.' },
     T4: { title: 'Kernzahlen betonen & bündig setzen', summary: 'Kennzahlen klar hervorheben, font-variant-numeric: tabular-nums erzwingen und Zahlenspalten rechtsbündig setzen.' },
-    C1: { title: 'Keine Standard-KI-Verläufe oder Neon-Glows', summary: 'Keine Lila-Blau-Verläufe, Leuchtrahmen oder übertriebenen Glassmorphismus ohne Markenauftrag.' },
+    C1: { title: 'Keine Standard-Agenten-Verläufe oder Neon-Glows', summary: 'Keine Lila-Blau-Verläufe, Leuchtrahmen oder übertriebenen Glassmorphismus ohne Markenauftrag.' },
     C2: { title: 'Keine Regenbogen-Icon-Kacheln', summary: 'Icons standardmäßig frei rendern statt jedes Icon in bunte Kreise oder Kacheln zu verpacken.' },
     C3: { title: 'Keine doppelten Rahmen & Kartenkäfige', summary: 'Verschachtelte Karten minimieren; Ebenen über Weißraum, 1px-Linien oder sanfte Tonabstufung trennen.' },
     C4: { title: 'Weiche, natürliche Schatten', summary: 'Schatten dezent und leicht halten; besonders im Dark Mode klare 1px-Linien bevorzugen.' },
     C5: { title: 'Status niemals nur über Farbe zeigen', summary: 'Statusfarben immer mit Textlabel, Icon oder Form kombinieren — eindeutig für alle Nutzer.' },
-    P1: { title: 'Keine austauschbaren KI-Landingpages', summary: 'Kein Einheitsmuster aus Gradient-Headline + 2 Pill-CTAs + 3 gleichen Karten; echten Produkt-Workflow zeigen.' },
+    P1: { title: 'Keine austauschbaren Agenten-Landingpages', summary: 'Kein Einheitsmuster aus Gradient-Headline + 2 Pill-CTAs + 3 gleichen Karten; echten Produkt-Workflow zeigen.' },
     P2: { title: 'Domänengerechter visueller Ton', summary: 'Dichte und Farbigkeit aus dem Einsatzzweck ableiten (DevTools präzise, Finanzen ruhig, Editorial lesefreundlich).' },
     P3: { title: 'Nur authentische Inhalte', summary: 'Echte Texte, realistische Zustände und ehrliche Kennzahlen — kein Lorem Ipsum oder erfundene Charts.' },
     P4: { title: 'Durchgängige Konsistenz', summary: 'Maximal 2 Schriftfamilien sowie einheitliche Abstände, Radien und Interaktionen über alle Ansichten.' },

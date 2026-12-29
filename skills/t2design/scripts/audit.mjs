@@ -4,7 +4,7 @@
  *
  * Checks UI source files against T2 static craft, motion, and UX rules:
  *   R3 (universal pill abuse), S1 (off-scale spacing), T4 (tabular-nums),
- *   C1 (AI-slop gradients), C4 (heavy mud shadows), P3 (placeholder copy),
+ *   C1 (agent-slop gradients), C4 (heavy mud shadows), P3 (placeholder copy),
  *   P4 (>2 Google Font families), M1 (sluggish/gratuitous bounce motion),
  *   M2 (transition: all & layout-thrashing transitions),
  *   M3 (missing prefers-reduced-motion media query),
@@ -136,7 +136,7 @@ const ALLOWED_PILL_CONTEXT_RE =
 const FORBIDDEN_PILL_CONTEXT_RE =
   /(button|\.btn|input|select|textarea|\.card|\.panel|\.tag|\.chip|\.filter|\.tab|\.badge|\.pill)/i;
 
-const AI_SLOP_GRADIENT_RE =
+const SLOP_GRADIENT_RE =
   /(linear-gradient|radial-gradient)\([^)]*(#(?:7c3aed|8b5cf6|6366f1|a855f7|9333ea|6d28d9|ec4899|d946ef|4f46e5)|purple|violet|indigo|fuchsia|rgba\(\s*(?:124|139|99|168|147|236)\s*,)/i;
 const TW_SLOP_GRADIENT_RE =
   /\bfrom-(?:purple|violet|indigo|fuchsia)-\d{2,3}\b[\s\S]{0,80}\b(?:to|via)-(?:blue|cyan|pink|fuchsia|indigo|purple)-\d{2,3}\b/i;
@@ -352,13 +352,13 @@ export function auditFileContent(filePath, content) {
       );
     }
 
-    // C1: Default AI-slop purple-blue gradients or neon outer glow
-    if (AI_SLOP_GRADIENT_RE.test(line) || (isMarkup && TW_SLOP_GRADIENT_RE.test(line))) {
+    // C1: Default agent-slop purple-blue gradients or neon outer glow
+    if (SLOP_GRADIENT_RE.test(line) || (isMarkup && TW_SLOP_GRADIENT_RE.test(line))) {
       push(
         'C1',
         'error',
         lineNum,
-        'Avoid default purple-blue/pink AI-slop gradients unless explicitly required by the brand.',
+        'Avoid default purple-blue/pink agent-slop gradients unless explicitly required by the brand.',
         prevIgnored
       );
     }

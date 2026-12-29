@@ -180,7 +180,7 @@ export const RULES: readonly RuleEntry[] = [
   {
     id: 'C1',
     category: 'color',
-    title: 'No default AI-slop gradients or glow',
+    title: 'No default agent-slop gradients or glow',
     summary:
       'Never default to purple-blue gradients, neon outer glows, pulsing aura backdrops, or gratuitous glassmorphism unless explicitly demanded by the brand.',
     enforcement: 'static-cli',
@@ -224,7 +224,7 @@ export const RULES: readonly RuleEntry[] = [
     category: 'identity',
     title: 'Reject generic homepage templates',
     summary:
-      'Avoid cookie-cutter AI landing pages (centered gradient headline + 2 pill CTAs + 3 identical feature cards + placeholder logo strip). Build around real workflow and proof.',
+      'Avoid cookie-cutter agent landing pages (centered gradient headline + 2 pill CTAs + 3 identical feature cards + placeholder logo strip). Build around real workflow and proof.',
     enforcement: 'visual-review',
   },
   {

@@ -2,9 +2,9 @@ import type { TranslationDict } from '../types.ts';
 
 export const EN: TranslationDict = {
   meta: {
-    title: 't2.design — Make AI-Built UI Look & Feel Like a Real Product',
+    title: 't2.design — Make Agent-Built UI Look & Feel Like a Real Product',
     description:
-      'Remove AI-slop styling from Cursor, Claude Code, and Antigravity projects. 32 UI craft, typography, micro-motion & UX rules plus 4 mandatory 3-viewport browser checks.',
+      'Remove generic agent-slop styling from Cursor, Claude Code, and Antigravity projects. 32 UI craft, typography, micro-motion & UX rules plus 4 mandatory 3-viewport browser checks.',
   },
   nav: {
     skip: 'Skip to content',
@@ -18,8 +18,8 @@ export const EN: TranslationDict = {
     langAria: 'Select language',
   },
   hero: {
-    eyebrow: 'Anti-AI-Slop Skill & QA Gate for Coding Agents',
-    titleLine1: 'Make AI-built UI feel',
+    eyebrow: 'UI Craft Skill & QA Gate for Coding Agents',
+    titleLine1: 'Make agent-built UI feel',
     titleLine2: 'like a real product.',
     lead: 'Stop fighting purple gradients, cramped spacing, and stiff buttons. T2 gives your coding agent tuned typography, subtle micro-motion, complete UX states, and real 3-viewport browser checks — without touching your brand colors.',
     proofBrand: 'Keeps your brand palette & stack',
@@ -47,8 +47,8 @@ export const EN: TranslationDict = {
       {
         tag: 'Visual Trust',
         painLabel: 'Before T2',
-        pain: 'Default purple-blue gradients, neon glows, rainbow icon tiles, and generic 3-card landing templates scream "weekend AI demo".',
-        title: 'Remove AI slop without losing your identity',
+        pain: 'Default purple-blue gradients, neon glows, rainbow icon tiles, and generic 3-card landing templates scream "weekend agent demo".',
+        title: 'Remove generic agent slop without losing your identity',
         body: 'Enforces calm surfaces, 1px hairlines, concentric radii, and authentic copy so your app earns the trust of paying users while keeping your own brand tokens.',
         rules: ['C1–C5', 'R1–R4', 'P1–P3'],
       },
@@ -91,11 +91,11 @@ export const EN: TranslationDict = {
     step1Sub: 'Pick your editor or agent below and run one command in your project root.',
     step1ScopeBadge: 'UI files only — skips backend & SQL tasks',
     step2Title: 'Tell your agent what to build or polish',
-    step2Sub: 'Copy one ready-made prompt — whether upgrading an existing AI-built project or starting a new screen.',
+    step2Sub: 'Copy one ready-made prompt — whether upgrading an existing agent-built project or starting a new screen.',
     promptUpgradeTab: 'Fix an existing UI',
     promptNewTab: 'Build a new screen',
     promptUpgradeText:
-      'Audit and polish our frontend UI using t2design. Keep our brand colors and layout intent, remove AI-slop styling, refine typography, micro-motion, and loading/empty/error states, then run the static audit and verify Desktop, Tablet, and Mobile screenshots.',
+      'Audit and polish our frontend UI using t2design. Keep our brand colors and layout intent, remove generic agent-slop styling, refine typography, micro-motion, and loading/empty/error states, then run the static audit and verify Desktop, Tablet, and Mobile screenshots.',
     promptNewText:
       'Build [describe your page or component] following t2design craft, typography, micro-motion, and UX rules while preserving our project brand tokens. Run the static audit and verify Desktop, Tablet, and Mobile in Light and Dark mode before finishing.',
     promptCopyBtn: 'Copy Prompt',
@@ -121,12 +121,12 @@ export const EN: TranslationDict = {
   lab: {
     kicker: '03 · Interactive Before vs. After Lab',
     title: 'Click and feel the difference yourself.',
-    lead: 'Switch tabs or click buttons inside the live demos below to compare typical AI output against a T2-governed interface.',
+    lead: 'Switch tabs or click buttons inside the live demos below to compare typical agent output against a T2-governed interface.',
     gridToggle: '4px Grid',
     viewCompare: 'Compare',
     viewBefore: 'Before',
     viewAfter: 'After',
-    beforeHeading: 'Typical AI Output',
+    beforeHeading: 'Typical Agent Output',
     afterHeading: 'With t2.design',
     tabs: {
       product: 'Full Product UI',
@@ -136,11 +136,11 @@ export const EN: TranslationDict = {
       surface: 'Surface',
     },
     productDemo: {
-      beforeBadge: 'AI Slop · Dead UX',
+      beforeBadge: 'Agent Slop · Dead UX',
       afterBadge: 'T2 Craft + Motion',
-      aiTag: 'AI POWERED ✨',
+      aiTag: 'AGENT POWERED ✨',
       title: 'Production Release',
-      subtitleBefore: 'Deploy your awesome AI cloud service instantly!',
+      subtitleBefore: 'Deploy your awesome agent cloud service instantly!',
       subtitleAfter: 'v2.4.1 · Edge cluster eu-central · Ready to promote',
       metricRevenue: 'Monthly MRR',
       metricLatency: 'Edge P95',
@@ -270,7 +270,7 @@ export const EN: TranslationDict = {
       layout: { title: 'Axes & Grid', caption: 'Shared baselines, varied primitives' },
       motion: { title: 'Micro-Motion', caption: '120–240ms GPU feedback, reduced-motion' },
       ux: { title: 'UX & States', caption: 'Loading, empty, focus & touch targets' },
-      identity: { title: 'Product Identity', caption: 'Keep your palette, drop AI templates' },
+      identity: { title: 'Product Identity', caption: 'Keep your palette, drop generic agent templates' },
       verification: { title: 'Hard Browser Gate', caption: 'Real 3-viewport screenshots before done' },
     },
   },
@@ -294,7 +294,7 @@ export const EN: TranslationDict = {
         a: 'Never. Both the Agent Skill and IDE adapters (.cursor/rules, Windsurf, Claude, Antigravity) are explicitly UI-scoped, so backend and pure-logic tasks skip T2 completely.',
       },
       {
-        q: 'Can I use T2 to rescue an existing AI-generated app that already looks rough?',
+        q: 'Can I use T2 to rescue an existing agent-generated app that already looks rough?',
         a: 'Yes — that is the fastest way to see value. Install T2, run `npx t2design audit src`, or paste the Step 2 "Fix an existing UI" prompt to systematically de-slop and verify your screens.',
       },
       {

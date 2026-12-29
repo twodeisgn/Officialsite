@@ -42,7 +42,7 @@ Project-agnostic visual craft, micro-interaction, UX, and QA contract for coding
 
 ## 5. Color & Ornament (`C1`–`C5`)
 
-- **`C1` No default AI-slop gradients or glow**: Never default to purple-blue gradients, neon outer glows, pulsing aura backdrops, or gratuitous glassmorphism unless explicitly demanded by the brand.
+- **`C1` No default agent-slop gradients or glow**: Never default to purple-blue gradients, neon outer glows, pulsing aura backdrops, or gratuitous glassmorphism unless explicitly demanded by the brand.
 - **`C2` No rainbow badge wallpaper**: Do not wrap every icon in a colored circle or bright square tile. Render icons bare by default; use restrained, low-saturation icon surfaces only where semantic grouping genuinely aids scanning.
 - **`C3` Avoid nested cages & double borders**: Minimize card-inside-card nesting and redundant borders. Separate layers via whitespace, `1px` hairlines, or subtle surface-tone shifts (tinted outer tray + elevated inner surface).
 - **`C4` Soft, natural elevation**: Keep shadows light, diffused, and low-opacity (preferring crisp `1px` hairlines over heavy mud shadows, especially in dark mode).
@@ -50,7 +50,7 @@ Project-agnostic visual craft, micro-interaction, UX, and QA contract for coding
 
 ## 6. Product Identity & Authenticity (`P1`–`P4`)
 
-- **`P1` Reject generic homepage templates**: Avoid cookie-cutter AI landing pages (centered gradient headline + 2 pill CTAs + 3 identical feature cards + placeholder logo strip). Structure pages around the real product workflow and concrete proof.
+- **`P1` Reject generic homepage templates**: Avoid cookie-cutter agent landing pages (centered gradient headline + 2 pill CTAs + 3 identical feature cards + placeholder logo strip). Structure pages around the real product workflow and concrete proof.
 - **`P2` Domain-driven visual tone**: Choose density, palette restraint, and surface character from the product's actual purpose (e.g., high-signal density for developer/ops tools, calm clarity for finance, editorial rhythm for publishing).
 - **`P3` Authentic content only**: Use real product copy, realistic states, and honest functionality. Never invent fake metrics, unbuilt features, phantom charts, or Lorem Ipsum.
 - **`P4` End-to-end consistency**: Keep brand voice, typography (`<= 2` font families), spacing, radius tokens, and interactive behaviors consistent across every page, modal, empty state, and error state.
