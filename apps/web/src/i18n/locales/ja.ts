@@ -2,14 +2,14 @@ import type { TranslationDict } from '../types.ts';
 
 export const JA: TranslationDict = {
   meta: {
-    title: 't2.design — エージェント生成UIの量産感を消し、本物のプロダクト品質へ',
+    title: 't2.design — エージェントが作るUIを、本物のプロダクトへ',
     description:
       'Cursor・Claude Code・Antigravity向けUI品質スキル。ブランドカラーを保ったまま、立体感・タイポグラフィ・マイクロアニメーション・簡潔な文言・UX状態・3画面実機検証を自動化。',
   },
   nav: {
     skip: '本文へスキップ',
     value: '導入価値',
-    quickstart: '導入手順',
+    quickstart: '使い方',
     demo: '体験デモ',
     rules: 'ルール仕様',
     rulesButton: '37ルール',
@@ -20,7 +20,7 @@ export const JA: TranslationDict = {
   hero: {
     eyebrow: 'コーディングエージェント向け 設計品質基準 & 自動検証',
     titleLine1: 'エージェントが作るUIを、',
-    titleLine2: '本物のプロダクト品質へ。',
+    titleLine2: '本物のプロダクトへ。',
     lead: '洗練された文字組、心地よいマイクロ動作、無駄を削ぎ落とした文言と3画面検証——ブランドカラーはそのまま。',
     modePlugin: 'npx プラグイン（推奨）',
     modePrompt: 'チャット直指定',
@@ -28,6 +28,7 @@ export const JA: TranslationDict = {
     copy: 'コピー',
     copied: 'コピー済み',
     copyFallback: 'Ctrl+Cでコピー',
+    compatLabel: '対応エージェント：',
     statRules: '設計ルール',
     statGates: '自動チェック',
     statViewports: '対応画面サイズ',
@@ -69,18 +70,10 @@ export const JA: TranslationDict = {
     formulaNote: 'Tailwind · shadcn/ui · CSS Modules · React · Vue · Svelte · HTML',
   },
   quickstart: {
-    kicker: '02 · 60秒導入',
-    title: '既存構成を壊さない非侵襲プラグイン導入。',
-    step1Title: 'ステップ1：npx プラグインで非侵襲に組み込む',
+    kicker: '02 · 使い方',
+    title: '導入後は2ステップで納品完了。',
+    step1Title: 'ステップ1：プロダクト全体のUIレビューを依頼',
     step1ScopeBadge: '既存ファイル無変更 · UI作業時のみ適用',
-    installTabPlugin: 'npx プラグイン（推奨）',
-    installTabChat: 'チャット直指定',
-    installTabDownload: 'CLI ダウンロード',
-    installBadgePlugin: '非侵襲プラグイン',
-    installBadgeChat: '導入不要',
-    installBadgeDownload: 'オフライン仕様書',
-    compatLabel: '対応エージェント：',
-    step2Title: 'ステップ2：プロダクト全体のUIレビューを依頼',
     promptUpgradeTab: '既存プロダクトを全体レビュー',
     promptNewTab: '新しい画面を作る',
     promptUpgradeText:
@@ -88,7 +81,7 @@ export const JA: TranslationDict = {
     promptNewText:
       'プロジェクトのブランドトークンを維持しながら、t2design の視覚品質・簡潔な文言（P5）・タイポグラフィ・マイクロアニメーション・UXルールに従って【作りたい画面や機能】を実装してください。完了前に静的監査とライト/ダーク両方の3画面検証を実施してください。',
     promptCopyBtn: 'プロンプトをコピー',
-    step3Title: 'ステップ3：監査・3画面撮影・自動修正して納品',
+    step2Title: 'ステップ2：監査・3画面撮影・自動修正して納品',
     stage1: '静的コード監査',
     stage2: '3画面実撮影',
     stage3: '自動修正 & 報告',
@@ -153,7 +146,7 @@ export const JA: TranslationDict = {
       ],
     },
     motionDemo: {
-      beforeBadge: 'M1–M2 · X1–X4',
+      beforeBadge: 'NG例 · 落ち着かないUX',
       afterBadge: '心地よいマイクロUX',
       beforeTitle: 'メンバーを招待',
       beforeSub: '落ち着きのない跳ねるバッジ、無反応クリック、赤枠だけの不親切なエラー。',
@@ -182,7 +175,7 @@ export const JA: TranslationDict = {
       ],
     },
     radiusDemo: {
-      beforeBadge: 'R1, R2, R3',
+      beforeBadge: 'NG例 · 不揃いな角丸',
       afterBadge: '同心円スケール',
       cardTitle: 'デプロイプレビュー',
       beforeSub: '20pxカード内に0pxの角張った内枠＋全ボタン9999pxピル型。',
@@ -200,7 +193,7 @@ export const JA: TranslationDict = {
       ],
     },
     numbersDemo: {
-      beforeBadge: 'T2, T4',
+      beforeBadge: 'NG例 · 左揃えの数値',
       afterBadge: '等幅右揃え',
       kpiP95: 'エッジ P95',
       kpiHits: '1日の取得数',
@@ -217,7 +210,7 @@ export const JA: TranslationDict = {
       ],
     },
     surfaceDemo: {
-      beforeBadge: 'C1–C5',
+      beforeBadge: 'NG例 · 過剰な発光装飾',
       afterBadge: '静かな1pxライン',
       svc1: 'エッジ Worker',
       svc2: '静的アセット',

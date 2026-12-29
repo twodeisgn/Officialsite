@@ -1220,16 +1220,11 @@ input {
   flex-wrap: wrap;
 }
 
-.specimen-tabs,
-.agent-tabs {
+.specimen-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
   margin-bottom: var(--sp-5);
-}
-
-.step-action-col .agent-tabs {
-  margin-bottom: 0;
 }
 
 .tab-btn {
@@ -1800,7 +1795,7 @@ input {
 }
 
 .demo-after-table .col-num {
-  text-align: end;
+  text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: pre;
 }
@@ -2348,54 +2343,12 @@ input {
   color: var(--ink-secondary);
 }
 
-.dock-command-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-}
-
-.dock-command-item {
-  min-width: 0;
-}
-
-.dock-command-wrap .command-bar {
-  align-items: center;
-}
-
-.dock-command-wrap .command-text {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  line-height: 1.45;
-  padding-block: 4px;
-}
-
-.dock-cmd-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-2);
-  flex-wrap: wrap;
-}
-
-.dock-path {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink-tertiary);
-}
-
-.dock-note {
-  margin: var(--sp-3) 0 0;
-  font-size: 12px;
-  color: var(--ink-secondary);
-}
-
 .compat-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--sp-2);
-  margin-top: var(--sp-3);
+  margin-top: var(--sp-1);
 }
 
 .compat-label {
@@ -2841,8 +2794,7 @@ input {
     display: none;
   }
 
-  .command-bar,
-  .dock-command-wrap .command-bar {
+  .command-bar {
     flex-direction: column;
     align-items: stretch;
     padding: var(--sp-3);

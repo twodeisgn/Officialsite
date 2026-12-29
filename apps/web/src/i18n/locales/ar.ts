@@ -2,14 +2,14 @@ import type { TranslationDict } from '../types.ts';
 
 export const AR: TranslationDict = {
   meta: {
-    title: 't2.design — اجعل واجهات الوكلاء الذكيين تبدو كمنتج حقيقي متقن',
+    title: 't2.design — حوّل واجهات الوكيل الذكي إلى منتج حقيقي',
     description:
       'تخلّص من المظهر النمطي للوكلاء الذكيين في Cursor وClaude Code وAntigravity. 33 قاعدة للتصميم والخطوط والحركات الدقيقة والإيجاز وUX + 4 بوابات تحقق عبر 3 مقاسات.',
   },
   nav: {
     skip: 'الانتقال إلى المحتوى',
     value: 'لماذا T2',
-    quickstart: 'كيف تبدأ',
+    quickstart: 'طريقة الاستخدام',
     demo: 'تجربة حية',
     rules: 'المعيار',
     rulesButton: '37 قاعدة',
@@ -19,8 +19,8 @@ export const AR: TranslationDict = {
   },
   hero: {
     eyebrow: 'مهارة جودة التصميم وبوابة التحقق لوكلاء البرمجة',
-    titleLine1: 'واجهات يبنيها الوكيل الذكي،',
-    titleLine2: 'بجودة وإحساس منتج حقيقي.',
+    titleLine1: 'حوّل واجهات الوكيل',
+    titleLine2: 'إلى منتج حقيقي.',
     lead: 'خطوط مضبوطة، حركات دقيقة هادئة، نصوص موجزة بلا حشو، وتحقق فعلي عبر 3 مقاسات — مع الحفاظ على ألوان علامتك.',
     modePlugin: 'إضافة npx (موصى به)',
     modePrompt: 'محادثة مباشرة',
@@ -28,6 +28,7 @@ export const AR: TranslationDict = {
     copy: 'نسخ',
     copied: 'تم النسخ',
     copyFallback: 'اضغط Ctrl+C',
+    compatLabel: 'يعمل مباشرة مع:',
     statRules: 'قاعدة تصميم',
     statGates: 'فحوصات تلقائية',
     statViewports: 'أحجام الشاشات',
@@ -69,18 +70,10 @@ export const AR: TranslationDict = {
     formulaNote: 'Tailwind · shadcn/ui · CSS Modules · React · Vue · Svelte · HTML',
   },
   quickstart: {
-    kicker: '02 · بدء في 60 ثانية',
-    title: 'إضافة غير تدخلية دون المساس بمشروعك.',
-    step1Title: 'الخطوة 1: أضف T2 كإضافة npx غير تدخلية',
+    kicker: '02 · طريقة الاستخدام',
+    title: 'بعد التثبيت، خطوتان حتى التسليم.',
+    step1Title: 'الخطوة 1: مراجعة تصميم المنتج بالكامل',
     step1ScopeBadge: 'بلا تعديل على ملفات المشروع · للواجهة فقط',
-    installTabPlugin: 'إضافة npx (موصى به)',
-    installTabChat: 'محادثة مباشرة',
-    installTabDownload: 'تنزيل CLI',
-    installBadgePlugin: 'إضافة غير تدخلية',
-    installBadgeChat: 'بدون تثبيت',
-    installBadgeDownload: 'ملف معيار محلي',
-    compatLabel: 'يعمل مباشرة مع:',
-    step2Title: 'الخطوة 2: مراجعة تصميم المنتج بالكامل',
     promptUpgradeTab: 'مراجعة واجهة منتج قائم',
     promptNewTab: 'بناء شاشة جديدة',
     promptUpgradeText:
@@ -88,7 +81,7 @@ export const AR: TranslationDict = {
     promptNewText:
       'قم ببناء [صف الصفحة أو المكوّن هنا] وفق معايير t2design للجودة البصرية والإيجاز النصي (P5) والخطوط والحركات الدقيقة وتجربة المستخدم مع الحفاظ على ألوان مشروعنا. شغّل التدقيق الثابت وتحقق من الحاسوب واللوحي والجوال في الوضعين الفاتح والداكن.',
     promptCopyBtn: 'نسخ الأمر',
-    step3Title: 'الخطوة 3: الوكيل يراجع ويلتقط 3 شاشات ويصلح العيوب',
+    step2Title: 'الخطوة 2: الوكيل يراجع ويلتقط 3 شاشات ويصلح العيوب',
     stage1: 'تدقيق ثابت',
     stage2: 'لقطات 3 شاشات',
     stage3: 'إصلاح وتقرير',
@@ -153,7 +146,7 @@ export const AR: TranslationDict = {
       ],
     },
     motionDemo: {
-      beforeBadge: 'M1–M2 · X1–X4',
+      beforeBadge: 'مثال سلبي · تفاعل مشتّت',
       afterBadge: 'تفاعل دقيق سلس',
       beforeTitle: 'دعوة عضو للفريق',
       beforeSub: 'شارة تقفز بشكل مشتّت، نقر صامت، وحد أحمر غامض بلا شرح.',
@@ -182,7 +175,7 @@ export const AR: TranslationDict = {
       ],
     },
     radiusDemo: {
-      beforeBadge: 'R1, R2, R3',
+      beforeBadge: 'مثال سلبي · حواف متنافرة',
       afterBadge: 'متحد المركز',
       cardTitle: 'معاينة النشر',
       beforeSub: 'إطار داخلي حاد 0px داخل بطاقة 20px + أزرار 9999px في كل مكان.',
@@ -200,7 +193,7 @@ export const AR: TranslationDict = {
       ],
     },
     numbersDemo: {
-      beforeBadge: 'T2, T4',
+      beforeBadge: 'مثال سلبي · أرقام غير محاذاة',
       afterBadge: 'أرقام متراصة',
       kpiP95: 'استجابة P95',
       kpiHits: 'الطلبات اليومية',
@@ -217,7 +210,7 @@ export const AR: TranslationDict = {
       ],
     },
     surfaceDemo: {
-      beforeBadge: 'C1–C5',
+      beforeBadge: 'مثال سلبي · توهج مفرط',
       afterBadge: 'خطوط 1px هادئة',
       svc1: 'عامل الحافة',
       svc2: 'الملفات الثابتة',

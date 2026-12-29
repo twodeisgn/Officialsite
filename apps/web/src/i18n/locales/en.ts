@@ -2,7 +2,7 @@ import type { TranslationDict } from '../types.ts';
 
 export const EN: TranslationDict = {
   meta: {
-    title: 't2.design — Make Agent-Built UI Look & Feel Like a Real Product',
+    title: 't2.design — Turn Agent-Built UI Into a Real Product',
     description:
       'Remove generic agent-slop styling from Cursor, Claude Code, and Antigravity projects. 33 UI craft, optical depth, typography, micro-motion, copy & UX rules plus 4 mandatory 3-screen browser checks.',
   },
@@ -19,8 +19,8 @@ export const EN: TranslationDict = {
   },
   hero: {
     eyebrow: 'UI Craft Skill & Visual QA for Coding Agents',
-    titleLine1: 'Make agent-built UI feel',
-    titleLine2: 'like a real product.',
+    titleLine1: 'Turn agent-built UI',
+    titleLine2: 'into a real product.',
     lead: 'Optical surface depth, tuned typography, crisp micro-motion, complete UX states, and 3-screen QA — keeping your own brand colors intact.',
     modePlugin: 'npx Plugin (Recommended)',
     modePrompt: 'Direct Chat',
@@ -28,6 +28,7 @@ export const EN: TranslationDict = {
     copy: 'Copy',
     copied: 'Copied',
     copyFallback: 'Press Ctrl+C',
+    compatLabel: 'Works out of the box with:',
     statRules: 'Craft Rules',
     statGates: 'QA Checks',
     statViewports: 'Screen Sizes',
@@ -69,18 +70,10 @@ export const EN: TranslationDict = {
     formulaNote: 'Tailwind · shadcn/ui · CSS Modules · React · Vue · Svelte · HTML',
   },
   quickstart: {
-    kicker: '02 · 60s Setup',
-    title: 'Zero-intrusion plugin setup.',
-    step1Title: 'Embed T2 as a non-invasive plugin',
+    kicker: '02 · How to Use',
+    title: 'Embed once. Review & ship.',
+    step1Title: 'Run a product-level UI review',
     step1ScopeBadge: 'Zero repo changes · UI tasks only',
-    installTabPlugin: 'npx Plugin (Recommended)',
-    installTabChat: 'Direct Chat',
-    installTabDownload: 'CLI Download',
-    installBadgePlugin: 'Zero-intrusion plugin',
-    installBadgeChat: 'Zero install',
-    installBadgeDownload: 'Offline spec file',
-    compatLabel: 'Works out of the box with:',
-    step2Title: 'Run a product-level UI review',
     promptUpgradeTab: 'Review existing product UI',
     promptNewTab: 'Build a new screen',
     promptUpgradeText:
@@ -88,7 +81,7 @@ export const EN: TranslationDict = {
     promptNewText:
       'Build [describe your page or component] following t2design craft, concise copy (P5), typography, micro-motion, and UX rules while preserving our project brand tokens. Run the static audit and verify Desktop, Tablet, and Mobile in Light and Dark mode before finishing.',
     promptCopyBtn: 'Copy Prompt',
-    step3Title: 'Agent audits, captures & self-fixes',
+    step2Title: 'Agent audits, captures & self-fixes',
     stage1: 'Static Audit',
     stage2: '3-Screen Check',
     stage3: 'Fix & Report',
@@ -153,7 +146,7 @@ export const EN: TranslationDict = {
       ],
     },
     motionDemo: {
-      beforeBadge: 'M1–M2 · X1–X4',
+      beforeBadge: 'Anti-Pattern · Noisy UX',
       afterBadge: 'Crisp Micro-UX',
       beforeTitle: 'Invite Teammate',
       beforeSub: 'Stiff hover, bouncy badge, silent click, color-only red border error.',
@@ -182,7 +175,7 @@ export const EN: TranslationDict = {
       ],
     },
     radiusDemo: {
-      beforeBadge: 'R1, R2, R3',
+      beforeBadge: 'Anti-Pattern · Mismatched Radii',
       afterBadge: 'Concentric',
       cardTitle: 'Deploy Preview',
       beforeSub: '0px sharp inner box inside 20px card + universal 9999px pills.',
@@ -200,7 +193,7 @@ export const EN: TranslationDict = {
       ],
     },
     numbersDemo: {
-      beforeBadge: 'T2, T4',
+      beforeBadge: 'Anti-Pattern · Left-Aligned Digits',
       afterBadge: 'Tabular',
       kpiP95: 'Edge P95',
       kpiHits: 'Daily Fetches',
@@ -217,7 +210,7 @@ export const EN: TranslationDict = {
       ],
     },
     surfaceDemo: {
-      beforeBadge: 'C1–C5',
+      beforeBadge: 'Anti-Pattern · Glow & Rainbow Slop',
       afterBadge: 'Quiet Hairlines',
       svc1: 'Edge Worker',
       svc2: 'Static Assets',

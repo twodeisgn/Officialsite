@@ -21,7 +21,6 @@ import {
 type QuickMode = 'plugin' | 'prompt' | 'download';
 type SpecimenId = 'product' | 'motion' | 'radius' | 'numbers' | 'surface';
 type SpecimenView = 'compare' | 'before' | 'after';
-type InstallMode = 'plugin' | 'chat' | 'download';
 type PromptKind = 'upgrade' | 'new';
 type DialogTab = 'rules' | 'raw';
 
@@ -30,15 +29,6 @@ const QUICK_COMMANDS: Record<QuickMode, string> = {
   prompt: 'Follow https://t2.design/design.md',
   download: 'curl -fsSL https://t2.design/design.md -o design.md',
 };
-
-const COMPAT_AGENTS = [
-  'Cursor',
-  'Claude Code',
-  'Antigravity',
-  'Windsurf',
-  'Codex',
-  '30+ Agents',
-] as const;
 
 let currentLocale: Locale = resolveInitialLocale();
 let currentDict: TranslationDict = getDictionary(currentLocale);
@@ -479,77 +469,11 @@ function initValueCards(
 }
 
 function initQuickstart(): void {
-  const installTabs = document.querySelectorAll<HTMLButtonElement>('[data-install-mode]');
-  const detailHost = document.getElementById('install-mode-detail');
   const promptTabs = document.querySelectorAll<HTMLButtonElement>('[data-prompt-kind]');
   const promptTextEl = document.getElementById('prompt-recipe-text');
   const promptCopyBtn = document.getElementById('prompt-recipe-copy-btn') as HTMLButtonElement | null;
 
-  let activeInstallMode: InstallMode = 'plugin';
   let activePrompt: PromptKind = 'upgrade';
-
-  const renderInstallMode = (): void => {
-    if (!detailHost) return;
-    const q = currentDict.quickstart;
-
-    const cfg: Record<
-      InstallMode,
-      { path: string; badge: string; command: string; showCompat: boolean }
-    > = {
-      plugin: {
-        path: '/.well-known/skills/index.json',
-        badge: q.installBadgePlugin,
-        command: 'npx skills add https://t2.design',
-        showCompat: true,
-      },
-      chat: {
-        path: 'https://t2.design/design.md',
-        badge: q.installBadgeChat,
-        command: 'Follow https://t2.design/design.md',
-        showCompat: false,
-      },
-      download: {
-        path: 'design.md (10.9 KB)',
-        badge: q.installBadgeDownload,
-        command: 'curl -fsSL https://t2.design/design.md -o design.md',
-        showCompat: false,
-      },
-    };
-
-    const current = cfg[activeInstallMode];
-
-    detailHost.innerHTML = `
-      <div class="dock-command-stack">
-        <div class="dock-command-item">
-          <div class="dock-cmd-meta">
-            <span class="dock-path" dir="ltr">${escapeHtml(current.path)}</span>
-            <span class="status-badge ${activeInstallMode === 'plugin' ? 'status-ok' : 'status-neutral'}">${escapeHtml(current.badge)}</span>
-          </div>
-          <div class="command-bar">
-            <code class="command-text" dir="ltr">${escapeHtml(current.command)}</code>
-            <button type="button" class="btn btn-primary btn-copy" id="step1-copy-btn">
-              <span data-copy-label>${escapeHtml(currentDict.hero.copy)}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-      ${
-        current.showCompat
-          ? `<div class="compat-row">
-              <span class="compat-label">${escapeHtml(q.compatLabel)}</span>
-              <div class="compat-badges" dir="ltr">
-                ${COMPAT_AGENTS.map((name) => `<span class="compat-badge">${escapeHtml(name)}</span>`).join('')}
-              </div>
-            </div>`
-          : ''
-      }
-    `;
-
-    const copyBtn = detailHost.querySelector<HTMLButtonElement>('#step1-copy-btn');
-    copyBtn?.addEventListener('click', () => {
-      void copyText(current.command, copyBtn);
-    });
-  };
 
   const renderPrompt = (): void => {
     if (!promptTextEl) return;
@@ -558,18 +482,6 @@ function initQuickstart(): void {
         ? currentDict.quickstart.promptUpgradeText
         : currentDict.quickstart.promptNewText;
   };
-
-  installTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      activeInstallMode = (tab.dataset.installMode as InstallMode | undefined) ?? 'plugin';
-      installTabs.forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      renderInstallMode();
-    });
-  });
 
   promptTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -591,12 +503,7 @@ function initQuickstart(): void {
     void copyText(text, promptCopyBtn);
   });
 
-  rerenderCallbacks.push(() => {
-    renderInstallMode();
-    renderPrompt();
-  });
-
-  renderInstallMode();
+  rerenderCallbacks.push(renderPrompt);
   renderPrompt();
 }
 
@@ -1032,9 +939,9 @@ function initSpecimens(
                 <tr><th>${escapeHtml(n.colRoute)}</th><th>${escapeHtml(n.colLatency)}</th><th>${escapeHtml(n.colErrors)}</th></tr>
               </thead>
               <tbody>
-                <tr><td dir="ltr">/design.md</td><td dir="ltr">11.1 ms</td><td>0</td></tr>
-                <tr><td dir="ltr">/v1/design.md</td><td dir="ltr">8.8 ms</td><td>0</td></tr>
-                <tr><td dir="ltr">/llms.txt</td><td dir="ltr">14.8 ms</td><td>0</td></tr>
+                <tr><td dir="ltr">/design.md</td><td dir="ltr">11.1 ms</td><td>2</td></tr>
+                <tr><td dir="ltr">/v1/design.md</td><td dir="ltr">8.8 ms</td><td>148</td></tr>
+                <tr><td dir="ltr">/llms.txt</td><td dir="ltr">142.8 ms</td><td>19</td></tr>
               </tbody>
             </table>
           </div>
@@ -1056,9 +963,9 @@ function initSpecimens(
                 <tr><th>${escapeHtml(n.colRoute)}</th><th class="col-num">${escapeHtml(n.colLatency)}</th><th class="col-num">${escapeHtml(n.colErrors)}</th></tr>
               </thead>
               <tbody>
-                <tr><td><code dir="ltr">/design.md</code></td><td class="col-num" dir="ltr">11.1 ms</td><td class="col-num">0</td></tr>
-                <tr><td><code dir="ltr">/v1/design.md</code></td><td class="col-num" dir="ltr">8.8 ms</td><td class="col-num">0</td></tr>
-                <tr><td><code dir="ltr">/llms.txt</code></td><td class="col-num" dir="ltr">14.8 ms</td><td class="col-num">0</td></tr>
+                <tr><td><code dir="ltr">/design.md</code></td><td class="col-num" dir="ltr">11.1 ms</td><td class="col-num" dir="ltr">2</td></tr>
+                <tr><td><code dir="ltr">/v1/design.md</code></td><td class="col-num" dir="ltr">8.8 ms</td><td class="col-num" dir="ltr">148</td></tr>
+                <tr><td><code dir="ltr">/llms.txt</code></td><td class="col-num" dir="ltr">142.8 ms</td><td class="col-num" dir="ltr">19</td></tr>
               </tbody>
             </table>
           </div>

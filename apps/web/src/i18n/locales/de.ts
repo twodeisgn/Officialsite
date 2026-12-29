@@ -2,7 +2,7 @@ import type { TranslationDict } from '../types.ts';
 
 export const DE: TranslationDict = {
   meta: {
-    title: 't2.design — Agenten-generierte UIs wie echte Produkte gestalten',
+    title: 't2.design — Aus Agenten-UI wird ein echtes Produkt',
     description:
       'Befreit Projekte in Cursor, Claude Code und Antigravity vom Agenten-Einheitslook. 33 Regeln für UI-Handwerk, Typografie, Mikro-Animationen, knappe Texte & UX plus 4 3-Bildschirm-Prüfungen.',
   },
@@ -19,8 +19,8 @@ export const DE: TranslationDict = {
   },
   hero: {
     eyebrow: 'UI-Craft-Skill & Visuelle QA für Coding-Agenten',
-    titleLine1: 'Agenten-generierte UI,',
-    titleLine2: 'die wie ein echtes Produkt wirkt.',
+    titleLine1: 'Aus Agenten-UI wird',
+    titleLine2: 'ein echtes Produkt.',
     lead: 'Feine Tiefenwirkung, abgestimmte Typografie, präzise Mikro-Motion, vollständige UX-Zustände und 3-Bildschirm-Prüfung — Ihre Markenfarben bleiben unberührt.',
     modePlugin: 'npx-Plugin (Empfohlen)',
     modePrompt: 'Direkt im Chat',
@@ -28,6 +28,7 @@ export const DE: TranslationDict = {
     copy: 'Kopieren',
     copied: 'Kopiert',
     copyFallback: 'Strg+C drücken',
+    compatLabel: 'Kompatibel mit:',
     statRules: 'Design-Regeln',
     statGates: 'QA-Prüfungen',
     statViewports: 'Bildschirmgrößen',
@@ -69,18 +70,10 @@ export const DE: TranslationDict = {
     formulaNote: 'Tailwind · shadcn/ui · CSS Modules · React · Vue · Svelte · HTML',
   },
   quickstart: {
-    kicker: '02 · 60s-Start',
-    title: 'Eingriffsfreie Plugin-Einbindung.',
-    step1Title: 'T2 als eingriffsfreies Plugin einbinden',
+    kicker: '02 · Anwendung',
+    title: 'Einmal eingebunden, in zwei Schritten geliefert.',
+    step1Title: 'Produktweites UI-Review starten',
     step1ScopeBadge: 'Keine Repo-Änderungen · Nur UI-Aufgaben',
-    installTabPlugin: 'npx-Plugin (Empfohlen)',
-    installTabChat: 'Direkt im Chat',
-    installTabDownload: 'CLI-Download',
-    installBadgePlugin: 'Eingriffsfreies Plugin',
-    installBadgeChat: 'Ohne Installation',
-    installBadgeDownload: 'Offline-Spec-Datei',
-    compatLabel: 'Kompatibel mit:',
-    step2Title: 'Produktweites UI-Review starten',
     promptUpgradeTab: 'Bestehendes Produkt prüfen',
     promptNewTab: 'Neue Seite bauen',
     promptUpgradeText:
@@ -88,7 +81,7 @@ export const DE: TranslationDict = {
     promptNewText:
       'Erstelle [Seite oder Komponente beschreiben] nach den t2design-Regeln für Visual Craft, knappe Texte (P5), Typografie, Mikro-Motion und UX unter Beibehaltung unserer Brand-Tokens. Prüfe per Static-Audit und Screenshots auf Desktop, Tablet und Mobile in Hell & Dunkel.',
     promptCopyBtn: 'Prompt kopieren',
-    step3Title: 'Agent prüft, fotografiert & korrigiert selbst',
+    step2Title: 'Agent prüft, fotografiert & korrigiert selbst',
     stage1: 'Static-Audit',
     stage2: '3-Bildschirm-Check',
     stage3: 'Fix & Bericht',
@@ -153,7 +146,7 @@ export const DE: TranslationDict = {
       ],
     },
     motionDemo: {
-      beforeBadge: 'M1–M2 · X1–X4',
+      beforeBadge: 'Negativbeispiel · Unruhige UX',
       afterBadge: 'Präzise Mikro-UX',
       beforeTitle: 'Teammitglied einladen',
       beforeSub: 'Hüpfendes Badge, stummer Klick, nur roter Rahmen ohne Erklärung.',
@@ -182,7 +175,7 @@ export const DE: TranslationDict = {
       ],
     },
     radiusDemo: {
-      beforeBadge: 'R1, R2, R3',
+      beforeBadge: 'Negativbeispiel · Gebrochene Radien',
       afterBadge: 'Konzentrisch',
       cardTitle: 'Deploy-Vorschau',
       beforeSub: '0px eckige Innenbox in 20px Karte + überall 9999px-Pillen.',
@@ -200,7 +193,7 @@ export const DE: TranslationDict = {
       ],
     },
     numbersDemo: {
-      beforeBadge: 'T2, T4',
+      beforeBadge: 'Negativbeispiel · Linksbündig',
       afterBadge: 'Tabular',
       kpiP95: 'Edge P95',
       kpiHits: 'Abrufe / Tag',
@@ -217,7 +210,7 @@ export const DE: TranslationDict = {
       ],
     },
     surfaceDemo: {
-      beforeBadge: 'C1–C5',
+      beforeBadge: 'Negativbeispiel · Glow & Kacheln',
       afterBadge: 'Ruhige 1px-Linien',
       svc1: 'Edge-Worker',
       svc2: 'Statische Assets',

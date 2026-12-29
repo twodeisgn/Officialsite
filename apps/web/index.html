@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>t2.design — Make Agent-Built UI Look &amp; Feel Like a Real Product</title>
+    <title>t2.design — Turn Agent-Built UI Into a Real Product</title>
     <meta
       name="description"
-      content="Remove generic agent-slop styling from Cursor, Claude Code, and Antigravity projects. 33 UI craft, typography, micro-motion, copy & UX rules plus 4 mandatory 3-viewport browser checks."
+      content="Remove generic agent-slop styling from Cursor, Claude Code, and Antigravity projects. 33 UI craft, optical depth, typography, micro-motion, copy & UX rules plus 4 mandatory 3-screen browser checks."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="text/markdown" title="T2 Design Standard (Markdown)" href="/design.md" />
@@ -178,14 +178,14 @@
           <div class="hero-copy">
             <p class="eyebrow hero-anim" style="--hero-i: 0">
               <span class="eyebrow-dot" aria-hidden="true"></span>
-              <span data-i18n="hero.eyebrow">UI Craft Skill &amp; QA Gate for Coding Agents</span>
+              <span data-i18n="hero.eyebrow">UI Craft Skill &amp; Visual QA for Coding Agents</span>
             </p>
             <h1 class="hero-title hero-anim" style="--hero-i: 1">
-              <span data-i18n="hero.titleLine1">Make agent-built UI feel</span><br />
-              <span data-i18n="hero.titleLine2">like a real product.</span>
+              <span data-i18n="hero.titleLine1">Turn agent-built UI</span><br />
+              <span data-i18n="hero.titleLine2">into a real product.</span>
             </h1>
             <p class="hero-lead hero-anim" style="--hero-i: 2" data-i18n="hero.lead">
-              Tuned typography, restrained micro-motion, complete UX states, and real 3-viewport checks — while keeping your brand colors intact.
+              Optical surface depth, tuned typography, crisp micro-motion, complete UX states, and 3-screen QA — keeping your own brand colors intact.
             </p>
 
             <div class="quick-connect hero-anim" style="--hero-i: 3" aria-label="Quick integration command">
@@ -213,6 +213,17 @@
                   </svg>
                   <span data-copy-label data-i18n="hero.copy">Copy</span>
                 </button>
+              </div>
+              <div class="compat-row">
+                <span class="compat-label" data-i18n="hero.compatLabel">Works out of the box with:</span>
+                <div class="compat-badges" dir="ltr">
+                  <span class="compat-badge">Cursor</span>
+                  <span class="compat-badge">Claude Code</span>
+                  <span class="compat-badge">Antigravity</span>
+                  <span class="compat-badge">Windsurf</span>
+                  <span class="compat-badge">Codex</span>
+                  <span class="compat-badge">30+ Agents</span>
+                </div>
               </div>
             </div>
 
@@ -302,76 +313,29 @@
         </div>
       </section>
 
-      <!-- BAND 3: FOOLPROOF 3-STEP ONBOARDING -->
+      <!-- BAND 3: POST-INSTALL 2-STEP WORKFLOW -->
       <section class="section section-tinted" id="quickstart">
         <div class="container">
           <div class="section-head">
             <div>
-              <p class="section-kicker" data-i18n="quickstart.kicker">02 · 60s Setup</p>
-              <h2 class="section-title" data-i18n="quickstart.title">Zero-intrusion plugin setup.</h2>
+              <p class="section-kicker" data-i18n="quickstart.kicker">02 · How to Use</p>
+              <h2 class="section-title" data-i18n="quickstart.title">Embed once. Review &amp; ship.</h2>
             </div>
           </div>
 
           <div class="steps-stack">
-            <!-- Step 1: Zero-Intrusion Plugin Embed -->
+            <!-- Step 1: Copy-Ready Prompts -->
             <article class="step-panel" data-reveal style="--reveal-i: 0">
               <div class="step-meta-col">
                 <span class="step-num tabular-num">01</span>
                 <div>
-                  <h3 class="step-title" data-i18n="quickstart.step1Title">Embed T2 as a non-invasive plugin</h3>
+                  <h3 class="step-title" data-i18n="quickstart.step1Title">Run a product-level UI review</h3>
                   <span class="status-badge status-ok step-scope-badge">
                     <svg class="icon-14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                     <span data-i18n="quickstart.step1ScopeBadge">Zero repo changes · UI tasks only</span>
                   </span>
-                </div>
-              </div>
-              <div class="step-action-col">
-                <div class="agent-tabs" role="tablist" aria-label="Install mode">
-                  <button
-                    type="button"
-                    class="tab-btn is-active"
-                    role="tab"
-                    aria-selected="true"
-                    data-install-mode="plugin"
-                    data-i18n="quickstart.installTabPlugin"
-                  >
-                    npx Plugin (Recommended)
-                  </button>
-                  <button
-                    type="button"
-                    class="tab-btn"
-                    role="tab"
-                    aria-selected="false"
-                    data-install-mode="chat"
-                    data-i18n="quickstart.installTabChat"
-                  >
-                    Direct Chat
-                  </button>
-                  <button
-                    type="button"
-                    class="tab-btn"
-                    role="tab"
-                    aria-selected="false"
-                    data-install-mode="download"
-                    data-i18n="quickstart.installTabDownload"
-                  >
-                    CLI Download
-                  </button>
-                </div>
-                <div class="dock-command-wrap" id="install-mode-detail">
-                  <!-- Populated by src/main.ts -->
-                </div>
-              </div>
-            </article>
-
-            <!-- Step 2: Copy-Ready Prompts -->
-            <article class="step-panel" data-reveal style="--reveal-i: 1">
-              <div class="step-meta-col">
-                <span class="step-num tabular-num">02</span>
-                <div>
-                  <h3 class="step-title" data-i18n="quickstart.step2Title">Run a product-level UI review</h3>
                 </div>
               </div>
               <div class="step-action-col">
@@ -398,12 +362,12 @@
               </div>
             </article>
 
-            <!-- Step 3: Self-Verification Loop & Delivery Report Preview -->
-            <article class="step-panel" data-reveal style="--reveal-i: 2">
+            <!-- Step 2: Self-Verification Loop & Delivery Report Preview -->
+            <article class="step-panel" data-reveal style="--reveal-i: 1">
               <div class="step-meta-col">
-                <span class="step-num tabular-num">03</span>
+                <span class="step-num tabular-num">02</span>
                 <div>
-                  <h3 class="step-title" data-i18n="quickstart.step3Title">Agent audits, captures &amp; self-fixes</h3>
+                  <h3 class="step-title" data-i18n="quickstart.step2Title">Agent audits, captures &amp; self-fixes</h3>
                 </div>
               </div>
               <div class="step-action-col">
