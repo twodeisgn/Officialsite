@@ -1,6 +1,6 @@
 ---
 name: t2design
-version: 1.1.0
+version: 1.2.0
 url: https://t2.design/design.md
 scope: universal-ui-craft
 applies_to: web, dashboards, marketing-sites, web-apps, browser-extensions
@@ -54,6 +54,7 @@ Project-agnostic visual craft, micro-interaction, UX, and QA contract for coding
 - **`P2` Domain-driven visual tone**: Choose density, palette restraint, and surface character from the product's actual purpose (e.g., high-signal density for developer/ops tools, calm clarity for finance, editorial rhythm for publishing).
 - **`P3` Authentic content only**: Use real product copy, realistic states, and honest functionality. Never invent fake metrics, unbuilt features, phantom charts, or Lorem Ipsum.
 - **`P4` End-to-end consistency**: Keep brand voice, typography (`<= 2` font families), spacing, radius tokens, and interactive behaviors consistent across every page, modal, empty state, and error state.
+- **`P5` Ruthless copy restraint**: Cut redundant subtitles, decorative helper lines, self-evident explanations, and filler FAQ blocks. Let clear headings, controls, and visual hierarchy speak — remove any sentence that adds no concrete decision value.
 
 ## 7. Micro-Interactions & Motion (`M1`–`M3`)
 
@@ -88,7 +89,7 @@ Project-agnostic visual craft, micro-interaction, UX, and QA contract for coding
   7. Color contrast & non-color-only state cues (`T3`, `C5`)
   8. Multi-viewport fit — zero clipping, wrapping artifacts, or hover-only dimmed controls on touch/narrow screens (`X3`)
   9. Interactive completeness & resilient edge states — clear affordances, empty/loading/error polish (`X1`–`X4`, `M1`–`M3`)
-  10. Product identity, real content & cross-view consistency (`P1`–`P4`)
+  10. Product identity, real concise content & cross-view consistency (`P1`–`P5`)
 - **`V3` Interactive sanity check**: Verify core interactions separately from screenshots (navigation, tabs, forms/IME, modals/Escape, hover/press/focus states, loading/empty transitions, reduced-motion safety, console `0` errors, failed requests `0`).
 - **`V4` Fix → Re-capture → Re-verify loop**: When any visual or UX defect is spotted, fix the root cause, capture fresh screenshots of the affected viewports, and re-verify before declaring completion.
 

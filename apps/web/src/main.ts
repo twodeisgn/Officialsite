@@ -425,7 +425,7 @@ function initValueCards(
   const ruleRangeToCategory: Record<string, RuleCategoryId> = {
     'C1–C5': 'color',
     'R1–R4': 'radius',
-    'P1–P3': 'identity',
+    'P1–P5': 'identity',
     'T1–T4': 'typography',
     'S1–S4': 'spacing',
     'L1–L4': 'layout',
@@ -452,15 +452,6 @@ function initValueCards(
                   `<button type="button" class="rule-chip-btn${r.startsWith('V') ? ' is-gate' : ''}" data-value-range="${escapeHtml(r)}">${escapeHtml(r)}</button>`
               )
               .join('')}
-          </div>
-        </div>
-        <div class="value-pain-box">
-          <svg class="icon-14 value-pain-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
-          </svg>
-          <div>
-            <span class="value-pain-label">${escapeHtml(card.painLabel)}:</span>
-            <span>${escapeHtml(card.pain)}</span>
           </div>
         </div>
         <div>
@@ -503,27 +494,24 @@ function initQuickstart(): void {
 
     const cfg: Record<
       InstallMode,
-      { path: string; badge: string; command: string; note: string; showCompat: boolean }
+      { path: string; badge: string; command: string; showCompat: boolean }
     > = {
       plugin: {
         path: '/.well-known/skills/index.json',
         badge: q.installBadgePlugin,
         command: 'npx skills add https://t2.design',
-        note: q.installNotes.plugin,
         showCompat: true,
       },
       chat: {
         path: 'https://t2.design/design.md',
         badge: q.installBadgeChat,
         command: 'Follow https://t2.design/design.md',
-        note: q.installNotes.chat,
         showCompat: false,
       },
       download: {
-        path: 'design.md (10.6 KB)',
+        path: 'design.md (10.9 KB)',
         badge: q.installBadgeDownload,
         command: 'curl -fsSL https://t2.design/design.md -o design.md',
-        note: q.installNotes.download,
         showCompat: false,
       },
     };
@@ -555,7 +543,6 @@ function initQuickstart(): void {
             </div>`
           : ''
       }
-      <p class="dock-note">${escapeHtml(current.note)}</p>
     `;
 
     const copyBtn = detailHost.querySelector<HTMLButtonElement>('#step1-copy-btn');
@@ -685,7 +672,6 @@ function initSpecimens(
               </button>
               <button type="button" class="demo-before-pill">${escapeHtml(p.previewBtn)}</button>
             </div>
-            <p class="demo-before-dead-note">${escapeHtml(p.beforeDeadHint)}</p>
           </div>
         </div>
       `;
@@ -764,9 +750,11 @@ function initSpecimens(
                 ${escapeHtml(p.previewBtn)}
               </button>
             </div>
-            <p class="demo-after-feedback${afterDeployStatus === 'done' ? ' is-done' : ''}" role="status" aria-live="polite">
-              ${escapeHtml(afterDeployStatus === 'done' ? p.afterFeedbackDone : p.afterFeedbackIdle)}
-            </p>
+            ${
+              afterDeployStatus === 'done'
+                ? `<p class="demo-after-feedback is-done badge-pop" role="status" aria-live="polite">${escapeHtml(p.afterFeedbackDone)}</p>`
+                : ''
+            }
           `;
 
       const afterHtml = `
@@ -1250,35 +1238,6 @@ function initSpecimens(
   render(false);
 }
 
-function initFaq(): void {
-  const host = document.getElementById('faq-list-host');
-  if (!host) return;
-
-  const formatInlineCode = (text: string): string =>
-    escapeHtml(text).replace(/`([^`]+)`/g, '<code dir="ltr">$1</code>');
-
-  const render = (): void => {
-    host.innerHTML = currentDict.verify.faqs
-      .map(
-        (item, idx) => `
-      <details class="faq-item"${idx === 0 ? ' open' : ''}>
-        <summary class="faq-summary">
-          <span>${escapeHtml(item.q)}</span>
-          <svg class="icon-16 faq-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </summary>
-        <div class="faq-answer">${formatInlineCode(item.a)}</div>
-      </details>
-    `
-      )
-      .join('');
-  };
-
-  rerenderCallbacks.push(render);
-  render();
-}
-
 function initInspectorDialog(): (opts: {
   tab?: DialogTab;
   category?: RuleCategoryId;
@@ -1516,7 +1475,6 @@ const openInspector = initInspectorDialog();
 initValueCards(openInspector);
 initQuickstart();
 initSpecimens(openInspector);
-initFaq();
 initScrollProgressBar();
 window.requestAnimationFrame(syncAllSegmentedSliders);
 window.addEventListener('resize', () => {

@@ -27,13 +27,13 @@ export interface CategoryMeta {
 }
 
 export const RULE_CATEGORIES: readonly CategoryMeta[] = [
-  { id: 'all', label: 'All', range: '36' },
+  { id: 'all', label: 'All', range: '37' },
   { id: 'radius', label: 'Radius', range: 'R1–R4' },
   { id: 'spacing', label: 'Spacing', range: 'S1–S4' },
   { id: 'layout', label: 'Layout', range: 'L1–L4' },
   { id: 'typography', label: 'Typography', range: 'T1–T4' },
   { id: 'color', label: 'Color', range: 'C1–C5' },
-  { id: 'identity', label: 'Identity', range: 'P1–P4' },
+  { id: 'identity', label: 'Identity', range: 'P1–P5' },
   { id: 'motion', label: 'Motion', range: 'M1–M3' },
   { id: 'ux', label: 'UX', range: 'X1–X4' },
   { id: 'verification', label: 'Verification', range: 'V1–V4' },
@@ -250,6 +250,14 @@ export const RULES: readonly RuleEntry[] = [
     summary:
       'Keep brand voice, typography (<= 2 font families), spacing, radius tokens, and interactive behaviors consistent across every page, modal, empty state, and error state.',
     enforcement: 'static-cli',
+  },
+  {
+    id: 'P5',
+    category: 'identity',
+    title: 'Ruthless copy restraint',
+    summary:
+      'Cut redundant subtitles, decorative helper lines, self-evident explanations, and filler FAQ blocks. Let headings, controls, and visual hierarchy speak without unnecessary prose.',
+    enforcement: 'visual-review',
   },
 
   // 7. Micro-Interactions & Motion (M1-M3)

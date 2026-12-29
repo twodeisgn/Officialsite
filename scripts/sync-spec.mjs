@@ -291,9 +291,9 @@ async function main() {
   const gateIds = ruleIds.filter((id) => id.startsWith('V'));
   const craftIds = ruleIds.filter((id) => !id.startsWith('V'));
 
-  if (craftIds.length !== 32 || gateIds.length !== 4) {
+  if (craftIds.length !== 33 || gateIds.length !== 4) {
     throw new Error(
-      `Expected 32 craft/UX rules and 4 verification gates in spec/design.md, found ${craftIds.length} craft rules and ${gateIds.length} gates.`
+      `Expected 33 craft/UX rules and 4 verification gates in spec/design.md, found ${craftIds.length} craft rules and ${gateIds.length} gates.`
     );
   }
 
