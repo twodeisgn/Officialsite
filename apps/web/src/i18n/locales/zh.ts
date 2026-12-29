@@ -2,14 +2,14 @@ import type { TranslationDict } from '../types.ts';
 
 export const ZH: TranslationDict = {
   meta: {
-    title: 't2.design — 让智能体写的界面，像真正的成熟产品',
+    title: 't2.design — 让智能体写的界面，成为真正的产品',
     description:
       '为 Cursor、Claude Code、Antigravity 等编程智能体注入专业设计规范。33 条视觉、排版、微动效、文案与交互准则 + 4 项多端实机自检。',
   },
   nav: {
     skip: '跳到正文',
     value: '产品价值',
-    quickstart: '快速接入',
+    quickstart: '快速上手',
     demo: '效果对比',
     rules: '设计规范',
     rulesButton: '37 条规范',
@@ -20,7 +20,7 @@ export const ZH: TranslationDict = {
   hero: {
     eyebrow: '编程智能体专用 · 产品级设计规范与质量自检',
     titleLine1: '让智能体写的界面，',
-    titleLine2: '像真正的成熟产品。',
+    titleLine2: '成为真正的产品。',
     lead: '精致光影层次、调优字体、丝滑微动效与完整交互——完整保留你的品牌配色。',
     modePlugin: 'npx 插件（推荐）',
     modePrompt: '直接对话',
@@ -28,6 +28,7 @@ export const ZH: TranslationDict = {
     copy: '复制',
     copied: '已复制',
     copyFallback: '请按 Ctrl+C',
+    compatLabel: '原生适配：',
     statRules: '设计规范',
     statGates: '自动检查',
     statViewports: '三端屏幕',
@@ -69,18 +70,10 @@ export const ZH: TranslationDict = {
     formulaNote: 'Tailwind · shadcn/ui · CSS Modules · React · Vue · Svelte · HTML',
   },
   quickstart: {
-    kicker: '02 · 60 秒接入',
-    title: '无侵入插件嵌入，不破坏现有项目。',
-    step1Title: '第 1 步：npx 插件一键嵌入（推荐）',
+    kicker: '02 · 快速上手',
+    title: '嵌入插件后，两步完成交付。',
+    step1Title: '第 1 步：发起全产品设计 Review',
     step1ScopeBadge: '不改现有代码 · 仅对界面生效',
-    installTabPlugin: 'npx 插件（推荐）',
-    installTabChat: '直接对话',
-    installTabDownload: 'CLI 下载',
-    installBadgePlugin: '无侵入插件',
-    installBadgeChat: '免安装直用',
-    installBadgeDownload: '本地文件',
-    compatLabel: '原生适配：',
-    step2Title: '第 2 步：发起全产品设计 Review',
     promptUpgradeTab: '全产品设计 Review（已有项目）',
     promptNewTab: '按规范开发新页面',
     promptUpgradeText:
@@ -88,7 +81,7 @@ export const ZH: TranslationDict = {
     promptNewText:
       '请遵循 t2design 的视觉层次、精简文案（P5）、字体排版、微动效与交互体验规范，在保留项目原有品牌配色的前提下开发【页面或组件描述】。完成后跑静态检查，并在浅色/深色模式下实测桌面、平板、手机三端屏幕效果。',
     promptCopyBtn: '复制提示词',
-    step3Title: '第 3 步：自动检查、三端实测、修完交付',
+    step2Title: '第 2 步：自动检查、三端实测、修完交付',
     stage1: '代码规范检查',
     stage2: '三端屏幕实测',
     stage3: '自动修复交付',
@@ -153,7 +146,7 @@ export const ZH: TranslationDict = {
       ],
     },
     motionDemo: {
-      beforeBadge: 'M1–M2 · X1–X4',
+      beforeBadge: '反面示例 · 干扰动效',
       afterBadge: '丝滑微交互',
       beforeTitle: '邀请团队成员',
       beforeSub: '花哨乱跳徽章、点击无反馈、只靠红框报错说不清原因。',
@@ -182,7 +175,7 @@ export const ZH: TranslationDict = {
       ],
     },
     radiusDemo: {
-      beforeBadge: 'R1, R2, R3',
+      beforeBadge: '反面示例 · 圆角割裂',
       afterBadge: '同心圆角阶梯',
       cardTitle: '部署预览环境',
       beforeSub: '20px 外卡片硬塞 0px 直角内框 + 按钮全员 9999px 胶囊。',
@@ -200,7 +193,7 @@ export const ZH: TranslationDict = {
       ],
     },
     numbersDemo: {
-      beforeBadge: 'T2, T4',
+      beforeBadge: '反面示例 · 左对齐未对齐',
       afterBadge: '等宽右对齐',
       kpiP95: '边缘 P95',
       kpiHits: '日请求量',
@@ -217,7 +210,7 @@ export const ZH: TranslationDict = {
       ],
     },
     surfaceDemo: {
-      beforeBadge: 'C1–C5',
+      beforeBadge: '反面示例 · 彩虹乱发光',
       afterBadge: '克制细线层次',
       svc1: '边缘 Worker',
       svc2: '静态资源',
