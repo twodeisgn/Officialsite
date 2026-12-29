@@ -3,8 +3,8 @@
 > Universal UI craft, micro-motion, UX & browser verification contract for coding agents (33 craft & UX rules R1–X4 + 4 mandatory browser verification gates V1–V4). Project-agnostic: layer onto any project's own brand tokens.
 
 - Version: 1.2.0
-- SHA-256: f7719d0fe3e1832213c2ce77044ec179f9ef6a1bd99c68d456001d764839ddc4
-- Size: 11167 bytes (~2792 tokens)
+- SHA-256: de4003a338d9218b2981334925043f28217f84fab7b64c929fa2201a94722d98
+- Size: 11468 bytes (~2867 tokens)
 - Rule Count: 37 (33 craft rules + 4 verification gates)
 
 ## Canonical Endpoints

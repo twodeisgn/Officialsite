@@ -293,7 +293,7 @@ test('auditFileContent passes clean T2-compliant CSS and honors ignore directive
 .card {
   border-radius: 12px;
   padding: 20px;
-  box-shadow: 0 1px 2px rgba(17, 19, 23, 0.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 2px rgba(17, 19, 23, 0.04);
 }
 
 .status-badge {

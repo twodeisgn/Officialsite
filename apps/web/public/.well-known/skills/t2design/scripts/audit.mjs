@@ -363,13 +363,14 @@ export function auditFileContent(filePath, content) {
       );
     }
 
-    // C4: Heavy mud shadows or neon colored glow box-shadow
+    // C4: Heavy mud shadows or neon colored glow box-shadow (allow crisp 0-blur inset optical rim highlights)
     if (isStyle && /box-shadow\s*:/i.test(line)) {
       const heavyAlpha = line.match(/rgba\([^)]*,\s*(0?\.\d+|1(?:\.0+)?)\s*\)/i);
-      const blurMatch = line.match(/box-shadow\s*:\s*[^;]*?\b(\d+)px\s+(\d+)px\s+(\d+)px/i);
+      const blurMatch = line.match(/box-shadow\s*:\s*(?:inset\s+)?[^;]*?\b(\d+)px\s+(\d+)px\s+(\d+)px/i);
       const alpha = heavyAlpha ? Number.parseFloat(heavyAlpha[1]) : 0;
       const blur = blurMatch ? Number.parseInt(blurMatch[3], 10) : 0;
-      if (alpha >= 0.35 || (blur >= 40 && alpha >= 0.25)) {
+      const isCrispInsetRim = /\binset\b/i.test(line) && blur <= 1;
+      if (!isCrispInsetRim && (alpha >= 0.35 || (blur >= 40 && alpha >= 0.25))) {
         push(
           'C4',
           'warn',

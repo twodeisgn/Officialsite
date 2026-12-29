@@ -42,10 +42,10 @@ Project-agnostic visual craft, micro-interaction, UX, and QA contract for coding
 
 ## 5. Color & Ornament (`C1`–`C5`)
 
-- **`C1` No default agent-slop gradients or glow**: Never default to purple-blue gradients, neon outer glows, pulsing aura backdrops, or gratuitous glassmorphism unless explicitly demanded by the brand.
+- **`C1` No default agent-slop gradients or glow**: Never default to loud purple-blue gradients, neon outer glows, pulsing aura backdrops, or gratuitous glassmorphism unless demanded by the brand. Restraint never means flat grey wireframes — create refined visual appeal through subtle tonal depth, crisp single-hue focal accents, and optical top-edge highlights (`inset 0 1px 0`).
 - **`C2` No rainbow badge wallpaper**: Do not wrap every icon in a colored circle or bright square tile. Render icons bare by default; use restrained, low-saturation icon surfaces only where semantic grouping genuinely aids scanning.
 - **`C3` Avoid nested cages & double borders**: Minimize card-inside-card nesting and redundant borders. Separate layers via whitespace, `1px` hairlines, or subtle surface-tone shifts (tinted outer tray + elevated inner surface).
-- **`C4` Soft, natural elevation**: Keep shadows light, diffused, and low-opacity (preferring crisp `1px` hairlines over heavy mud shadows, especially in dark mode).
+- **`C4` Soft, layered optical elevation**: Avoid heavy mud shadows, yet avoid lifeless flat cards — combine crisp `1px` hairlines with subtle optical top-edge rim light and soft, diffused, low-opacity multi-layer depth (preferring crisp rim highlights over heavy blur in dark mode).
 - **`C5` Never convey state by color alone**: Always pair status color with a clear text label, distinct icon, shape, or pattern so states remain unambiguous for color-blind users and quick scanning.
 
 ## 6. Product Identity & Authenticity (`P1`–`P4`)
